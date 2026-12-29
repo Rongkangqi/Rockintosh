@@ -1,0 +1,14 @@
+edid_blocks=2 checksums=2 first_dtd=1920x1080 pixel_khz=148500 cta_video=7 cta_audio=1
+cta_vic4=1 cta_vic16=1
+power=0 query=640x480 pixel_hz=25175000 interlaced=0
+try_nv12=1280x720 returned=64x64 nv12=1 planes=1 stride=64 bytes=6144
+try_nv12=1920x1080 returned=64x64 nv12=1 planes=1 stride=64 bytes=6144
+power_again=0 stable=1 active_unchanged=1 candidate_720p=0 candidate_1080p=0
+exit=3
+edid_blocks=2 checksums=2 first_dtd=1920x1080 pixel_khz=148500 cta_video=7 cta_audio=1
+cta_vic4=1 cta_vic16=1
+power=0 query=640x480 pixel_hz=25175000 interlaced=0
+try_nv12=1280x720 returned=64x64 nv12=1 planes=1 stride=64 bytes=6144
+try_nv12=1920x1080 returned=64x64 nv12=1 planes=1 stride=64 bytes=6144
+power_again=0 stable=1 active_unchanged=1 candidate_720p=0 candidate_1080p=0
+exit=3

@@ -1,0 +1,76 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Stage one private test set on the A1. No change to boot selection or services.
+set -eu
+umask 077
+ulimit -c 0
+cd "$(dirname "$0")"
+test "$#" = 2
+case "$1" in repeat) runs='scripted plain' ;; focus) runs=focus ;; *) exit 2 ;; esac
+echo "$2" | grep -Eq '^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$'
+base=$(date -u -d "$2Z" +%s)
+start=$(cut -d. -f1 /proc/uptime)
+test "$(id -u)" = 0
+test "$(uname -rm)" = '6.1.75 aarch64'
+test "$(tr -d '\000' </proc/device-tree/model)" = 'Rockchip RK3576 DshanPi A1 Board'
+test "$(stat -f -c %T .)" = tmpfs
+test "$(stat -c %u:%a:%F .)" = 0:700:directory
+test "$(stat -c %u:%a:%F /userdata)" = 0:755:directory
+test "$(cat /sys/block/mmcblk0/device/type)" = MMC
+test "$(cat /sys/class/block/mmcblk0p8/dev)" = '179:8'
+test "$(cat /sys/class/block/mmcblk0p8/partition)" = 8
+awk '$5=="/userdata" {n++; if ($3=="179:8" && $4=="/" && $6~/^rw,/ &&
+    $7=="-" && $8=="ext4" && $9=="/dev/mmcblk0p8") ok++}
+    END {exit !(ok==1 && n==1)}' /proc/self/mountinfo
+test "$(df -k /userdata | awk 'END{print $4}')" -gt 2097152
+test "$(stat -f -c %T /tmp)" = tmpfs
+test "$(df -k /tmp | awk 'END{print $4}')" -gt 2097152
+test -S /var/run/wayland-0
+test "$(cat /sys/class/drm/card*-DSI-1/status)" = connected
+test "$(cat /sys/class/drm/card*-DSI-1/enabled)" = enabled
+files='volume/input-qemu volume/msi.adt volume/msi.args volume/msi.bin guest/KernelCache.raw
+usb-run/libfdt.so.1 usb-run/libnettle.so.8 local.elf offline.elf local-session.sh'
+if [ "$1" = repeat ]; then files="$files touch/hid.so"; fi
+for f in $files volume/front-512 recovery/restore.img volume/back-512 local.sha; do
+    test -f "$f" && test ! -L "$f" || exit 2
+    test "$(readlink -f "$f")" = "$PWD/$f"
+done
+scratch=$(mktemp -d /userdata/.a1-local.XXXXXX)
+cleanup() {
+    for f in $files; do rm -f "$scratch/${f##*/}"; done
+    rm -f "$scratch/root.img" "$scratch/anchor" "$scratch/local.sha"
+    rmdir "$scratch"
+    test ! -e "$scratch"
+    echo cleanup=verified
+}
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+test "$(readlink -f "$scratch")" = "$scratch"
+test "$(stat -c %u:%a:%F "$scratch")" = 0:700:directory
+for f in $files; do cp "$f" "$scratch/"; done
+cp local.sha "$scratch/"
+if [ "$1" = focus ]; then
+    grep -v '  hid.so$' local.sha >"$scratch/local.sha"
+fi
+cat volume/front-512 recovery/restore.img volume/back-512 >"$scratch/root.img"
+echo "$base $start" >"$scratch/anchor"
+sync "$scratch/root.img"
+(
+    cd "$scratch"
+    chmod 400 ./*
+    sha256sum -c local.sha >/dev/null
+    chmod 500 offline.elf local.elf input-qemu
+    ./offline.elf check
+    ./local.elf check
+)
+out=$(mktemp -d ./local.XXXXXX)
+echo "result=$out"
+for mode in $runs; do
+    echo "launch=$mode"
+    rc=0
+    (cd "$scratch" && exec ./offline.elf "$mode") </dev/null >"$out/$mode" 2>"$out/$mode.err" || rc=$?
+    cat "$out/$mode"
+    test "$rc" = 0 || exit "$rc"
+done
+(cd "$scratch" && sha256sum -c local.sha >/dev/null)
+echo integrity=verified

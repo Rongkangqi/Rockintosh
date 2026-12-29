@@ -7,7 +7,8 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf
+all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
+     build/offline.elf build/wire-peer.elf build/hdmi-input.elf
 
 build:
 	mkdir -p $@
@@ -42,6 +43,12 @@ build/frame-peer.elf: frame_peer.c | build
 build/net-peer.elf: frame_peer.c | build
 	$(CC) -DA1_RX_TRIAL -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
 
+build/wire-peer.elf: wire_peer.c | build
+	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
+build/hdmi-input.elf: hdmi-input.c | build
+	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
 build/model.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167580 -Wl,-Ttext=0x40200000 -o $@ $<
 
@@ -67,7 +74,11 @@ OUTPUT_XML ?= /usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstab
 build/focus.elf: VIEW_FLAGS=-DA1_FOCUS
 build/focus.elf: focus.h
 build/bootview.elf: VIEW_FLAGS=-DA1_BOOTVIEW
-build/screen.elf build/focus.elf build/bootview.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
+build/local.elf: VIEW_FLAGS=-DA1_FOCUS -DA1_LOCAL
+build/local.elf: focus.h
+build/offline.elf: offline.c | build
+	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<
+build/screen.elf build/focus.elf build/bootview.elf build/local.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
 	$(CC) $(VIEW_FLAGS) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB)
 
 build/screen/.generated: $(WL_PROTO)/xdg-shell/xdg-shell.xml $(WL_PROTO)/presentation-time/presentation-time.xml $(OUTPUT_XML) | build

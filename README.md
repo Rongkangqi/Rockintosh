@@ -4,6 +4,8 @@
 
 | 路径 | 实机进度 |
 |---|---|
+| 板端连续启动 | Buildroot 运行期间，板端从 eMMC 临时目录连续启动两次虚拟机。均挂载 APFS 恢复卷，DSI-1 分别呈现 73 帧与 72 帧。未验证冷启动 |
+| 物理网口接收 | Windows 直连 eth0，负对照被拒绝，3 帧指定载荷经板端程序送入虚拟网卡队列。上层收包未验证 |
 | U-Boot + 自编 EL2 程序 | 在 Cortex-A53 上验证异常、中断、页表和自编 Mach-O。XNU 原生路径停在首次指针认证请求 |
 | Buildroot + QEMU TCG | 板上单核模拟，Darwin 27.2.0 启动至 IOKit。480×800 与 1280×720 启动帧分别经 Weston 在 DSI-1 呈现 |
 | 存储 | 板上 QEMU 11.1.4 挂载 HFS+ 空卷、md0s1 内存盘和 GPT 上的 disk1s1 APFS 恢复卷。只读文件放到板载 eMMC 后已重复挂载，缺少完整系统卷 |
@@ -13,12 +15,14 @@
 | APFS 联测 | 同一台虚拟机挂载根卷，VirtIO 键盘和指针送达 5 次 HID 报告，Weston 在 DSI-1 呈现 39 帧。尚无用户会话 |
 | USB 音频与网络 | USB 网卡两轮完成 2,151 和 3,442 次状态通知，USB 网卡无以太网帧。声卡流接口仍关闭 |
 | Linux 有线网络与蓝牙 | eth0 千兆全双工直连 Windows，两轮回显共 8/8。板载蓝牙临时驱动两次通过本地 HCI 查询，原驱动仍超时 |
-| Linux 图形、音频与 HDMI | Mali-G52 三项 GLES 验证通过，ES8388 静音播放指针推进。HDMI 输入和输出都未接线 |
+| Linux 图形、音频与 HDMI | Mali-G52 三项 GLES 验证通过，ES8388 静音播放指针推进。RK628 输入端 EDID 校验通过，两次识别无信号回退。HDMI 输入和输出均未接线 |
 | 板上 Wi-Fi | 临时构建的 MT7921E 驱动在原 Buildroot 下完成两次双频被动扫描。客体联网尚未验证 |
 
 ## 从源码开始
 
 * [硬件测试、源码构建与恢复](a1-port/README.md)
+* [板端连续启动、DSI 画面和键鼠](a1-port/LOCAL.md)
+* [从物理以太网到 VirtIO 接收队列](a1-port/WIRE.md)
 * [XNU 启动、输入要求和显示实测](a1-port/BOOT.md)
 * [USB 存储与 HFS+ 根卷测试](a1-port/STORAGE.md)
 * [GPT、APFS、eMMC 读盘和 VirtIO 网卡收包](a1-port/VOLUME.md)

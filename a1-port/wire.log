@@ -1,0 +1,185 @@
+{
+  "host": [
+    "udp_sent=4 negative=1 test_frames=3 payload_bytes=356",
+    "eth0 speed=1000 duplex=full IPv4=link-local",
+    "echo bytes=1200 sent=4 received=4 neighbor_match=True",
+    "rx_delta=9 tx_delta=5 errors_delta=0",
+    "cleanup IPv4_addresses=0 IPv4_routes=0"
+  ],
+  "ingress": [
+    "ready=eth0 transport=udp source=direct",
+    "rejected=60",
+    "accepted=60",
+    "accepted=94",
+    "accepted=142",
+    "closed=udp"
+  ],
+  "signal_after_first": true,
+  "vm": {
+    "access": {
+      "cfg": 275,
+      "mmio_r": 119,
+      "mmio_w": 82,
+      "pci_id": "0x10411af4",
+      "xhci": 121
+    },
+    "api_ms": {
+      "ctrl_attach": [
+        46034
+      ],
+      "ctrl_start": [
+        36751
+      ],
+      "if_allocate_ext": [
+        43600,
+        43636,
+        43758
+      ],
+      "if_attach": [
+        43615,
+        43639,
+        43760
+      ],
+      "if_flags": [
+        43612,
+        43639,
+        43684,
+        43697,
+        43760
+      ],
+      "iface_init": [
+        46051
+      ],
+      "link": [
+        46093
+      ],
+      "published": [
+        46106
+      ],
+      "root_search": [
+        43777
+      ],
+      "stack_start": [
+        45196
+      ]
+    },
+    "captured": 3,
+    "controller_assert": false,
+    "controls": null,
+    "counts": {
+      "back": 0,
+      "boot": 11,
+      "elapsed": 180,
+      "kernel": 9837,
+      "reads": 65,
+      "svc": 0,
+      "user": 0,
+      "writes": 0
+    },
+    "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+    "display": null,
+    "done_ms": 179976,
+    "endpoint": "none",
+    "frame": [
+      "0x80500040"
+    ],
+    "hot": [],
+    "local_bytes": 344,
+    "mode": "net-frame",
+    "msix_enabled": false,
+    "notifications": 69,
+    "order": "on",
+    "partition": null,
+    "pci": [
+      "virtio-net-pci-non-transitional",
+      "vmapple-virtio-blk-pci"
+    ],
+    "rc": 124,
+    "root": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "runtime": "7783bb7d92f9da4f62e6b40cae6e62a713936ad9fe5516589530da27cf47ae57",
+    "rx": "three",
+    "rx_lengths": [
+      72,
+      106,
+      154
+    ],
+    "sector": 512,
+    "sent": 3,
+    "services": {
+      "container_ms": 47436,
+      "ready": {
+        "AppleUSBHostResources": 11,
+        "IODTNVRAM": 2,
+        "IORTC": 1
+      },
+      "wait_ms": [
+        34612,
+        47522
+      ]
+    },
+    "sha256": {
+      "counts": "4da03ccd8bcc14216ea93c3aedeeca34ab5a861dc299fdb590066bd3b0aa9818",
+      "disk.trace": "b7ff99fdcb04b011327949049f63488f918c23b5c60bebcd0be11e89e3678395",
+      "guest.serial": "8d13ec6191f0ae3e7e1dbc3da3d80622bc347809092daddca867fe526360e29b",
+      "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+      "local.pcap": "98dbab043f4d79afddc8cb0cf1f6c3e90af2c5877f65da6ce8af1d91f63230bc",
+      "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+      "pci": "dcee5b3f8dc686784f7ae9681cd1443858b291d9a302ded28d34edaab4aec272",
+      "pci.api": "ea19de52e77564a5e469a7dede5e9f24e6f8508e968f5c01cd2562a7ea41462f",
+      "peer": "3d2c0b3ab234c7097ed9c62c90539ab7bb7e0bbae7700f7e7181eefa8da24406",
+      "runtime.sha": "109636f43db51b8b1821a8d886da4b430979542b7fa5e9fbb29eedb6ab6ed658",
+      "rx": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+      "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+      "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+    },
+    "spi80": 1,
+    "spi_writes": 67,
+    "status": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      3,
+      11,
+      15,
+      1,
+      3,
+      11,
+      15,
+      15,
+      15
+    ],
+    "usb_bytes": 0,
+    "usb_reads": 0,
+    "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "virtio_bytes": 257024,
+    "virtio_completed": 65,
+    "virtio_errors": 0,
+    "virtio_reads": 65,
+    "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+  }
+}

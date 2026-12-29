@@ -16,6 +16,8 @@ import check_io
 import check_hidpath
 import check_volume
 import check_network
+import check_local
+import check_wire
 
 def check(ok, msg):
     if not ok:
@@ -148,3 +150,5 @@ if __name__=="__main__":
     check_hidpath.verify(args.build,args.inputs)
     check_volume.verify(args.build,args.inputs)
     check_network.verify(args.build,args.inputs)
+    check_local.verify(args.build,args.inputs)
+    check_wire.verify(args.build)

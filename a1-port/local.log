@@ -1,0 +1,28 @@
+offline ok
+geometry ok
+launch=scripted
+offline=lo stdin=null no_new_privs=1 offset=5
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, monitor connected
+keyboard mode=scripted acknowledged=2 active=0
+submitted=73 presented=73 matched=73 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=2699 user=0 back=0 svc=0 plugin=1 reports=5
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=59
+volatile=removed
+launch=plain
+offline=lo stdin=null no_new_privs=1 offset=65
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, monitor connected
+keyboard mode=scripted acknowledged=2 active=0
+submitted=72 presented=72 matched=72 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=2701 user=0 back=0 svc=0 plugin=0 reports=0
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=59
+volatile=removed
+integrity=verified
+cleanup=verified

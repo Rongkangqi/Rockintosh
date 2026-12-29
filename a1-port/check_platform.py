@@ -72,7 +72,23 @@ def load(name):
     return (HERE/(name+'.log')).read_text(encoding='utf8')
 
 
+def hdmi_disconnected(log):
+    lines=['edid_blocks=2 checksums=2 first_dtd=1920x1080 pixel_khz=148500 cta_video=7 cta_audio=1',
+           'cta_vic4=1 cta_vic16=1',
+           'power=0 query=640x480 pixel_hz=25175000 interlaced=0']
+    for size in ('1280x720','1920x1080'):
+        lines.append('try_nv12='+size+' returned=64x64 nv12=1 planes=1 stride=64 bytes=6144')
+    lines.extend(['power_again=0 stable=1 active_unchanged=1 candidate_720p=0 candidate_1080p=0',
+                  'exit=3'])
+    check(log.splitlines()==lines*2,'RK628 no-source checks')
+
+
 def verify(build=None):
+    hdmi_disconnected(load('hdmi-input'))
+    if build:
+        check(sha256((build/'hdmi-input.elf').read_bytes()).hexdigest() ==
+              '6bc09095f944d4bc81291e76b8128ab763070d4dcb1fd929674ca2efc55e5ad4','RK628 input probe')
+    print('RK628 HDMI-IN: EDID, absent power, rejected fallback modes and unchanged format verified')
     for name in ('ethernet','ethernet2'):
         ethernet(load(name))
     for name in ('bt-first','bt'):

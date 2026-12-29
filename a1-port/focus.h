@@ -49,6 +49,13 @@ static void key_leave(void *d,struct wl_keyboard *k,uint32_t sn,struct wl_surfac
     stop_keys();
 }
 static void key_event(void *d,struct wl_keyboard *k,uint32_t sn,uint32_t time,uint32_t code,uint32_t state) {
+#ifdef A1_LOCAL
+    // Reserve F12 on this surface even while the guest is starting.
+    if (focus_mode && key_focus && code==88) {
+        if (state==WL_KEYBOARD_KEY_STATE_PRESSED) done=1;
+        return;
+    }
+#endif
     if (!key_focus || !enabled || (state!=WL_KEYBOARD_KEY_STATE_PRESSED &&
                                   state!=WL_KEYBOARD_KEY_STATE_RELEASED)) return;
     change_key(code,state==WL_KEYBOARD_KEY_STATE_PRESSED);

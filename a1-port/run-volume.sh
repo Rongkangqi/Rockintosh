@@ -174,6 +174,16 @@ case "$kind" in
         ;;
 esac
 rx=${A1_RX_TRIAL:-none}
+case ${A1_WIRE:-0} in
+    0) ;;
+    1)
+        test "$pair:$rx:$endpoint" = 1:three:none
+        test -f volume/wire-peer.elf && test ! -L volume/wire-peer.elf || exit 2
+        test "$(sha256sum volume/wire-peer.elf | cut -d' ' -f1)" = 6293da646ac8cf51f552bc307d319ea95d709f8fd842cbf35a81b92032b8ffeb
+        chmod 700 volume/wire-peer.elf
+        ;;
+    *) exit 2 ;;
+esac
 netopts=
 case "$rx" in
     none) ;;
@@ -243,7 +253,9 @@ if [ "$kind" = emmc ]; then
     observer=$!
 fi
 if [ "$kind" = net-frame ] && [ "${A1_PEER:-0}" = 1 ]; then
-    if [ "$rx" = none ]; then
+    if [ "${A1_WIRE:-0}" = 1 ]; then
+        timeout -k 1 158 ./volume/wire-peer.elf "$out" >"$out/peer" &
+    elif [ "$rx" = none ]; then
         timeout -k 1 145 ./volume/frame-peer.elf "$out/wire" >"$out/peer" &
     else
         timeout -k 1 158 ./volume/net-peer.elf "$out/wire" "$rx" >"$out/peer" &

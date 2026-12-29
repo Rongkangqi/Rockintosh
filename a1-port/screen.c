@@ -168,9 +168,18 @@ static int hid_ready(const char *path) {
     if (!fp) return 0;
     char line[1024];
     int n=0;
+#ifdef A1_LOCAL
+    // This gates the monitor connection only. APFS mount does not prove HID
+    // dispatch. Count delivery separately, with synthetic input only.
+    while (fgets(line,sizeof line,fp))
+        if (strstr(line,"disk1s1 mount-complete volume ramdisk")) { n=1; break; }
+    fclose(fp);
+    return n;
+#else
     while (fgets(line,sizeof line,fp)) if (strstr(line,"open by IOHIDEventDriver")) ++n;
     fclose(fp);
     return n>=2;
+#endif
 }
 static void draw(uint32_t *dest,const uint32_t *src,int sw,int sh) {
     if (sw==target->w && sh==target->h) {
@@ -207,6 +216,9 @@ int main(int argc,char **argv) {
     int wide=!strcmp(argv[6],"wide");
     check(wide || !strcmp(argv[6],"portrait"),"shape");
     int sw=wide?1280:480,sh=wide?720:800;
+#ifdef A1_LOCAL
+    check(!wide && !strcmp(argv[2],"DSI-1"),"onboard panel");
+#endif
     size_t bytes=(size_t)sw*sh*4;
     setvbuf(stdout,NULL,_IOLBF,0);
     struct sigaction sa={.sa_handler=stop};
@@ -303,7 +315,11 @@ int main(int argc,char **argv) {
             if (!enabled && hid_ready(argv[5])) {
                 check(connect_monitor(argv[4]),"private QMP");
                 enabled=1;
+#ifdef A1_LOCAL
+                puts("root mounted, monitor connected");
+#else
                 puts("tablet ready");
+#endif
                 action=now+2500;
             } else if (enabled && probe) {
 #ifdef A1_FOCUS

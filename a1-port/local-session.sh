@@ -1,0 +1,125 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Run only via offline.elf. All run-time writes go to private tmpfs.
+set -eu
+umask 077
+ulimit -c 0
+case "$1" in
+    scripted) mode=scripted; set -- -plugin ./hid.so ;;
+    plain) mode=scripted; set -- ;;
+    focus) mode=focus; set -- ;;
+    *) exit 2 ;;
+esac
+here=$(pwd -P)
+echo "$here" | grep -Eq '^/userdata/\.a1-local\.[A-Za-z0-9]{6}$'
+test "$(stat -c %u:%a:%h:%s root.img)" = 0:400:1:375390208
+test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+test "$(awk 'NR>2 {print $1}' /proc/net/dev)" = 'lo:'
+test "$(readlink /proc/$$/fd/0)" = /dev/null
+test "$(awk '$1=="NoNewPrivs:" {print $2}' /proc/$$/status)" = 1
+sha256sum -c local.sha >/dev/null
+read -r base start <anchor
+now=$(cut -d. -f1 /proc/uptime)
+test "$now" -ge "$start"
+utc=$(date -u -d "@$((base+now-start))" +%Y-%m-%dT%H:%M:%S)
+echo "offline=lo stdin=null no_new_privs=1 offset=$((now-start))"
+tmp=$(mktemp -d /tmp/a1-session.XXXXXX)
+vm=
+counter=
+cleanup() {
+    if [ -n "$vm" ]; then
+        kill -TERM "$vm" 2>/dev/null || :
+        wait "$vm" || :
+    fi
+    if [ -n "$counter" ]; then wait "$counter" || :; fi
+    rm -f "$tmp/ram" "$tmp/control" "$tmp/serial" "$tmp/trace" "$tmp/counts" "$tmp/events" "$tmp/pid"
+    rmdir "$tmp"
+    echo volatile=removed
+}
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+test "$(stat -f -c %T "$tmp")" = tmpfs
+test "$(df -k "$tmp" | awk 'END{print $4}')" -gt 2031616
+truncate -s 1879048192 "$tmp/ram"
+ulimit -f 32000
+printf '%s\n' virtio_blk_handle_read virtio_blk_handle_write virtio_blk_req_complete >"$tmp/events"
+mkfifo "$tmp/trace"
+awk '
+/^virtio_blk_handle_read / {reads++; bytes+=512*$NF}
+/^virtio_blk_handle_write / {writes++}
+/^virtio_blk_req_complete / {completed++; if ($NF!=0) errors++}
+/^A1HID init / {plugin++}
+/^A1HID [0-9]+ report$/ {reports++}
+/^Exception return from AArch64 EL2 to AArch64 EL1 PC / {boot++}
+/^Exception return from AArch64 EL1 to AArch64 EL1 PC / {kernel++}
+/^Exception return from AArch64 EL1 to AArch64 EL0 PC / {user++}
+/^Taking exception / {call=($0 ~ /\[SVC\]/)}
+/^\.\.\.from EL0 to EL1/ {back++; if (call) svc++; call=0}
+END {
+    printf "reads=%d bytes=%d completed=%d errors=%d writes=%d\n",reads,bytes,completed,errors,writes
+    printf "boot=%d kernel=%d user=%d back=%d svc=%d plugin=%d reports=%d\n",boot,kernel,user,back,svc,plugin,reports
+}' <"$tmp/trace" >"$tmp/counts" &
+counter=$!
+export HOME="$tmp" TMPDIR="$tmp"
+LD_LIBRARY_PATH="$here" ./input-qemu \
+    -machine virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m,memory-backend=ram0 \
+    -object "memory-backend-file,id=ram0,size=1792M,mem-path=$tmp/ram,share=on" \
+    -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
+    -accel tcg,thread=single -m 1792M -smp 1 -nodefaults -nographic -no-reboot \
+    -nic none -monitor none -pidfile "$tmp/pid" -serial "file:$tmp/serial" \
+    -qmp "unix:$tmp/control,server=on,wait=off" \
+    -device loader,file=msi.bin,addr=0x40200000,cpu-num=0,force-raw=on \
+    -device loader,file=KernelCache.raw,addr=0x63004000,force-raw=on \
+    -device loader,file=msi.adt,addr=0x68000000,force-raw=on \
+    -device loader,file=msi.args,addr=0x68040000,force-raw=on \
+    -rtc "base=$utc,clock=vm" -global arm-gicv2m.x-apple-frame=on \
+    -drive "if=none,id=apfs,file=$here/root.img,format=raw,readonly=on,cache=none" \
+    -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
+    -netdev hubport,id=a1nic,hubid=51 \
+    -device virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01,x-a1-order=on \
+    -device vmapple-virtio-blk-pci,bus=pcie.0,addr=3,drive=apfs,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on \
+    -device virtio-keyboard-pci,bus=pcie.0,addr=4,x-a1-order=on \
+    -device virtio-tablet-pci,bus=pcie.0,addr=5,x-a1-order=on \
+    -d int -trace "events=$tmp/events" "$@" </dev/null >/dev/null 2>"$tmp/trace" &
+vm=$!
+i=0
+until [ -S "$tmp/control" ] && [ -s "$tmp/pid" ] && [ -e "$tmp/serial" ]; do
+    kill -0 "$vm"
+    test "$i" -lt 15
+    sleep 1; i=$((i+1))
+done
+test "$vm" = "$(cat "$tmp/pid")"
+test "$(readlink "/proc/$vm/exe")" = "$here/input-qemu"
+test "$(readlink "/proc/$vm/ns/net")" = "$(readlink /proc/self/ns/net)"
+for lib in libfdt.so.1 libnettle.so.8; do grep -Fq "$here/$lib" "/proc/$vm/maps"; done
+mount_id=$(awk '$3=="179:8" && $5=="/userdata" && $8=="ext4" {print $1}' /proc/self/mountinfo)
+test -n "$mount_id"
+direct=0
+for fd in /proc/"$vm"/fd/*; do
+    [ "$(readlink "$fd")" = "$here/root.img" ] || continue
+    info=/proc/$vm/fdinfo/${fd##*/}
+    test "$(stat -Lc %d:%i "$fd")" = "$(stat -c %d:%i root.img)"
+    test "$(awk '$1=="mnt_id:" {print $2}' "$info")" = "$mount_id"
+    flags=$(awk '$1=="flags:" {print $2}' "$info")
+    test "$((flags & 0200003))" -eq "$((0200000))"
+    direct=1
+done
+test "$direct" = 1
+echo "part=179:8 fs=ext4 exe=local libs=local flags=$flags"
+limit=145
+if [ "$mode" = focus ]; then limit=600; fi
+timeout -k 3 "$limit" ./local.elf "$mode" DSI-1 "$tmp/ram" "$tmp/control" "$tmp/serial" portrait
+test "$(readlink "/proc/$vm/exe")" = "$here/input-qemu"
+kill -TERM "$vm"
+wait "$vm"
+vm=
+wait "$counter"
+counter=
+cat "$tmp/counts"
+grep -q 'Darwin Kernel Version 27.2.0:' "$tmp/serial"
+grep -q 'BSD root: disk1s1' "$tmp/serial"
+grep -q 'disk1s1 mount-complete volume ramdisk' "$tmp/serial"
+if grep -q 'panic(' "$tmp/serial"; then exit 1; fi
+grep -Eq '^reads=[1-9][0-9]* bytes=[1-9][0-9]* completed=[1-9][0-9]* errors=0 writes=0$' "$tmp/counts"
+end=$(cut -d. -f1 /proc/uptime)
+echo "darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=$((end-now))"

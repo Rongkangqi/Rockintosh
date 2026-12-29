@@ -47,6 +47,16 @@ python3 -B check_screen.py VIEW_DIR --mode view
 
 HDMI 显示器接入并被 Weston 枚举后可试 `sh run-screen.sh probe HDMI-A-1 wide` 和 `python3 -B check_screen.py DIR --output HDMI-A-1 --shape wide`。本次未接线，启动器返回 3，没有悄悄回退到 DSI。HDMI 输入端 RK628 的 power_present 为 0 时，驱动可能仍返回 640×480。参考 SDK 的 drivers/media/i2c 下 RK628 CSI 驱动中 default_timing 的选择条件。脚本不把回退尺寸视为锁定证据，也不采集外部视频。还需信号源、接收帧和音频同步测试。
 
+## HDMI 输入的无信号检查
+
+[板端程序](hdmi-input.c)针对本机的 v4l-subdev2 与 video0，运行前核对 RK628 和 RKCIF 的名称。它使用 V4L2 的 [VIDIOC_TRY_FMT](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/vidioc-g-fmt.html) 试探 NV12 格式，并比较前后的活动格式。不设置 EDID、不设置采集格式、不开始视频流。设备名或编号有变动时退出。
+
+[两次实测](hdmi-input.log)中，接收端在没有 5V 时返回了两个校验通过的 EDID 块。首个详细时序为 1920×1080、148.5 MHz，CTA 扩展有 7 个视频描述和 1 个音频描述，含 VIC 4 和 VIC 16。这里只读取接收芯片向信号源声明的能力。SDK 的 rk628_csi_g_edid 在读期间临时切换 EDID 访问通道，程序在检测到输入端有 5V 时跳过读取。
+
+两次时序查询都返回 640×480、25.175 MHz，间隔 300 ms 的两次电源检查却均为 0。720p 与 1080p 的 NV12 请求均被调整为 64×64，每行 64 字节、每帧缓冲区 6144 字节。单凭时序稳定或接口枚举成功不能判定有视频。HDMI-OUT 当时为 disconnected，DSI-1 维持 enabled。
+
+在 SDK 中运行 `make build/hdmi-input.elf`，将自编程序放入板上私有临时目录，赋予执行权限后执行 `./hdmi-input.elf`，记录输出和退出码。返回 2 表示设备或检查异常，3 表示两个候选模式均未就绪。仅当连续两次有 5V、时序一致且为逐行扫描、尺寸和 NV12 缓冲区符合要求时才返回 0。返回 0 表示可以继续验证采集。实测只有未接线分支，尚未验证实际帧、热插拔、音频、HDMI 输出或客体驱动。
+
 ## 以太网直连
 
 [首次](ethernet.log)和[复测](ethernet2.log)均在 eth0 协商到 1000 Mb/s 全双工后进行。Windows 有线口向 A1 发送 4 个各带 1200 字节载荷的 ICMP 回显请求，每轮收到 4 个回复。ARP 邻居与经 USB 读取的板载网口地址一致。板端每轮收、发计数都增加 5，错误增量为零。eth1 无载波。未验证千兆吞吐、DHCP、网关或客体联网。
