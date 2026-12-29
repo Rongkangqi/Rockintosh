@@ -1,0 +1,67 @@
+cpus=control tcg=single
+timeout=124
+A1SMP el1=4 context=3 timer=3 invalid=2 duplicate=3 sgi=6 pass
+sec=5 el2=12 el1=6 el0=0 svc=0 reads=0 bytes=0 done=0 errors=0 writes=0
+cpu=0 irq=3 hvc=8 smc=3
+cpu=1 irq=1 hvc=0 smc=0
+cpu=2 irq=1 hvc=0 smc=0
+cpu=3 irq=1 hvc=0 smc=0
+errors=0
+cpu=0 generated=3 pending=3 raised=0 ack=3 eoi=3 spurious=0 fiq=0
+cpu=1 generated=1 pending=1 raised=0 ack=1 eoi=1 spurious=0 fiq=0
+cpu=2 generated=1 pending=1 raised=0 ack=1 eoi=1 spurious=0 fiq=0
+cpu=3 generated=1 pending=1 raised=0 ack=1 eoi=1 spurious=0 fiq=0
+end
+cpus=control tcg=multi
+timeout=124
+A1SMP el1=4 context=3 timer=3 invalid=2 duplicate=3 sgi=6 pass
+sec=5 el2=12 el1=6 el0=0 svc=0 reads=0 bytes=0 done=0 errors=0 writes=0
+cpu=0 irq=3 hvc=8 smc=3
+cpu=1 irq=1 hvc=0 smc=0
+cpu=2 irq=1 hvc=0 smc=0
+cpu=3 irq=1 hvc=0 smc=0
+errors=0
+cpu=0 generated=3 pending=3 raised=0 ack=3 eoi=3 spurious=0 fiq=0
+cpu=1 generated=1 pending=1 raised=0 ack=1 eoi=1 spurious=0 fiq=0
+cpu=2 generated=1 pending=1 raised=0 ack=1 eoi=1 spurious=0 fiq=0
+cpu=3 generated=1 pending=1 raised=0 ack=1 eoi=1 spurious=0 fiq=0
+end
+cpus=1 tcg=single
+timeout=124
+Darwin Kernel Version 27.2.0
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+PCI configuration end
+BSD root: disk1s1
+disk1s1 mount-complete volume ramdisk
+sec=135 el2=11 el1=6971 el0=0 svc=0 reads=65 bytes=257024 done=65 errors=0 writes=0
+cpu=0 irq=115 hvc=10 smc=1
+errors=0
+cpu=0 generated=1 pending=1 raised=6677 ack=6766 eoi=6766 spurious=2 fiq=6653
+end
+cpus=2 tcg=single
+timeout=124
+Darwin Kernel Version 27.2.0
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+PCI configuration end
+sec=135 el2=14 el1=885 el0=0 svc=0 reads=0 bytes=0 done=0 errors=0 writes=0
+cpu=0 irq=1 hvc=11 smc=2
+cpu=1 irq=0 hvc=1 smc=0
+errors=0
+cpu=0 generated=1 pending=1 raised=736 ack=726 eoi=726 spurious=0 fiq=725
+cpu=1 generated=0 pending=0 raised=1 ack=0 eoi=0 spurious=0 fiq=0
+end
+cpus=2 tcg=multi
+timeout=124
+Darwin Kernel Version 27.2.0
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+PCI configuration end
+sec=135 el2=14 el1=773 el0=0 svc=0 reads=0 bytes=0 done=0 errors=0 writes=0
+cpu=0 irq=1 hvc=11 smc=2
+cpu=1 irq=0 hvc=1 smc=0
+errors=0
+cpu=0 generated=1 pending=1 raised=629 ack=619 eoi=619 spurious=0 fiq=618
+cpu=1 generated=0 pending=0 raised=1 ack=0 eoi=0 spurious=0 fiq=0
+end

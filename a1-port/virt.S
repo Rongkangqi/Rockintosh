@@ -19,6 +19,18 @@ _start:
     adr x0,vectors
     msr vbar_el2,x0
     isb
+#ifdef A1_CPUS
+    mrs x0,mpidr_el1
+    and x0,x0,#255
+    cbz x0,1f
+    cmp x0,#A1_CPUS
+    b.hs halt
+    mov x1,#0x40300000
+    add x1,x1,x0,lsl #16
+    mov sp,x1
+    b setup_core
+1:
+#endif
     adr x0,banner
     bl puts
     mrs x0,id_aa64isar0_el1
@@ -48,6 +60,7 @@ _start:
     mrs x0,cntfrq_el0
     cmp x0,x1
     b.ne unsupported
+setup_core:
     mov x0,#15
     msr S3_4_C12_C9_5,x0 // ICC_SRE_EL2
     isb
@@ -73,6 +86,19 @@ _start:
     msr sctlr_el1,x0
     msr tpidr_el2,xzr
     isb
+#ifdef A1_CPUS
+    mrs x0,mpidr_el1
+    and x0,x0,#255
+    cbnz x0,secondary
+#ifdef A1_SMP_TEST
+    ldr x0,=GUEST_CODE
+    msr elr_el2,x0
+    mov x0,#0x3c5
+    msr spsr_el2,x0
+    mov x0,xzr
+    eret
+#endif
+#endif
     ldr x0,=XNU_ARGS
     ldr x1,[x0,#16]
     ldr x2,=GUEST_BASE
@@ -279,7 +305,13 @@ psci:
     stp x13,x14,[sp,#-16]!
     stp x15,x16,[sp,#-16]!
     stp x17,x18,[sp,#-16]!
+#ifdef A1_CPUS
+    ldr x4,=0xc4000003
+    cmp x0,x4
+    b.eq smp_on
+#endif
     smc #0
+smp_result:
     ldp x17,x18,[sp],#16
     ldp x15,x16,[sp],#16
     ldp x13,x14,[sp],#16
@@ -397,6 +429,9 @@ stopped: .asciz "[VIRT] stop ESR2 PC2 ESR1 PC1 SCTLR1 VBAR1 "
 noimage: .asciz "[VIRT] no image\r\n"
 missing: .asciz "[VIRT] unsupported CPU or service state\r\n"
 entropy: .asciz "[VIRT] entropy source failed\r\n"
+#ifdef A1_CPUS
+#include "smp-psci.h"
+#endif
 .ltorg
 .balign 16
 initial_ids: .space 16

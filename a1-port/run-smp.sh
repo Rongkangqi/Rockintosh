@@ -1,0 +1,121 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Headless, RAM-only CPU startup measurements on the A1. No host devices.
+set -eu
+umask 077
+ulimit -c 0
+cd "$(dirname "$0")"
+test "$#" = 3
+count=$1
+tcg=$2
+utc=$3
+case "$count:$tcg" in
+    control:single|control:multi) n=4; stem=smp/smp-test ;;
+    1:single) n=1; stem=volume/msi ;;
+    2:single|2:multi|4:single|4:multi) n=$count; stem=smp/smp$n ;;
+    *) exit 2 ;;
+esac
+gic=${A1_SMP_GIC:-0}
+case "$gic" in 0|1) ;; *) exit 2 ;; esac
+echo "$utc" | grep -Eq '^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$'
+test "$(uname -rm)" = '6.1.75 aarch64'
+test "$(tr -d '\000' </proc/device-tree/model)" = 'Rockchip RK3576 DshanPi A1 Board'
+test "$(stat -c %u:%a .)" = 0:700
+for d in . smp volume recovery guest usb-run; do
+    test ! -L "$d"
+    test "$(stat -f -c %T "$d")" = tmpfs
+done
+test "$(df -k . | awk 'END{print $4}')" -gt 2359296
+test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 3145728
+sha256sum -c smp.sha >/dev/null
+unset A1_LAB_DEVICE
+out=$(mktemp -d ./cpu.XXXXXX)
+echo "result=$out"
+printf 'cpus=%s tcg=%s\n' "$count" "$tcg" >"$out/settings"
+cpu='max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off'
+set -- -machine virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m \
+    -cpu "$cpu" -accel "tcg,thread=$tcg" -m 1792M -smp "$n" -nodefaults -nographic \
+    -no-reboot -nic none -monitor none -serial "file:$out/serial" -d int \
+    -device "loader,file=$stem.bin,addr=0x40200000,cpu-num=0,force-raw=on"
+if [ "$count" = control ]; then
+    limit=5
+    set -- "$@" -device loader,file=smp/smp-probe.bin,addr=0x63004000,force-raw=on
+    : >"$out/events"
+else
+    limit=135
+    cat volume/front-512 recovery/restore.img volume/back-512 >"$out/root.img"
+    trap 'rm -f "$out/root.img"' EXIT
+    chmod 400 "$out/root.img"
+    test "$(sha256sum "$out/root.img" | cut -d' ' -f1)" = 4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b
+    printf '%s\n' virtio_blk_handle_read virtio_blk_handle_write virtio_blk_req_complete >"$out/events"
+    set -- "$@" \
+        -device loader,file=guest/KernelCache.raw,addr=0x63004000,force-raw=on \
+        -device "loader,file=$stem.adt,addr=0x68000000,force-raw=on" \
+        -device "loader,file=$stem.args,addr=0x68040000,force-raw=on" \
+        -rtc "base=$utc,clock=vm" \
+        -global arm-gicv2m.x-apple-frame=on \
+        -drive "if=none,id=apfs,file=$out/root.img,format=raw,readonly=on" \
+        -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
+        -device vmapple-virtio-blk-pci,bus=pcie.0,addr=2,drive=apfs,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on
+fi
+if [ "$gic" = 1 ]; then
+    printf '%s\n' gicv3_icc_iar0_read gicv3_icc_iar1_read gicv3_icc_eoir_write \
+        gicv3_redist_send_sgi gicv3_icc_generate_sgi gicv3_redist_set_irq \
+        gicv3_redist_badread gicv3_redist_badwrite >>"$out/events"
+fi
+set -- "$@" -trace "events=$out/events"
+ulimit -f 32000
+(
+    rc=0
+    LD_LIBRARY_PATH=./usb-run timeout -k 2 "$limit" ./volume/input-qemu "$@" </dev/null || rc=$?
+    echo "$rc" >"$out/status"
+) 2>&1 | LC_ALL=C awk -v n="$n" -v gic="$gic" -v board="$out/gic" '
+function sample() {
+    printf "sec=%d el2=%d el1=%d el0=%d svc=%d reads=%d bytes=%d done=%d errors=%d writes=%d\n",
+        systime()-start,el2,el1,el0,svc,reads,bytes,done,errors,writes
+    for (i=0;i<n;i++)
+        printf "cpu=%d irq=%d hvc=%d smc=%d\n",i,irq[i],hvc[i],smc[i]
+    if (gic) {
+        print "errors=" (bad+0) >board
+        for (i=0;i<n;i++) {
+            id=sprintf("0x%x",i)
+            printf "cpu=%d generated=%d pending=%d raised=%d ack=%d eoi=%d spurious=%d fiq=%d\n",i,tx[id],rx[id],raised[id],ack[id],eoi[id],spurious[id],fiq[i] >board
+        }
+        fflush(board)
+    }
+    fflush()
+}
+BEGIN {start=systime(); nextrow=30}
+/^Taking exception .* on CPU [0-9]+$/ {
+    if ($NF>=n) exit 2
+    if (/\[IRQ\]/) irq[$NF]++
+    if (/\[FIQ\]/) fiq[$NF]++
+    if (/\[Hypervisor Call\]/) hvc[$NF]++
+    if (/\[Secure Monitor Call\]/) smc[$NF]++
+    if (/\[SVC\]/) svc++
+}
+/^Exception return from AArch64 EL2 to AArch64 EL1 PC / {el2++}
+/^Exception return from AArch64 EL1 to AArch64 EL1 PC / {el1++}
+/^Exception return from AArch64 EL1 to AArch64 EL0 PC / {el0++}
+/^virtio_blk_handle_read / {reads++; bytes+=512*$NF}
+/^virtio_blk_handle_write / {writes++}
+/^virtio_blk_req_complete / {done++; if ($NF!=0) errors++}
+/^gicv3_icc_generate_sgi / {tx[$5]++}
+/^gicv3_redist_send_sgi / {rx[$4]++}
+/^gicv3_redist_set_irq / && $NF==1 {raised[$4]++}
+/^gicv3_icc_iar[01]_read / {if ($NF=="0x3ff") spurious[$6]++; else ack[$6]++}
+/^gicv3_icc_eoir_write / {eoi[$6]++}
+/^gicv3_redist_bad(read|write) / {bad++}
+systime()-start>=nextrow {sample(); nextrow+=30}
+END {sample()}' >"$out/counts"
+tail -n "$((n+1))" "$out/counts"
+test "$(cat "$out/status")" = 124
+if [ "$count" = control ]; then
+    grep -Fx 'A1SMP el1=4 context=3 timer=3 invalid=2 duplicate=3 sgi=6 pass' "$out/serial"
+else
+    grep -q 'Darwin Kernel Version 27.2.0:' "$out/serial"
+    grep -q 'ApplePSCI - started' "$out/serial"
+    grep -q 'disk1s1 mount-complete volume ramdisk' "$out/serial"
+    if grep -Eq 'panic\(|^\[VIRT\] (stop|unsupported)' "$out/serial"; then exit 1; fi
+fi
+echo complete

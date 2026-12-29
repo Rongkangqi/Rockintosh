@@ -8,7 +8,7 @@ FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fn
 
 .PHONY: all
 all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
-     build/offline.elf build/wire-peer.elf build/hdmi-input.elf
+     build/offline.elf build/wire-peer.elf build/hdmi-input.elf smp
 
 build:
 	mkdir -p $@
@@ -36,6 +36,21 @@ build/rtc.elf: virt.S a1vm.h | build
 
 build/msi.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -Wl,-Ttext=0x40200000 -o $@ $<
+
+.PHONY: smp
+smp: build/smp2.bin build/smp4.bin build/smp-test.bin build/smp-probe.bin
+
+build/smp2.elf: virt.S a1vm.h smp-psci.h | build
+	$(CC) $(FLAGS) -DA1_CPUS=2 -DVIRT_ADT_SIZE=167912 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/smp4.elf: virt.S a1vm.h smp-psci.h | build
+	$(CC) $(FLAGS) -DA1_CPUS=4 -DVIRT_ADT_SIZE=169312 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/smp-test.elf: virt.S a1vm.h smp-psci.h | build
+	$(CC) $(FLAGS) -DA1_CPUS=4 -DA1_SMP_TEST -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/smp-probe.elf: smp-probe.S a1vm.h | build
+	$(CC) $(FLAGS) -Wl,-Ttext=0x63004000 -o $@ $<
 
 build/frame-peer.elf: frame_peer.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<

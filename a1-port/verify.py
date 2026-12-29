@@ -21,6 +21,7 @@ import check_wire
 import check_root
 import check_mali
 import check_restart
+import check_smp
 
 def check(ok, msg):
     if not ok:
@@ -158,3 +159,4 @@ if __name__=="__main__":
     check_root.verify(args.inputs)
     check_mali.verify(args.build)
     check_restart.verify()
+    check_smp.verify(args.build,args.inputs)
