@@ -5,7 +5,9 @@ umask 077
 profile=clock
 if [ "${1-}" = --block ]; then profile=block; shift; fi
 if [ "$profile" = clock ] && [ "${1-}" = --frame ]; then profile=frame; shift; fi
-test "$#" = 2 || { echo 'usage: sh build-emulator.sh [--block|--frame] INPUTS NEW_DIRECTORY' >&2; exit 2; }
+inputs=0
+if [ "$profile" = clock ] && [ "${1-}" = --input ]; then profile=frame; inputs=1; shift; fi
+test "$#" = 2 || { echo 'usage: sh build-emulator.sh [--block|--frame|--input] INPUTS NEW_DIRECTORY' >&2; exit 2; }
 here=$(dirname "$(realpath "$0")")
 input=$(realpath "$1")
 mkdir -m 700 -- "$2"
@@ -30,6 +32,9 @@ if [ "$profile" != clock ]; then
     if [ "$profile" = frame ]; then
         python3 -B "$here/prepare_msi.py" qemu-11.1.4
         printf 'CONFIG_%s=y\n' VIRTIO_NET USB_NETWORK >>qemu-11.1.4/configs/devices/aarch64-softmmu/default.mak
+        if [ "$inputs" = 1 ]; then
+            echo 'CONFIG_VIRTIO_INPUT=y' >>qemu-11.1.4/configs/devices/aarch64-softmmu/default.mak
+        fi
     fi
 else
     python3 -B "$here/prepare_model.py" qemu-11.1.4

@@ -213,8 +213,14 @@ int main(int argc,char **argv) {
     sigaction(SIGTERM,&sa,NULL); sigaction(SIGINT,&sa,NULL);
     int fd=open(argv[3],O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
     struct stat st;
+#ifdef A1_BOOTVIEW
+    check(!strcmp(argv[1],"view") && !wide && !strcmp(argv[2],"DSI-1"),"view only");
+    check(fd>=0 && !fstat(fd,&st) && S_ISREG(st.st_mode) &&
+          st.st_size==1792LL*1024*1024,"private RAM");
+#else
     check(fd>=0 && !fstat(fd,&st) && S_ISREG(st.st_mode) &&
           st.st_size==(live||probe?1792LL:2304LL)*1024*1024,"private RAM");
+#endif
     const uint32_t *fb=mmap(NULL,bytes,PROT_READ,MAP_SHARED,fd,OFF);
     check(fb!=MAP_FAILED,"map"); close(fd);
     struct wl_display *disp=wl_display_connect(NULL);
@@ -254,8 +260,14 @@ int main(int argc,char **argv) {
     struct xdg_surface *xs=NULL;
     struct xdg_toplevel *top=NULL;
     struct pollfd p={.fd=wl_display_get_fd(disp),.events=POLLIN};
+#ifdef A1_BOOTVIEW
+    int64_t until=ms()+16000;
+#endif
     while (!done) {
         int64_t now=ms();
+#ifdef A1_BOOTVIEW
+        if (now>=until) break;
+#endif
         if (now>=redraw && !busy[next] && !pending) {
             redraw=now+100;
             memcpy(snap,fb,bytes);

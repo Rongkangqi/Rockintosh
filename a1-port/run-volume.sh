@@ -79,6 +79,19 @@ if [ "$pair" = 1 ]; then
 else
     test "$pair" = 0
 fi
+endpoint=${A1_ENDPOINT:-none}
+case "$endpoint" in
+    none) ;;
+    diag|usb|mouse|tablet)
+        test "$pair" = 1
+        test "${A1_RX_TRIAL:-none}" != none
+        sha256sum -c endpoint.sha >/dev/null
+        exe=./volume/input-qemu
+        test -f "$exe" && test ! -L "$exe" || exit 2
+        test "$(sha256sum volume/input-qemu)" = "$(cat volume/input.sha)"
+        ;;
+    *) exit 2 ;;
+esac
 chmod 700 "$exe"
 out=$(mktemp -d ./vol.XXXXXX)
 echo "Trial directory $out"
@@ -96,7 +109,7 @@ if [ "$kind" = emmc ]; then
     extra=,cache=none
 else
     disk=$out/gpt.img
-    trap 'rm -f "$disk"' EXIT
+    trap 'rm -f "$disk" "$out/ram"' EXIT
     cat "volume/front-$sector" recovery/restore.img "volume/back-$sector" >"$disk"
     chmod 400 "$disk"
 fi
@@ -110,8 +123,38 @@ if [ -n "$order" ]; then echo "$A1_CAP_ORDER" >"$out/order"; fi
 interrupts=msi=off,msix=off
 if [ "$kind" = xhci-frame ]; then interrupts=msi=off,msix=on; fi
 set -- -drive "if=none,id=apfs,file=$disk,format=raw,readonly=on$extra" \
-    -device "nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,$interrupts" \
-    -device usb-kbd,bus=xhci.0,port=2 -device usb-tablet,bus=xhci.0,port=3
+    -device "nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,$interrupts"
+case "$endpoint" in
+    mouse|tablet)
+        set -- "$@" -device "virtio-keyboard-pci,bus=pcie.0,addr=4$order" \
+            -device "virtio-$endpoint-pci,bus=pcie.0,addr=5$order" ;;
+    *) set -- "$@" -device usb-kbd,bus=xhci.0,port=2 -device usb-tablet,bus=xhci.0,port=3 ;;
+esac
+if [ "$endpoint" != none ]; then
+    echo "$endpoint" >"$out/endpoint"
+    set -- "$@" -plugin ./touch/hid.so
+    if [ "$endpoint" != diag ]; then
+        set -- "$@" -qmp stdio -trace enable=input_event_key_qcode -trace enable=input_event_btn \
+            -trace enable=input_event_abs -trace enable=input_event_rel -trace enable=input_event_sync
+    fi
+fi
+panel=${A1_DSI:-0}
+if [ "$panel" = 1 ]; then
+    test "$pair" = 1
+    case "$endpoint" in usb|mouse|tablet) ;; *) exit 2 ;; esac
+    test "$(sha256sum bootview.elf | cut -d' ' -f1)" = 0644843ca0334dd7ddaae60e483c082eb926b8fc6f12adcbd1f61a630f3aa955
+    test "$(df -k . | awk 'END{print $4}')" -gt 2031616
+    test -S /var/run/wayland-0
+    test "$(cat /sys/class/drm/card*-DSI-1/status)" = connected
+    test "$(cat /sys/class/drm/card*-DSI-1/enabled)" = enabled
+    chmod 700 bootview.elf
+    ./bootview.elf check
+    truncate -s 1879048192 "$out/ram"
+    machine="$machine,memory-backend=ram0"
+    set -- "$@" -object "memory-backend-file,id=ram0,size=1792M,mem-path=$PWD/$out/ram,share=on"
+else
+    test "$panel" = 0
+fi
 sizes="logical_block_size=$sector,physical_block_size=$sector"
 if [ "$pair" = 1 ]; then
     set -- "$@" -device "vmapple-virtio-blk-pci,bus=pcie.0,addr=3,drive=apfs,variant=root,disable-legacy=on,$sizes$order"
@@ -130,6 +173,20 @@ case "$kind" in
             -trace enable=memory_region_ops_read -trace enable=memory_region_ops_write
         ;;
 esac
+rx=${A1_RX_TRIAL:-none}
+netopts=
+case "$rx" in
+    none) ;;
+    quiet|three|cycle)
+        test "$pair" = 1
+        sha256sum -c net.sha >/dev/null
+        chmod 700 volume/net-peer.elf
+        netopts=",rx_queue_size=256,packed=off"
+        set -- "$@" -plugin ./volume/net.so -plugin ./rtc/paired.so
+        echo "$rx" >"$out/rx"
+        ;;
+    *) exit 2 ;;
+esac
 if [ "$kind" = net-frame ]; then
     transport=hubport,id=a1nic,hubid=51
     if [ "${A1_PEER:-0}" = 1 ]; then
@@ -140,7 +197,7 @@ if [ "$kind" = net-frame ]; then
         set -- "$@" -trace enable=virtqueue_pop -trace enable=virtqueue_fill -trace enable=virtqueue_flush
     fi
     set -- "$@" -netdev "$transport" \
-        -device "virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01$order" \
+        -device "virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01$order$netopts" \
         -object "filter-dump,id=onlylocal,netdev=a1nic,file=$out/local.pcap"
 fi
 case ${A1_PCI_OBSERVE:-0} in
@@ -186,13 +243,42 @@ if [ "$kind" = emmc ]; then
     observer=$!
 fi
 if [ "$kind" = net-frame ] && [ "${A1_PEER:-0}" = 1 ]; then
-    timeout -k 1 145 ./volume/frame-peer.elf "$out/wire" >"$out/peer" &
+    if [ "$rx" = none ]; then
+        timeout -k 1 145 ./volume/frame-peer.elf "$out/wire" >"$out/peer" &
+    else
+        timeout -k 1 158 ./volume/net-peer.elf "$out/wire" "$rx" >"$out/peer" &
+    fi
     peer=$!
+fi
+feed_input() {
+    case "$endpoint" in
+        usb|mouse|tablet) sh ./apfs-input.sh "$endpoint" "$out" ;;
+    esac
+}
+view_mount() {
+    i=0
+    while [ "$i" -lt 125 ]; do
+        if [ -s "$out/guest.serial" ] && grep -q 'disk1s1 mount-complete volume ramdisk' "$out/guest.serial"; then
+            test -s "$out/qemu.pid"
+            echo "mount_seen_s=$i"
+            XDG_RUNTIME_DIR=/var/run WAYLAND_DISPLAY=wayland-0 timeout -k 3 24 \
+                ./bootview.elf view DSI-1 "$out/ram" - "$out/guest.serial" portrait || return 2
+            test -s "$out/qemu.pid"
+            return
+        fi
+        sleep 1
+        i=$((i+1))
+    done
+    return 1
+}
+if [ "$panel" = 1 ]; then
+    view_mount >"$out/panel.log" 2>&1 &
+    viewer=$!
 fi
 ulimit -f 32000
 (
     rc=0
-    LD_LIBRARY_PATH="$PWD/usb-run" timeout -k 2 180 "$exe" \
+    feed_input | LD_LIBRARY_PATH="$PWD/usb-run" timeout -k 2 180 "$exe" \
         -machine "$machine" \
         -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
         -accel tcg,thread=single -m 1792M -smp 1 -nodefaults -nographic -no-reboot \
@@ -201,10 +287,14 @@ ulimit -f 32000
         -device loader,file=guest/KernelCache.raw,addr=0x63004000,force-raw=on \
         -device "loader,file=$tree,addr=0x68000000,force-raw=on" \
         -device "loader,file=$args,addr=0x68040000,force-raw=on" \
-        -rtc "base=$utc,clock=vm" -d int -trace events=volume/events "$@" || rc=$?
+        -rtc "base=$utc,clock=vm" -d int -trace events=volume/events "$@" >"$out/qmp" || rc=$?
     echo "$rc" >"$out/status"
 ) 2>&1 | LC_ALL=C awk -v tracefile="$out/disk.trace" -v observe="${A1_PCI_OBSERVE:-0}" -v report="$out/pci" '
-BEGIN {t=systime(); nextrow=30}
+BEGIN {t=systime(); nextrow=30; netfile=report ".api"}
+/^A1RX |^A1HID |^A1NET |^A1PAIR |^A1API (init |done |[0-9]+ service(_ptr)? AppleAPFSContainer$)/ {
+    print $0 >>netfile
+    fflush(netfile)
+}
 function stats() {
     printf "elapsed=%d boot=%d kernel=%d user=%d back=%d svc=%d reads=%d writes=%d\n",
         systime()-t,boot,kernel,user,back,svc,nr,nw
@@ -227,7 +317,7 @@ function stats() {
         fflush(tracefile)
     }
 }
-/^(virtio_|virtqueue_|scsi_disk_|usb_xhci_|pl031_read |pci_cfg_write )/ {
+/^(virtio_|virtqueue_|scsi_disk_|usb_xhci_|input_event_|pl031_read |pci_cfg_write )/ {
     if ($0 ~ /^scsi_disk_dma_command_READ|^virtio_blk_handle_read/) nr++
     if ($0 ~ /^scsi_disk_dma_command_WRITE|^virtio_blk_handle_write/) nw++
     if ($0 ~ /^(virtio_|virtqueue_)/) gsub(/0x[0-9a-fA-F]+/,"<ptr>")
@@ -245,6 +335,9 @@ END {
     if (observe) printf "id=%s cfg=%d xhci=%d mmio_r=%d mmio_w=%d\n",id,cfg,xhci,vr,vw >report
     if (observe) for (where in hist) if (hist[where]>1000) print hist[where],where > (report ".hot")
 }' >"$out/counts"
+if [ "$panel" = 1 ]; then
+    wait "$viewer"
+fi
 if [ "$kind" = net-frame ] && [ "${A1_PEER:-0}" = 1 ]; then
     wait "$peer"
     test ! -S "$out/wire" || rm -f "$out/wire"

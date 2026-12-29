@@ -7,7 +7,7 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf
+all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf
 
 build:
 	mkdir -p $@
@@ -39,10 +39,17 @@ build/msi.elf: virt.S a1vm.h | build
 build/frame-peer.elf: frame_peer.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
 
+build/net-peer.elf: frame_peer.c | build
+	$(CC) -DA1_RX_TRIAL -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
 build/model.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167580 -Wl,-Ttext=0x40200000 -o $@ $<
 
 # Local-only observer. Generated labels are specific to a private kernel image.
+build/net.so: net_trace.c build/net_labels.h build/qemu-plugin.h | build
+	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' 'b9e7fafd2d101153f8a5ba5d29b7f779e933abd2b91f2d56bbff8051ef7cb765  build/net_labels.h' | sha256sum -c -
+	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ net_trace.c
+
 build/hid.so: hid_trace.c build/hid_labels.h build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' | sha256sum -c -
 	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ hid_trace.c
@@ -59,7 +66,8 @@ WL_PROTO ?= /usr/share/wayland-protocols/stable
 OUTPUT_XML ?= /usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstable-v1.xml
 build/focus.elf: VIEW_FLAGS=-DA1_FOCUS
 build/focus.elf: focus.h
-build/screen.elf build/focus.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
+build/bootview.elf: VIEW_FLAGS=-DA1_BOOTVIEW
+build/screen.elf build/focus.elf build/bootview.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
 	$(CC) $(VIEW_FLAGS) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB)
 
 build/screen/.generated: $(WL_PROTO)/xdg-shell/xdg-shell.xml $(WL_PROTO)/presentation-time/presentation-time.xml $(OUTPUT_XML) | build

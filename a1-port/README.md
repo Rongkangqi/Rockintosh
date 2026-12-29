@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+最新的[启动与外设联测](NETWORK.md)在同一 APFS 运行中验证了 VirtIO HID 报告和 DSI-1 画面呈现。网卡第 10 帧因可用缓冲区不足暂停，未观测到 BSD 接口注册或用户态执行。
+
 [GPT、APFS 与虚拟网卡](VOLUME.md)记录了两种逻辑扇区、eMMC 上的只读文件、两种 VirtIO 磁盘及 PCIe 中断测试。两次联合验证均读盘挂载并向网卡接收队列投递了 3 帧隔离测试数据。暂未见客体主动发包。
 
 测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。A53 原生路径停在首次指针认证请求。板上 QEMU 路径分别挂载了空的 HFS+ 测试卷和 Apple 的 APFS 恢复内存盘。尚未启动 macOS 用户空间或桌面，没有可刷机镜像。详见 [XNU 启动与显示](BOOT.md)、[PCIe 与根卷](STORAGE.md)、[恢复盘与板载无线](DEVICES.md)、[屏幕与外设](SCREEN.md)、[恢复盘用户态检查](USERSPACE.md)。下文为独立的基础实验和离线结构检查。

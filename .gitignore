@@ -56,4 +56,9 @@ vol.*/
 volume/
 block-build/
 frame-build/
-*.pcap
+input-build/
+rx-*/
+net_labels.h
+input-qemu
+order-qemu
+frame-qemu

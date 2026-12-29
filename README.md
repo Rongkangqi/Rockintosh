@@ -9,7 +9,8 @@
 | 存储 | 板上 QEMU 11.1.4 挂载 HFS+ 空卷、md0s1 内存盘和 GPT 上的 disk1s1 APFS 恢复卷。只读文件放到板载 eMMC 后已重复挂载，缺少完整系统卷 |
 | 时钟与用户态 | XNU 已读取 PL031 并取得 IORTC 服务。新增设备试验触发硬件身份保护退出，未观察到用户态执行 |
 | USB 输入 | 三组共 15 次合成事件进入 XNU 的 IOHIDEventService 分发函数。板上触控芯片无应答，临时驱动可阻止异常中断，真人输入待测 |
-| 虚拟存储与网络 | 修正 PCI 中断和能力列表顺序后，标准 VirtIO 与 VMApple 磁盘都可以挂载。两轮联测中，网卡每轮收到 3 帧隔离测试数据，尚未验证客体发包或物理联网 |
+| 虚拟存储与网络 | 标准 VirtIO 与 VMApple 磁盘都能挂载。网卡发布后可填入 9 帧，第 10 帧因缓冲区不足暂停，未观察到 BSD 注册和上层收包 |
+| APFS 联测 | 同一台虚拟机挂载根卷，VirtIO 键盘和指针送达 5 次 HID 报告，Weston 在 DSI-1 呈现 39 帧。尚无用户会话 |
 | USB 音频与网络 | USB 网卡两轮完成 2,151 和 3,442 次状态通知，USB 网卡无以太网帧。声卡流接口仍关闭 |
 | Linux 有线网络与蓝牙 | eth0 千兆全双工直连 Windows，两轮回显共 8/8。板载蓝牙临时驱动两次通过本地 HCI 查询，原驱动仍超时 |
 | Linux 图形、音频与 HDMI | Mali-G52 三项 GLES 验证通过，ES8388 静音播放指针推进。HDMI 输入和输出都未接线 |
@@ -21,6 +22,7 @@
 * [XNU 启动、输入要求和显示实测](a1-port/BOOT.md)
 * [USB 存储与 HFS+ 根卷测试](a1-port/STORAGE.md)
 * [GPT、APFS、eMMC 读盘和 VirtIO 网卡收包](a1-port/VOLUME.md)
+* [APFS 启动、网卡缓冲区和板载屏幕键鼠联测](a1-port/NETWORK.md)
 * [恢复盘、虚拟键盘与指针、无线网卡测试](a1-port/DEVICES.md)
 * [启动画面与指针联测、有线、蓝牙、音频和 GPU](a1-port/SCREEN.md)
 * [恢复盘文件清单与 EL0 运行证据](a1-port/USERSPACE.md)
@@ -40,6 +42,7 @@ python3 -B test_clock.py
 python3 -B test_io.py
 python3 -B test_hidpath.py
 python3 -B test_volume.py
+python3 -B test_network.py
 ```
 
 仓库只提供源码、依赖清单、实验记录和校验工具。文档中提及的预编译文件需要自行构建。请勿提交私有系统材料、固件、密钥或原始设备转储。实验使用者需自行确认授权范围，参见 [Apple macOS 许可协议](https://www.apple.com/legal/sla/)。技术验证不代表具备部署许可。

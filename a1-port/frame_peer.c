@@ -31,7 +31,17 @@ static int enqueue(int fd, size_t n, int seq) {
 int main(int argc, char **argv) {
     const size_t lengths[] = {60, 94, 142};
     struct sockaddr_un addr = {.sun_family = AF_UNIX};
-    if (argc!=2 || strlen(argv[1])!=17 || strncmp(argv[1],"./vol.",6) ||
+#ifdef A1_RX_TRIAL
+    if (argc!=3) return 2;
+    int frames;
+    if (!strcmp(argv[2],"quiet")) frames=0;
+    else if (!strcmp(argv[2],"three")) frames=3;
+    else if (!strcmp(argv[2],"cycle")) frames=288;
+    else return 2;
+#else
+    if (argc!=2) return 2;
+#endif
+    if (strlen(argv[1])!=17 || strncmp(argv[1],"./vol.",6) ||
         strcmp(argv[1]+12,"/wire") || memchr(argv[1]+6,'/',6)) return 2;
     memcpy(addr.sun_path,argv[1],18);
     int fd=-1;
@@ -47,10 +57,17 @@ int main(int argc, char **argv) {
     puts("connected=unix");
     fflush(stdout);
     sleep(85);
+#ifdef A1_RX_TRIAL
+    for (int i=0;i<288;i++) {
+        if (i<frames && enqueue(fd,lengths[i%3],i+1)) return 5;
+        usleep(100000);
+    }
+#else
     for (int i=0; i<3; i++) {
         if (enqueue(fd,lengths[i],i+1)) return 5;
         sleep(4);
     }
+#endif
     sleep(15);
     close(fd);
     return 0;

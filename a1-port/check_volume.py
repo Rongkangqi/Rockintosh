@@ -91,7 +91,7 @@ def ethernet(data,peer,trace):
     return sizes
 
 
-def collect(folder):
+def collect(folder,peer_parser=ethernet):
     def read(name):
         return (folder/name).read_text(errors='replace')
     match = re.fullmatch(r'kind=([a-z-]+) sector=(512|4096) root=disk1s1 disk=('+HEX+r')\n',read('settings'))
@@ -141,7 +141,7 @@ def collect(folder):
         pcap = len(data)-24
         if (folder/'peer').is_file():
             items.append('peer')
-            rx=ethernet(data,read('peer'),trace)
+            rx=peer_parser(data,read('peer'),trace)
     ops = usb_reads(trace,sector)
     blocks = [(int(lba),int(count)) for lba,count in re.findall(
         r'^virtio_blk_handle_read vdev <ptr> req <ptr> sector (\d+) nsectors (\d+)$',trace,re.M)]

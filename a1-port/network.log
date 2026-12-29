@@ -1,0 +1,1585 @@
+{
+  "points": [
+    "arp_in",
+    "attach_bsd",
+    "bsd_init",
+    "ctrl_attach",
+    "ctrl_enable",
+    "ctrl_start",
+    "eth_demux",
+    "eth_dl",
+    "eth_enable",
+    "eth_frameout",
+    "event",
+    "flush",
+    "if_allocate",
+    "if_allocate_ext",
+    "if_attach",
+    "if_event",
+    "if_flags",
+    "if_input",
+    "if_input_ext",
+    "if_mac",
+    "if_output",
+    "if_output_raw",
+    "if_protocol",
+    "iface_dl",
+    "iface_ifnet",
+    "iface_init",
+    "insert",
+    "link",
+    "mbuf_rcvif",
+    "mount_change",
+    "mount_path",
+    "packet_in",
+    "properties",
+    "published",
+    "register",
+    "register_all",
+    "reserve",
+    "root_node",
+    "root_search",
+    "stack_start",
+    "vnode_lookup",
+    "vnode_open"
+  ],
+  "runs": {
+    "cycle": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 119,
+        "mmio_w": 82,
+        "pci_id": "0x10411af4",
+        "xhci": 121
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          48205
+        ],
+        "ctrl_start": [
+          37945
+        ],
+        "if_allocate_ext": [
+          43437,
+          43479,
+          43623
+        ],
+        "if_attach": [
+          43455,
+          43481,
+          43624
+        ],
+        "if_flags": [
+          43451,
+          43481,
+          43535,
+          43549,
+          43624
+        ],
+        "iface_init": [
+          48237
+        ],
+        "link": [
+          48299
+        ],
+        "published": [
+          48330
+        ],
+        "root_search": [
+          43643
+        ],
+        "stack_start": [
+          46794
+        ]
+      },
+      "captured": 10,
+      "controller_assert": false,
+      "controls": null,
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 180,
+        "kernel": 9758,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179977,
+      "endpoint": "none",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 1108,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 69,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "7783bb7d92f9da4f62e6b40cae6e62a713936ad9fe5516589530da27cf47ae57",
+      "rx": "cycle",
+      "rx_lengths": [
+        72,
+        106,
+        154,
+        72,
+        106,
+        154,
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 288,
+      "services": {
+        "container_ms": 49775,
+        "ready": {
+          "AppleUSBHostResources": 11,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          35934,
+          49875
+        ]
+      },
+      "sha256": {
+        "counts": "b3baea1119cf11d99b2c731fd7a0d008efb72b1edaadc2e2d0ad1df8a12d7332",
+        "disk.trace": "f8e3fad5837f14a2a0851ceab88d4f3034880da172101ff9cba7940ede80804a",
+        "guest.serial": "0ced0878e1a85eb472154ecad3b078978d7a5b3fafa9d3d89a6ab675da6ee2fc",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "ad34ad3400e3a71b8b649f2ca36eeca762af303368571ca9d947a889faf5830f",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "dcee5b3f8dc686784f7ae9681cd1443858b291d9a302ded28d34edaab4aec272",
+        "pci.api": "82eb24872a0af5c715c5ceec052be100b065082807362556bde7495b5ca1fc6d",
+        "peer": "542e4d95bc6de89da704f1e09ba3ef882784642832218ba9aabe9f1f1fc1b379",
+        "runtime.sha": "109636f43db51b8b1821a8d886da4b430979542b7fa5e9fbb29eedb6ab6ed658",
+        "rx": "1094b987df2190e669f219ed21b7b5f14b5ad1996e5282e158efddf0a67e50a4",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 1,
+      "spi_writes": 67,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "diag": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 119,
+        "mmio_w": 82,
+        "pci_id": "0x10411af4",
+        "xhci": 114
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          63012
+        ],
+        "ctrl_start": [
+          49327
+        ],
+        "if_allocate_ext": [
+          57283,
+          57326,
+          57473
+        ],
+        "if_attach": [
+          57301,
+          57330,
+          57474
+        ],
+        "if_flags": [
+          57298,
+          57329,
+          57382,
+          57397,
+          57474
+        ],
+        "iface_init": [
+          63042
+        ],
+        "link": [
+          63119
+        ],
+        "published": [
+          63145
+        ],
+        "root_search": [
+          57492
+        ],
+        "stack_start": [
+          60616
+        ]
+      },
+      "captured": 10,
+      "controller_assert": false,
+      "controls": {
+        "acks": [],
+        "backpressure": 1,
+        "commands": 0,
+        "eight_bytes": 0,
+        "reports_ms": []
+      },
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 180,
+        "kernel": 10070,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179969,
+      "endpoint": "diag",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 1108,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 69,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "32094b40d9559af33f78990099960d3958917a3e6f84895cc89f1d01ec5458e0",
+      "rx": "cycle",
+      "rx_lengths": [
+        72,
+        106,
+        154,
+        72,
+        106,
+        154,
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 288,
+      "services": {
+        "container_ms": 65281,
+        "ready": {
+          "AppleUSBHostResources": 11,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          42589,
+          65374
+        ]
+      },
+      "sha256": {
+        "counts": "19eedb7f16e6d5417ab45f04802d94b3faf6fd87065d92984d579bd6d72681f9",
+        "disk.trace": "c6520d867c4427e7346a1c154049617f7c7665ddd87be429cd0437b2597c91b1",
+        "endpoint": "84411ee69a7637e38b643699a64eaa55c805507d52b33078573b2aa73bed4676",
+        "guest.serial": "02e85cd753fd606f34182bb4b98407f80134c615d1b7be87f55efd339392e503",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "47d526401f8e307596089633c0bda4244962c296aa8ae62d52bc2d8ba3968159",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "b910cb28fa26555bfcd38b8c8a7ca9ff41000a085b8a274f47209c5825048336",
+        "pci.api": "a3ecdcf998c155456bd0247690c70908ae6f3171c898dfdc220174397978a11a",
+        "peer": "542e4d95bc6de89da704f1e09ba3ef882784642832218ba9aabe9f1f1fc1b379",
+        "qmp": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runtime.sha": "7027167e26979376c9621f7a4cbe94fcd7d5702fb7c25726d2d08bff95f1cdaf",
+        "rx": "1094b987df2190e669f219ed21b7b5f14b5ad1996e5282e158efddf0a67e50a4",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 1,
+      "spi_writes": 67,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "display": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 299,
+        "mmio_w": 187,
+        "pci_id": "0x10411af4",
+        "xhci": 82
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          46988
+        ],
+        "ctrl_start": [
+          37319
+        ],
+        "if_allocate_ext": [
+          44483,
+          44517,
+          44651
+        ],
+        "if_attach": [
+          44495,
+          44520,
+          44653
+        ],
+        "if_flags": [
+          44492,
+          44519,
+          44575,
+          44588,
+          44653
+        ],
+        "iface_init": [
+          47017
+        ],
+        "link": [
+          47061
+        ],
+        "published": [
+          47105
+        ],
+        "root_search": [
+          44671
+        ],
+        "stack_start": [
+          46143
+        ]
+      },
+      "captured": 3,
+      "controller_assert": false,
+      "controls": {
+        "acks": [
+          "ready",
+          "down",
+          "up",
+          "press",
+          "move",
+          "release"
+        ],
+        "backpressure": 0,
+        "commands": 13,
+        "eight_bytes": 13,
+        "reports_ms": [
+          57675,
+          58689,
+          60681,
+          62683,
+          64700
+        ]
+      },
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 181,
+        "kernel": 9869,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": {
+        "flags": 7,
+        "mount_seen_s": 48,
+        "refresh_ns": 16697278,
+        "totals": [
+          39,
+          39,
+          39,
+          0
+        ]
+      },
+      "done_ms": 179960,
+      "endpoint": "tablet",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 344,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 72,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "32094b40d9559af33f78990099960d3958917a3e6f84895cc89f1d01ec5458e0",
+      "rx": "three",
+      "rx_lengths": [
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 3,
+      "services": {
+        "container_ms": 48424,
+        "ready": {
+          "AppleUSBHostResources": 9,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          34939,
+          48512
+        ]
+      },
+      "sha256": {
+        "counts": "fa1cbd7ce03fe6c9f30e4bc2874e5a94f41714fb695e9bdf79feaa4584cab371",
+        "disk.trace": "502cc1d72c588f4a0ba1b9d21e8540e96bdfa360dcec2489c446de3a62be551f",
+        "endpoint": "ad2bb418da67c42119b2f4143bf6914aa010e0101d96eb277e99428256483c72",
+        "guest.serial": "dbd7bab231d914c9af1335508f6f2727ef1027772f67ff739f3d3655b64c3053",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "82298aee2b31581d25ce48c1044c1fce1d785b1f042b3d7ecf07635cb81fdc07",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "panel.log": "2bea2c951de515e2656eb6196e68df716ec268e832ffa1f04c6d728e1f5934e8",
+        "pci": "c639519bdcd72566f384b2fe4c1f05f9ee89b629d52a1866a1f2d09d1af7c11b",
+        "pci.api": "ffcf083f350769a8193dcbf18fc5962ad274e1a842cff0c0319b3907383d8836",
+        "peer": "3d2c0b3ab234c7097ed9c62c90539ab7bb7e0bbae7700f7e7181eefa8da24406",
+        "qmp": "3f04377a3c868cc5e240d7361cbb5efc816ffbaf3b4d940f3139c29061bdd363",
+        "runtime.sha": "7027167e26979376c9621f7a4cbe94fcd7d5702fb7c25726d2d08bff95f1cdaf",
+        "rx": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 1,
+      "spi_writes": 72,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        1,
+        3,
+        11,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "mouse": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 254,
+        "mmio_w": 181,
+        "pci_id": "0x10411af4",
+        "xhci": 78
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          55976
+        ],
+        "ctrl_start": [
+          41346
+        ],
+        "if_allocate_ext": [
+          51608,
+          51653,
+          51806
+        ],
+        "if_attach": [
+          51628,
+          51657,
+          51808
+        ],
+        "if_flags": [
+          51623,
+          51656,
+          51714,
+          51730,
+          51808
+        ],
+        "iface_init": [
+          56005
+        ],
+        "link": [
+          56060
+        ],
+        "published": [
+          56081
+        ],
+        "root_search": [
+          51839
+        ],
+        "stack_start": [
+          55060
+        ]
+      },
+      "captured": 3,
+      "controller_assert": false,
+      "controls": {
+        "acks": [
+          "ready",
+          "down",
+          "up",
+          "press",
+          "move",
+          "release"
+        ],
+        "backpressure": 0,
+        "commands": 13,
+        "eight_bytes": 13,
+        "reports_ms": [
+          66931,
+          67932,
+          69945,
+          71947,
+          73965
+        ]
+      },
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 180,
+        "kernel": 9872,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179960,
+      "endpoint": "mouse",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 344,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 72,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "32094b40d9559af33f78990099960d3958917a3e6f84895cc89f1d01ec5458e0",
+      "rx": "three",
+      "rx_lengths": [
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 3,
+      "services": {
+        "container_ms": 57426,
+        "ready": {
+          "AppleUSBHostResources": 9,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          37475,
+          57519
+        ]
+      },
+      "sha256": {
+        "counts": "c9cd8cd6ef5b25123921665451b6522c3ec0b86b6e84b3d8a0393f284e0958cd",
+        "disk.trace": "34023f3f3966b2b9494ffcb99c5a017500ddccff30b83adebc57d52b822c2856",
+        "endpoint": "16203db1746df7f07c5fa8dee0194f7ac2fd11a92b9866747c328f2b4f5097a5",
+        "guest.serial": "41fdd3fca791d66e686848996c55923e03fcf8f9558625837e1a40f1f1923e10",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "1a373e337538d95b2af4c04f6369b6a7f17910a21a7ef3f467ab10ba5427e0ee",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "2e968fa6ea5bab98b7d5cc86c6f52efddbb776f3f798440571830d484b6bdace",
+        "pci.api": "0a2cba2348132fc9a7dc0409dba8553a2ae4b09063144a9b3fa875d9af7cc52d",
+        "peer": "3d2c0b3ab234c7097ed9c62c90539ab7bb7e0bbae7700f7e7181eefa8da24406",
+        "qmp": "cb1fb2c28bef517e7813703826dd2aa6c5eff4d46496ff70020549075e047219",
+        "runtime.sha": "7027167e26979376c9621f7a4cbe94fcd7d5702fb7c25726d2d08bff95f1cdaf",
+        "rx": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 2,
+      "spi_writes": 72,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        0,
+        0,
+        0,
+        0,
+        1,
+        15,
+        1,
+        3,
+        11,
+        1,
+        3,
+        11,
+        15,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "quiet": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 119,
+        "mmio_w": 82,
+        "pci_id": "0x10411af4",
+        "xhci": 120
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          48613
+        ],
+        "ctrl_start": [
+          38585
+        ],
+        "if_allocate_ext": [
+          46081,
+          46122,
+          46259
+        ],
+        "if_attach": [
+          46098,
+          46125,
+          46261
+        ],
+        "if_flags": [
+          46095,
+          46124,
+          46174,
+          46188,
+          46261
+        ],
+        "iface_init": [
+          48637
+        ],
+        "link": [
+          48663
+        ],
+        "published": [
+          48680
+        ],
+        "root_search": [
+          46280
+        ],
+        "stack_start": [
+          47820
+        ]
+      },
+      "captured": 0,
+      "controller_assert": false,
+      "controls": null,
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 180,
+        "kernel": 9796,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179974,
+      "endpoint": "none",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 0,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 69,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "7783bb7d92f9da4f62e6b40cae6e62a713936ad9fe5516589530da27cf47ae57",
+      "rx": "quiet",
+      "rx_lengths": [],
+      "sector": 512,
+      "sent": 0,
+      "services": {
+        "container_ms": 50343,
+        "ready": {
+          "AppleUSBHostResources": 11,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          36331,
+          50440
+        ]
+      },
+      "sha256": {
+        "counts": "3394a812a56a3dc415c3bb3502ae06407efedf3dd6f279fd057c213347119c67",
+        "disk.trace": "583d33623004e41310c69e90cbb721e8d7dbcd0622e30fc2571fcc6df9c5e713",
+        "guest.serial": "061053272f3d7824b2b21cfceef0d525dddca707cd1bd22e8e092c2053d092cd",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "57e8046558fe4a006b84006d14f8e59b056c2c580fa1c5f4626b1683430642cc",
+        "pci.api": "f01eac0cbd57fd8cb7609a956211d27d4a4b7a66416503ff860b57cea8eb6888",
+        "peer": "58ed3953288abe287fa64efbb30e9437f284c7a6aedc20618507172b8266d65e",
+        "runtime.sha": "109636f43db51b8b1821a8d886da4b430979542b7fa5e9fbb29eedb6ab6ed658",
+        "rx": "00f8eb641f0060dc4720d0ce09603f760241a3b1e16b7d93d0e7c144eb94e8f9",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 0,
+      "spi_writes": 66,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "tablet": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 299,
+        "mmio_w": 187,
+        "pci_id": "0x10411af4",
+        "xhci": 80
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          49945
+        ],
+        "ctrl_start": [
+          39937
+        ],
+        "if_allocate_ext": [
+          47621,
+          47664,
+          47800
+        ],
+        "if_attach": [
+          47638,
+          47666,
+          47802
+        ],
+        "if_flags": [
+          47635,
+          47666,
+          47721,
+          47735,
+          47801
+        ],
+        "iface_init": [
+          49963
+        ],
+        "link": [
+          49996
+        ],
+        "published": [
+          49990
+        ],
+        "root_search": [
+          47819
+        ],
+        "stack_start": [
+          49220
+        ]
+      },
+      "captured": 3,
+      "controller_assert": false,
+      "controls": {
+        "acks": [
+          "ready",
+          "down",
+          "up",
+          "press",
+          "move",
+          "release"
+        ],
+        "backpressure": 0,
+        "commands": 13,
+        "eight_bytes": 13,
+        "reports_ms": [
+          60722,
+          61740,
+          63736,
+          65738,
+          67762
+        ]
+      },
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 181,
+        "kernel": 9721,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179961,
+      "endpoint": "tablet",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 344,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 72,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "32094b40d9559af33f78990099960d3958917a3e6f84895cc89f1d01ec5458e0",
+      "rx": "three",
+      "rx_lengths": [
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 3,
+      "services": {
+        "container_ms": 51537,
+        "ready": {
+          "AppleUSBHostResources": 9,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          36977,
+          51628
+        ]
+      },
+      "sha256": {
+        "counts": "539c8d5645d4d71dfee5a7bf63d7f16ca2c5b7714d97bcb0774d6f0362aaef96",
+        "disk.trace": "645c15935afa6fafa1bb256783f0586876ba3966466a54070fb4c855f133a2ca",
+        "endpoint": "ad2bb418da67c42119b2f4143bf6914aa010e0101d96eb277e99428256483c72",
+        "guest.serial": "1204428539c4a40e35854992f2250a3f867fc64c090ac4baa151cacdd1a2adcf",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "911e262b521b1ca6dc0fc6dd1ca85f6a55d86a5cffb1e4e4269639dc472885c2",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "df19a8f938a22b297bc884b59ee5dd348bbaded541ef9c6e7d997ee5b2ddc706",
+        "pci.api": "af7b8404f980752838b7a9e69d9f9bf90b2fa0a8afd76deb9256a50b54b2888a",
+        "peer": "3d2c0b3ab234c7097ed9c62c90539ab7bb7e0bbae7700f7e7181eefa8da24406",
+        "qmp": "f11a8eaa3d37365fef53b29022a17c9dbf5536772f1df734c93a92b98db4aa50",
+        "runtime.sha": "7027167e26979376c9621f7a4cbe94fcd7d5702fb7c25726d2d08bff95f1cdaf",
+        "rx": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 65,
+      "spi_writes": 72,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        1,
+        3,
+        11,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "three": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 119,
+        "mmio_w": 82,
+        "pci_id": "0x10411af4",
+        "xhci": 120
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          48632
+        ],
+        "ctrl_start": [
+          38861
+        ],
+        "if_allocate_ext": [
+          43975,
+          44011,
+          44138
+        ],
+        "if_attach": [
+          43991,
+          44015,
+          44139
+        ],
+        "if_flags": [
+          43988,
+          44014,
+          44063,
+          44075,
+          44139
+        ],
+        "iface_init": [
+          48661
+        ],
+        "link": [
+          48711
+        ],
+        "published": [
+          48731
+        ],
+        "root_search": [
+          44158
+        ],
+        "stack_start": [
+          47108
+        ]
+      },
+      "captured": 3,
+      "controller_assert": false,
+      "controls": null,
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 180,
+        "kernel": 9707,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179954,
+      "endpoint": "none",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 344,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 69,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "7783bb7d92f9da4f62e6b40cae6e62a713936ad9fe5516589530da27cf47ae57",
+      "rx": "three",
+      "rx_lengths": [
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 3,
+      "services": {
+        "container_ms": 50018,
+        "ready": {
+          "AppleUSBHostResources": 11,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          36636,
+          50108
+        ]
+      },
+      "sha256": {
+        "counts": "69f8320537618b3d08e92b3db5629cf622f5bfb4ac91b3af80432f1239bb07b7",
+        "disk.trace": "b620d8f469aefef684fdfb9f8568d33048b4b0c4c10b6d3d7ff69f7234bf7e4b",
+        "guest.serial": "c4e269cbfd00a1abfc739bff001636210b449bf018a7950866579afd3a087076",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "5b559a53950fc1040f6da38117f01af26d596bbddec448702d27e9d5535c1c43",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "57e8046558fe4a006b84006d14f8e59b056c2c580fa1c5f4626b1683430642cc",
+        "pci.api": "457dace9315a431899d4c564d2b2642e4641bd5ed685d1caac4c8d473b43f027",
+        "peer": "3d2c0b3ab234c7097ed9c62c90539ab7bb7e0bbae7700f7e7181eefa8da24406",
+        "runtime.sha": "109636f43db51b8b1821a8d886da4b430979542b7fa5e9fbb29eedb6ab6ed658",
+        "rx": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 1,
+      "spi_writes": 67,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    },
+    "usb": {
+      "access": {
+        "cfg": 275,
+        "mmio_r": 119,
+        "mmio_w": 82,
+        "pci_id": "0x10411af4",
+        "xhci": 119
+      },
+      "api_ms": {
+        "ctrl_attach": [
+          51982
+        ],
+        "ctrl_start": [
+          41748
+        ],
+        "if_allocate_ext": [
+          47801,
+          47842,
+          47976
+        ],
+        "if_attach": [
+          47818,
+          47845,
+          47980
+        ],
+        "if_flags": [
+          47815,
+          47844,
+          47892,
+          47906,
+          47980
+        ],
+        "iface_init": [
+          52016
+        ],
+        "link": [
+          52058
+        ],
+        "published": [
+          52101
+        ],
+        "root_search": [
+          47999
+        ],
+        "stack_start": [
+          50975
+        ]
+      },
+      "captured": 3,
+      "controller_assert": false,
+      "controls": {
+        "acks": [
+          "ready",
+          "down",
+          "up",
+          "press",
+          "move",
+          "release"
+        ],
+        "backpressure": 0,
+        "commands": 13,
+        "eight_bytes": 0,
+        "reports_ms": []
+      },
+      "counts": {
+        "back": 0,
+        "boot": 11,
+        "elapsed": 180,
+        "kernel": 9764,
+        "reads": 65,
+        "svc": 0,
+        "user": 0,
+        "writes": 0
+      },
+      "disk": "4fbcfe0b8c4b556617eb7a573d3ec277f70ec4f6395e9cb06b78a7e2fe7b133b",
+      "display": null,
+      "done_ms": 179959,
+      "endpoint": "usb",
+      "frame": [
+        "0x80500040"
+      ],
+      "hot": [],
+      "local_bytes": 344,
+      "mode": "net-frame",
+      "msix_enabled": false,
+      "notifications": 69,
+      "order": "on",
+      "partition": null,
+      "pci": [
+        "virtio-net-pci-non-transitional",
+        "vmapple-virtio-blk-pci"
+      ],
+      "rc": 124,
+      "root": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "runtime": "32094b40d9559af33f78990099960d3958917a3e6f84895cc89f1d01ec5458e0",
+      "rx": "three",
+      "rx_lengths": [
+        72,
+        106,
+        154
+      ],
+      "sector": 512,
+      "sent": 3,
+      "services": {
+        "container_ms": 53453,
+        "ready": {
+          "AppleUSBHostResources": 11,
+          "IODTNVRAM": 2,
+          "IORTC": 1
+        },
+        "wait_ms": [
+          37960,
+          53547
+        ]
+      },
+      "sha256": {
+        "counts": "5c0fad70eab10432ca9505af539b286da98c9c169e3346f3fdd214a90b733c9c",
+        "disk.trace": "16e5537445e3908e93bc50d9233db60eea79a56bf3650f3ba92fbdefda8ce227",
+        "endpoint": "bd40397fe8fdda8c4f9d447f5db0a83a8c69a415be74ff1f78e0fb06654c32d1",
+        "guest.serial": "27d7d3be03c1ee033213c8dd884d99c2ccf5c1152457c463ed28a4e1b1582c23",
+        "integrity": "672eb8316fec83f94119a4193f9fc552513d56a147502f8be4830e017d817831",
+        "local.pcap": "1a2867160b9cc87ad4d6a97f1dd078a4b333d62c246007aa8a15b1bf85ecbca0",
+        "order": "b6ac5bc39377e44ee783dff946f6703a994f5eb31a438e69dc0735b40060d2e8",
+        "pci": "7b61d4780c838e0a9c50ed16957dcc81d2a6ebfa4653fe0547d51f8ae20f6b7b",
+        "pci.api": "d2cb9ec5b6f2896dc4fb744a94a10506a9e721d36f453b8fefe13cf52a736cae",
+        "peer": "3d2c0b3ab234c7097ed9c62c90539ab7bb7e0bbae7700f7e7181eefa8da24406",
+        "qmp": "7a39359fb514d4a0e6910c5814d5ccfbc423679aeb205a769bed37e4eb2186f4",
+        "runtime.sha": "7027167e26979376c9621f7a4cbe94fcd7d5702fb7c25726d2d08bff95f1cdaf",
+        "rx": "f6936912184481f5edd4c304ce27c5a1a827804fc7f329f43d273b8621870776",
+        "settings": "8a748ad117f798687179a069a27a7548b3c33b14f4ab4eb335268667131e5f6a",
+        "status": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff"
+      },
+      "spi80": 65,
+      "spi_writes": 67,
+      "status": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        11,
+        15,
+        1,
+        3,
+        11,
+        15,
+        15,
+        15
+      ],
+      "usb_bytes": 0,
+      "usb_reads": 0,
+      "usb_sequence": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "virtio_bytes": 257024,
+      "virtio_completed": 65,
+      "virtio_errors": 0,
+      "virtio_reads": 65,
+      "virtio_sequence": "cd53360791b99ba1452a5d36f830a44decc60641ca9017abadf3cb98f1479ca4"
+    }
+  }
+}
