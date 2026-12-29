@@ -1,0 +1,201 @@
+# DshanPi A1. On-board QEMU 7.2.22 TCG, EL2 firmware and kernel serial excerpts.
+# Run 1 used run-virt.sh with a 90 s limit. Run 2 used the same inputs,
+# QEMU monitor samples and a quit command after 87 s. Blank lines removed.
+# Apple build directory paths and unrelated boot chatter omitted.
+# Run 1
+guest/KernelCache.raw: OK
+guest/virt.adt: OK
+guest/virt.args: OK
+guest/virt.bin: OK
+6.1.75 aarch64
+Rockchip RK3576 DshanPi A1 Board
+b9dd1cdf46a499b43fbd2a304ee0da2a2311bfbde5f7bc7bd1cf1e3b9c4b8142  guest/KernelCache.raw
+55e1d7fc81de00d9c2d7b02578b2eb43c1be257854f0c354a1ef23a4c99b1ea6  guest/virt.adt
+0637b8b1ce642d9d73499fbf8258eae0df7c4fff1840703d8c3bb17d82a0a917  guest/virt.args
+3f7079e6c5f92f3db02c7d8ead18a9305b809ec35c82857b40921d5ff3dae663  guest/virt.bin
+QEMU emulator version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+[VIRT] EL2 ISAR0 ISAR1 MMFR0 Hz 1221111110212120 0011111101211012 0000032310201126 0000000003b9aca0
+[VIRT] EL1 entry 65ed0480
+[VIRT] initial PAuth context ready
+[VIRT] initial context IDs PC SCTLR fffffe000a09a648 12001000fc14793d
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 181264 microsec
+vm_page_bootstrap: 59837 free pages, 5699 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+debug_log_init: Error!! gPanicBase is still not initialized
+No devicetree entry found for AVP CTRR
+debug_log_init: Error!! gPanicBase is still not initialized
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version:
+iBoot version:
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+Darwin Image4 Extension Version 7.0.0: Wed Oct 14 23:04:10 PDT 2026; root:AppleImage4-374~16564/AppleImage4/RELEASE_ARM64E
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+Security policy loaded: Quarantine policy (Quarantine)
+Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+PV CTRR unavailable, skipping lockdown
+AssertMacros: _hostInterface->custom_device_id == SimpleVirtio::kSimpleVirtioDeviceId,  file: [build path omitted]
+[VIRT] PSCI version 0000000000010001
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+MAC Framework successfully initialized
+using 1201 buffer headers and 1201 cluster IO buffer headers
+AppleARMBootPerf: Error: profile handoff region not found (2)
+AppleARMBootPerf: Error: failed to publish profile data (2)
+AppleARMSFRManifest: Error: Failed to find property sfr-manifest-hash
+AppleARMSFRManifest: Error: Invalid input
+AppleARMSFRManifest: Error: Failed to find manifest entry region
+AppleARMSFRManifest: Error: Failed to locate manifest information
+AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+qemu-system-aarch64: terminating on signal 15 from pid 1816 (timeout)
+# Run 2
+[VIRT] EL2 ISAR0 ISAR1 MMFR0 Hz 1221111110212120 0011111101211012 0000032310201126 0000000003b9aca0
+[VIRT] EL1 entry 65ed0480
+[VIRT] initial PAuth context ready
+[VIRT] initial context IDs PC SCTLR fffffe000a09a648 12001000fc14793d
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+pmap_startup() init/release time: 182707 microsec
+vm_page_bootstrap: 59837 free pages, 5699 wired pages
+VM bootstrap: 73 maps, 256 entries and 64 nodes available
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+standard timeslicing quantum is 10000 us
+[trap_telemetry] trap_telemetry_init
+mig_table_max_displ = 91 mach_kobj_count = 390
+debug_log_init: Error!! gPanicBase is still not initialized
+No devicetree entry found for AVP CTRR
+debug_log_init: Error!! gPanicBase is still not initialized
+Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+iBoot Stage 1 version:
+iBoot version:
+vm: creating swapout thread
+vm: creating swapfile creation thread
+vm: creating swapfile GC thread
+Darwin Image4 Extension Version 7.0.0: Wed Oct 14 23:04:10 PDT 2026; root:AppleImage4-374~16564/AppleImage4/RELEASE_ARM64E
+Security policy loaded: AppleImage4 hooks (AppleImage4)
+AppleImage4: magazine[pdmg]: failed to read nonce slot data: 2
+Security policy loaded: Apple Mobile File Integrity (AMFI)
+Security policy loaded: Seatbelt sandbox policy (Sandbox)
+Security policy loaded: Quarantine policy (Quarantine)
+Security policy loaded: Endpoint Security Kernel Extension (EndpointSecurity)
+PV CTRR unavailable, skipping lockdown
+AssertMacros: _hostInterface->custom_device_id == SimpleVirtio::kSimpleVirtioDeviceId,  file: [build path omitted]
+[VIRT] PSCI version 0000000000010001
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+MAC Framework successfully initialized
+using 1201 buffer headers and 1201 cluster IO buffer headers
+AppleARMBootPerf: Error: profile handoff region not found (2)
+AppleARMBootPerf: Error: failed to publish profile data (2)
+AppleARMSFRManifest: Error: Failed to find property sfr-manifest-hash
+AppleARMSFRManifest: Error: Invalid input
+AppleARMSFRManifest: Error: Failed to find manifest entry region
+AppleARMSFRManifest: Error: Failed to locate manifest information
+AppleCredentialManager: start: started KE[1] (ready=YES) -> true.
+virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+# QEMU monitor excerpts for run 2
+PC=fffffe000a09a1b4
+PSTATE=604003c4
+PC=fffffe000a09a1b4
+PSTATE=604003c4
+PC=fffffe000a09a1b4
+PSTATE=604003c4
+# Run 3, live DSI on the board. Only kernel milestones and Wayland feedback.
+6.1.75 aarch64
+connected
+Video Port0: DISABLED
+Video Port1: ACTIVE
+    Connector:DSI-1	Encoder: DSI-203
+	bus_format[100a]: RGB888_1X24
+	overlay_mode[0] output_mode[0] SDR[0] color-encoding[BT.709] color-range[Full]
+    Display mode: 480x800p60
+  PID     ELAPSED COMMAND
+ 1990       00:48 panel.elf
+ 1994       00:48 qemu-system-aar
+7f9bf3c1d9225622d015126cadd6ddfa907e3f4b1f154cdf4af4be40bb49f2b8  panel.elf
+200
+87cc17a8ad0d9f47311cccc76246b37c09cbd742c347f369e6600634abf2c0c0  live1.fb
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+VM bootstrap done: 71 maps, 224 entries and 59 nodes left
+[PANEL] submit CRC32=3887db6a
+[PANEL] presented 480x800 refresh_ns=16697278 flags=7 output_match=1
+[PANEL] submit CRC32=2bde57cf
+[PANEL] submit CRC32=ab8f03aa
+[PANEL] submit CRC32=bd8f1254
+[PANEL] submit CRC32=fe1d563d
+[PANEL] submit CRC32=4219c2b0
+[PANEL] submit CRC32=5b30da5f
+ApplePSCI - started
+[PANEL] submit CRC32=36904e80
+[PANEL] submit CRC32=c50109ea
+MAC Framework successfully initialized
+[PANEL] submit CRC32=447031fc
+[PANEL] submit CRC32=5de92c07
+[PANEL] submit CRC32=3025bc19
+virtual bool CoreAnalyticsHub::start(IOService *)::229:CoreAnalyticsHub start completed
+[PANEL] submit CRC32=be59fa90
+[PANEL] submit CRC32=962f2c77
+[PANEL] submit CRC32=badc0cc7
+[PANEL] submit CRC32=26ebf1e8
+[PANEL] submit CRC32=770d6d0a
+[PANEL] submit CRC32=ae2e6998
+[PANEL] submit CRC32=ce14716e
+[PANEL] submit CRC32=7fd4539c
+[PANEL] submit CRC32=344cdc4a
+[PANEL] submit CRC32=55d41f93
+[PANEL] submit CRC32=f2ec2501
+[PANEL] submit CRC32=9f1af09f
+[PANEL] submit CRC32=f7dde3fb
+[PANEL] submit CRC32=0077d14d
+[PANEL] submit CRC32=72a97149
+[PANEL] submit CRC32=03a47a22
+[PANEL] submit CRC32=5f7ce1cb
+[PANEL] submit CRC32=15786c49
+[PANEL] submit CRC32=ee2dedcb
+[PANEL] submit CRC32=6895e734
+[PANEL] submit CRC32=5a8a7d65
+[PANEL] submit CRC32=e72e038d
+[PANEL] submit CRC32=38184a13
+[PANEL] submit CRC32=f38d7d7b
+[PANEL] submit CRC32=bdf0248d
+[PANEL] submit CRC32=f21f21a6
+[PANEL] submit CRC32=4e45f4cf
+[PANEL] submit CRC32=dac0d803
+[PANEL] submit CRC32=1b7954b2
+[PANEL] submit CRC32=21ba5410
+[PANEL] submit CRC32=b2ddeba2
+[PANEL] submit CRC32=50affe27
+[PANEL] submit CRC32=51a7394a
+[PANEL] submit CRC32=0a692176
+[PANEL] submit CRC32=1205778c
+[PANEL] submit CRC32=5bf34d6e
+[PANEL] submit CRC32=ee1458aa
+[PANEL] submit CRC32=8cf5efc8
+[PANEL] submit CRC32=7a3c0e05
+[PANEL] submit CRC32=a82877c2
+[PANEL] submit CRC32=8455563a
+[PANEL] submit CRC32=87d90e14
+[PANEL] submit CRC32=ee9ac493
+[PANEL] submit CRC32=d8e1bbab
+[PANEL] submit CRC32=dca55407
+[PANEL] submit CRC32=0065d9d3
+[PANEL] submit CRC32=24c023ad
+[PANEL] submit CRC32=cc4d1d18
+[PANEL] submit CRC32=4d37b6a2
+[PANEL] submit CRC32=2237a767
+[PANEL] submit CRC32=9bc8480c
+[PANEL] submit CRC32=351e5bc9
+[PANEL] submit CRC32=47f006ad
+[PANEL] submit CRC32=ebb62739
+[PANEL] submit CRC32=7f89cdb5
+qemu-system-aarch64: terminating on signal 15 from pid 1993 (timeout)
+[PANEL] presented=505 discarded=0 matched=505 flags=7 refresh_ns=16697278 last=7f89cdb5

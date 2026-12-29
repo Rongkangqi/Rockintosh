@@ -1,0 +1,125 @@
+# DshanPi A1 · EL2 与 XNU 启动准备
+
+测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。**最新结果见 [XNU 启动实验与复现](BOOT.md)**。A53 原生启动到首次指针认证请求，板上 QEMU 路径已输出真实 Darwin 内核日志并进入 IOKit。还没有 macOS 桌面或可刷机的镜像。下文为独立的基础实验和离线结构检查。
+
+## 实机结果
+
+| 项目 | 观察值 |
+|---|---|
+| 入口 | U-Boot 2017.09-231221 的 go 命令，EL2h，引导核 Cortex-A53 |
+| 页表 | 来宾 16 KiB 叶描述符，硬件 4 KiB 页，分别使用低地址恒等映射和高地址别名 |
+| 换页 | EL1 写入只读页表引发 Stage 2 权限异常。ESR_EL2 为 0x93C1804F，FAR_EL2 为 0x5080E008 |
+| 前后对照 | 四个子页开头分别从 A100、A101、A102、A103 变为 B200、B201、B202、B203 |
+| 原子指令 | LDADDAL、CASAL 成功及失败、SWPAL、LDADDALB、CASPAL，共 6 次异常。最终双字值为 0x51、0x52 |
+| 可重复性 | 同一次 U-Boot 会话连续运行 3 次，全部返回 0。前后两次 CPU 探针所读寄存器相同。尚未做三次独立冷启动 |
+
+### 动态页表、中断和用户态
+
+以下三个程序共用同一套单核内存管理代码。每种程序在第二次 U-Boot 会话中完整加载后，各连续运行三次。三个日志保留成功版本的 CRC、串口输出、内存报告及返回码。第一次调试时地址空间切换读到了旧值，修正 TCR_EL1.A1 和 8 位 ASID 的位置后复测通过。
+
+| 镜像 | 每次运行的结果 | 记录 |
+|---|---|---|
+| vm.bin | 来宾在 0xFFFFFE0007004094 执行 HVC。动态注册、撤销、回收再挂接页表，故意触发 0x32000000 缺页并从 EL1 向量返回。128 轮切换和重映射，261 次页表写入，131 次 TLBI，3 个根页表，127 次复用 | [vm.log](vm.log) |
+| irq.bin | 重跑 vm 测试，再通过受限的 DW UART 状态读取和发送写入输出 25 字节。每次为 CNTV 设置 24,000 个时钟周期，连续 16 次。GIC-400 的物理接口和虚拟接口均收到 INTID 27，退出后抽查寄存器恢复 | [irq.log](irq.log) |
+| user.bin | 重跑 vm 测试，再由 EL2 装载自编程序的 16 KiB __TEXT，EL1 进入 EL0。入口 0x1000002A0。两次 SVC、三次权限异常、67 次 LSE 异常，最终数据为 0x135 和 0x246，退出值 0 | [user.log](user.log) |
+
+在 vm 中，TCR_EL1.A1=0，ASID 1 和 2 分别写入 TTBR0_EL1[55:48]。用同一低虚拟地址读两块物理内存，在高虚拟地址先断开再重建映射并读齐每个 4 KiB 子页。来宾看到 TCR=0x27111B511，硬件实际使用 0x2B1113511。仅支持这次测试的 47 位地址配置和受限的页表操作。监控器继承 U-Boot 的 EL2 一级映射，启用稀疏二级映射，按来宾内存起点计算元数据偏移。影子页表池对来宾只读。该实验不提供通用隔离保证，勿运行不受信任的客体。
+
+在 irq 中，EL2 处理物理定时器中断，屏蔽本次定时器并结束物理中断，再通过 GICH_LR0 注入。EL1 通过映射到 GICV 的 GICC 页面读 IAR、写 EOIR。未实现通用分发器、外部设备中断、串口接收或抢占调度。user 和 irq 是分开的配置，尚未验证 EL0 运行时的中断调度。
+
+在 user 中，EL0 尝试读取内核页、写入代码页和从不可执行的数据页取指。对应 ESR_EL1 为 0x9200000F、0x9200004F、0x8200000F。由测试用 EL1 向量通知 EL2，后者按已知地址和权限处理。原子操作仅包括 64 次 LDADDAL、两次 CASAL、一次 CASPAL。仅处理本例输出及退出的寄存器约定，无 dyld、系统库、通用系统调用或应用兼容层。
+
+## 构建和离线复核
+
+在 Ubuntu SDK 服务器上，源码目录内执行以下命令。默认 SDK 路径为 `$HOME/100ask-rk3576_SDK`，也可设置 `CROSS_COMPILE` 指向工具链前缀。已用 GCC 10.3.1 和 Python 3.10 测试。
+
+```sh
+make
+python3 -B verify.py --build build
+```
+
+默认 make 构建 probe、shadow、cache、vm、irq、boot、virt 以及 Linux cpuid.elf。另行构建自编 Mach-O 和 user.bin 需要 LLVM 15 的 llvm-mc 和 ld64.lld。SDK 主机系统为 Ubuntu 22.04.5，已有 libLLVM15，实测解包的是来自 noble 软件源的 15.0.7 工具。下面的命令把工具解包到工程内。若已安装，可直接传入 `LLVM_BIN=/usr/lib/llvm-15/bin`。
+
+```sh
+mkdir -p hostllvm
+(cd hostllvm && apt-get download llvm-15 lld-15 && for p in *.deb; do dpkg-deb -x "$p" .; done)
+make -B all user
+python3 -B verify.py --build build
+```
+
+仅检查历史日志可运行 `python3 -B verify.py`。加上 `--build build` 后会核对二进制的长度、CRC32，模拟串口加载命令并检查嵌入的 Mach-O。未构建 user 时会提示跳过对应二进制比对。重建工具版本不同可能改变机器码。CRC32 只用于传输核对。预编译版从 ZIP 解压后进入 a1-port，直接运行验证脚本即可。
+
+## 实机复现与恢复
+
+1. 正常关闭运行中的任务，从 Linux 执行同步和正常重启。串口出现 SPL 后发送 Ctrl+C，直到出现 U-Boot 提示符。该版本倒计时为 0。
+2. 用 `bdinfo`、`sysmem_dump`、`bidram_dump`、`base` 核对内存及命令地址偏移。仅当偏移为 0，且 0x50000000 起的 1 KiB、0x50100000 起的 2 MiB 和 0x50800000 起的 2 MiB 均可用，才适合按本次测试地址复现。引导介质、固件版本不同可能影响布局。
+3. 在主机上生成加载命令。脚本只打印命令，不访问串口。逐行发送，每行等待 U-Boot 提示符，比较实际和预期 CRC。最后的 Expected CRC32 是主机侧提示，不能当命令发送。
+
+```sh
+python3 -B ram.py build/probe.bin
+python3 -B ram.py build/shadow.bin --address 0x50800000
+```
+
+4. 两个镜像都要用新地址窗口。在本次 U-Boot 上没有独立的 icache 和 dcache 命令。实测在装载后、首次执行前运行 `mw.l 50100000 0 80000` 和 `crc32 50100000 200000` 访问单独的缓存置换区。此步骤不能保证架构级缓存同步。修改代码后先重新启动再加载，避免在同一会话覆盖已执行的指令。正式加载器需要按平台要求同步数据和指令缓存。
+5. 在串口执行下列命令。第一个程序会把寄存器值保存在镜像起点加 0x200 的位置，第二个程序的报告在起点加 0x3000。调试时先看每个返回值和输出再执行下一行。
+
+```text
+go 50000000
+md.l 50000200 18
+go 50800000
+md.l 50803000 20
+```
+
+6. 成功时出现 `[A1] EL1 remap + 6 LSE traps OK`，返回码为 0。可用 `python3 -B ram.py --decode board.log` 查看首次探针结果。串口提示符下用 `reset` 恢复常规启动。若固件失去响应，可按板上 RESET，之后核查 Linux 的根文件系统和串口。
+
+测试不需要 saveenv、写分区或改动启动器。现场曾在所有测试返回后，用 ext4ls 读取不存在的 /boot 目录导致 U-Boot 同步异常，复位后已恢复。该故障及复位后 Linux 关键日志一并保留在 board.log。避免在此版本上试探未知路径。
+
+### 复现动态实验
+
+在新的 U-Boot 会话核对上述条件，并确认下列半开区间全部属于可用 RAM。此布局只适用于实测 A1 固件。地址为十六进制。
+
+| 区间 | 用途 |
+|---|---|
+| [50010000, 50011000)、[50100000, 50300000) | 缓存同步程序及首次启动前的置换区 |
+| [50C00000, 50C19000) | 监控器、内嵌程序、零初始化数据及报告 |
+| [51800000, 51C00000)、[54000000, 56000000) | 二级页表、元数据和影子页表池 |
+| [63000000, 63200000)、[82000000, 82200000) | 测试程序、来宾页表和两组数据 |
+
+先在主机生成 cache 和所选实验的写入命令。下例为 vm，另两个实验将 vm.bin 换成 irq.bin 或 user.bin。三个镜像占用相同地址，每次只加载一个。
+
+```sh
+python3 -B ram.py build/cache.bin --address 0x50010000
+python3 -B ram.py build/vm.bin --address 0x50c00000
+```
+
+按前述方式逐行发送，CRC 与主机不一致时停止。首次运行前访问置换区。每次加载实验后，先运行 cache 以清理监控器代码区的数据缓存并使相应指令缓存失效。只在 cache 返回 0 后启动实验。调试时不要批量跳过返回值检查。
+
+```text
+mw.l 50100000 0 80000
+crc32 50100000 200000
+go 50010000
+go 50c00000
+md.l 50c18000 40
+```
+
+irq 和 user 改用 `md.l 50c18000 60` 获取附加报告。成功时返回码为 0，报告状态为 0x55。irq 临时启用本核 PPI 27，仅限已核对的空闲 GIC-400。若出现非零状态请保存报告并 reset。完整实验结束也使用 reset，确认原系统挂载和控制台，见 [restore.log](restore.log)。
+
+## 离线启动结构
+
+`handoff.py` 只接受本地已解包的 VMA2 Apple DeviceTree 和未修改的 ARM64 Mach-O fileset。需要 Python 3.9 或更新版本。以下示例的输出目录应尚不存在。
+
+```sh
+python3 -B handoff.py inputs/DeviceTree.raw inputs/KernelCache.raw build/plan
+python3 -B verify.py --inputs inputs
+```
+
+26B131 实测原始 ADT 大小为 61,212 字节，内核文件为 81,674,240 字节。离线结果为 35,360 字节的实验 ADT 和 4 KiB 的 boot_args 缓冲。布局保留内核虚拟及物理地址的低 25 位关系，内核位于 0x63004000，计算出的入口为 0x65ED0480，ADT 在 0x68000000，启动参数在 0x68040000。首版客体范围为 [0x62F04000, 0xA2F04000)。
+
+这个脚本只检查地址、映像结构、单核配置、GICv2 和 UART0 的资源翻译。实机合成测试页与预留内核空间重叠，不能与内核一起加载。不要把算出的内核入口直接交给 go。原生 XNU 路径使用 boot.bin，QEMU 使用不同的 virt.bin 和 virt_tree.py。
+
+## 来源
+
+- `appledt.py`、`lse_common.h` 原样取自 [Pumila 065b68e](https://github.com/msfbeast/pumila/tree/065b68ea81524a09131fbf8e00891b32ae54cc8c/malum-xlate)，保留 LICENSE.pumila。原子操作参考其 pi3/lse_el1.c 的解码方式。
+- `a1mmu.c` 改自同一版本的 [shadow_mmu.c](https://github.com/msfbeast/pumila/blob/065b68ea81524a09131fbf8e00891b32ae54cc8c/malum-xlate/pi3/shadow_mmu.c)。ASID 参考 [Arm TTBR0_EL1](https://support.arm.com/documentation/ddi0601/2024-03/AArch64-Registers/TTBR0-EL1--Translation-Table-Base-Register-0--EL1-)。中断寄存器与 SDK 的 kernel/include/linux/irqchip/arm-gic.h 和 rk3576.dtsi 对照。
+- 启动数据参考 [Project Malum 的 Rockchip 适配](https://github.com/Cam396/ProjectMalum/blob/88db789045abba4bb5368ee7a6abdad0e7e868c4/drivers/experimental/rk3588/boot/rk3588_boot_data.py)、[XNU boot.h](https://github.com/apple-oss-distributions/xnu/blob/main/pexpert/pexpert/arm64/boot.h) 和 [Arm 内存管理手册](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/LearnTheArchitecture-MemoryManagement-101811_0100_00_en.pdf)。
+- 不包含 Apple 的内核、设备树或系统镜像。macOS 27 标准许可第 2.J 条限制在非 Apple 品牌电脑安装和运行，详见 [Apple 许可协议](https://www.apple.com/legal/sla/docs/macOS27.pdf#page=5)。

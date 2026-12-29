@@ -1,0 +1,67 @@
+SDK ?= $(HOME)/100ask-rk3576_SDK
+CROSS_COMPILE ?= $(firstword $(wildcard $(SDK)/prebuilts/gcc/linux-x86/aarch64/*/bin/aarch64-none-linux-gnu-gcc))
+CC_PREFIX := $(patsubst %gcc,%,$(CROSS_COMPILE))
+CC := $(CC_PREFIX)gcc
+OBJCOPY := $(CC_PREFIX)objcopy
+OBJDUMP := $(CC_PREFIX)objdump
+FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
+
+.PHONY: all
+all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/cpuid.elf
+
+build:
+	mkdir -p $@
+
+build/probe.elf: probe.S | build
+	$(CC) $(FLAGS) -Wl,-Ttext=0 -o $@ $<
+
+build/cache.elf: cache.S | build
+	$(CC) $(FLAGS) -Wl,-Ttext=0 -o $@ $<
+
+build/cpuid.elf: cpuid.S | build
+	$(CC) $(FLAGS) -s -Wl,-z,noseparate-code -o $@ $<
+
+build/virt.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/pci.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=166976 -Wl,-Ttext=0x40200000 -o $@ $<
+
+WL_LIB ?= ./libwayland-client.so.0
+WL_HEADERS ?= /usr/include
+WL_PROTO ?= /usr/share/wayland-protocols/stable
+build/panel.elf: panel.c $(WL_LIB) | build
+	mkdir -p build/wl
+	cp $(WL_HEADERS)/wayland-*.h build/wl/
+	wayland-scanner client-header $(WL_PROTO)/xdg-shell/xdg-shell.xml build/wl/xdg.h
+	wayland-scanner private-code $(WL_PROTO)/xdg-shell/xdg-shell.xml build/wl/xdg.c
+	wayland-scanner client-header $(WL_PROTO)/presentation-time/presentation-time.xml build/wl/present.h
+	wayland-scanner private-code $(WL_PROTO)/presentation-time/presentation-time.xml build/wl/present.c
+	$(CC) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/wl -Wl,--allow-shlib-undefined -o $@ panel.c build/wl/xdg.c build/wl/present.c $(WL_LIB)
+
+build/shadow.elf: entry.S shadow.c layout.h lse_common.h | build
+	$(CC) $(FLAGS) -Os -std=gnu11 -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Ttext=0x50800000 -o $@ entry.S shadow.c
+
+build/irq.elf: VM_EXTRA=-DA1_IRQ irq.c
+build/irq.elf: irq.c
+LLVM_BIN ?= hostllvm/usr/lib/llvm-15/bin
+.PHONY: user
+user: build/user.bin
+build/user.macho: user.s | build
+	$(LLVM_BIN)/llvm-mc -triple=arm64-apple-macos13 -mattr=+lse -filetype=obj -o build/user.o $<
+	$(LLVM_BIN)/ld64.lld -arch arm64 -platform_version macos 13.0 13.0 -e _start -o $@ build/user.o
+build/user.elf: VM_EXTRA=-DA1_USER el0.c
+build/user.elf: build/user.macho el0.c lse_common.h
+build/vm.elf build/irq.elf build/user.elf: vm_entry.S vm_guest.S vm.c vm.ld a1vm.h a1mmu.c | build
+	$(CC) $(FLAGS) -Os -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Tvm.ld -o $@ vm_entry.S vm_guest.S vm.c a1mmu.c $(VM_EXTRA)
+
+build/vm.bin build/irq.bin build/user.bin: LIMIT=65536
+build/boot.elf: vm_entry.S boot.c a1mmu.c a1vm.h boot.ld | build
+	$(CC) $(FLAGS) -DA1_BOOT -Os -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Tboot.ld -o $@ vm_entry.S boot.c a1mmu.c
+build/boot.bin: LIMIT=65536
+LIMIT=12288
+build/%.bin: build/%.elf
+	$(OBJCOPY) -O binary $< $@
+	test "$$(wc -c < $@)" -le $(LIMIT)
+	$(OBJDUMP) -d $< > $(@:.bin=.dis)
+	sha256sum $@

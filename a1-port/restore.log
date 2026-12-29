@@ -1,0 +1,39 @@
+# COM8 after reset following user.bin. Boot and read-only console excerpts.
+[    1.957252] CPU: All CPU(s) started at EL2
+[    5.022072] VFS: Mounted root (ext4 filesystem) on device 179:6.
+[    5.034004] Run /sbin/init as init process
+[    1.955804] SMP: Total of 8 processors activated.
+[    5.219801] EXT4-fs (mmcblk0p8): warning: mounting unchecked fs, running e2fsck is recommended
+root@rk3576-buildroot:/# [    6.657648] Bluetooth: hci0: Opcode 0x0c03 failed: -110
+[00:00:08.335] GL renderer: Mali-G52
+[00:00:11.623] event5  - fts_ts: is tagged by udev as: Touchscreen
+[   43.602484] m00_b_rk628-csi 9-0051: rk628_csi_query_dv_timings: not detect 5v, set default timing
+MaxPower  bmAttributes	f-ffs.adb  strings
+[    5.125825] rk3x-i2c 2ac70000.i2c: timeout, ipd: 0x30, state: 3
+A1-RESTORED
+6.1.75 aarch64
+/dev/root / ext4 rw,relatime 0 0
+0-7
+/sys/class/drm/card0-DP-1/status disconnected
+/sys/class/drm/card0-DSI-1/status connected
+/sys/class/drm/card0-HDMI-A-1/status disconnected
+/sys/class/drm/card0-Writeback-1/status connected
+/sys/class/net/eth0/carrier 1
+/sys/class/net/eth1/carrier 0
+/usr/bin/v4l2-ctl
+# CONFIG_VIRTUALIZATION is not set
+CONFIG_CFG80211=y
+CONFIG_MAC80211=y
+# CONFIG_MT7601U is not set
+# CONFIG_MT76x0U is not set
+# CONFIG_MT76x0E is not set
+# CONFIG_MT76x2E is not set
+# CONFIG_MT76x2U is not set
+# CONFIG_MT7603E is not set
+# CONFIG_MT7615E is not set
+# CONFIG_MT7663U is not set
+# CONFIG_MT7663S is not set
+# CONFIG_MT7915E is not set
+# CONFIG_MT7921E is not set
+# CONFIG_MT7921S is not set
+# CONFIG_MT7921U is not set
