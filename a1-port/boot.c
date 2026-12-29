@@ -176,7 +176,18 @@ int vm_trap(TrapFrame *t) {
         if (!shadow_mmu_handle_sysreg(t,esr&0x1ffffff)) return 0x75;
     } else if (ec==0x24) {
         if (!shadow_mmu_handle_s2_dabt(t,esr,L->far)) return 0x76;
-    } else return 0x77;
+    } else {
+#ifdef A1_WALK
+        // The original stop is terminal. Inspect only the translation state,
+        // with no response to the HVC and no return to guest execution.
+        if (esr==0x5a000000 && t->elr==0x65ed4354 && L->requests==31 &&
+            L->traps==28 && !(L->sctlr&1) && L->first_pc==XNU_ENTRY) {
+            extern void a1_walk(void);
+            a1_walk();
+        }
+#endif
+        return 0x77;
+    }
     arm_deadline();
     return 0;
 }

@@ -7,7 +7,7 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
+all: build/walk.bin build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
      build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
      build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin build/select.bin smp
 
@@ -227,9 +227,11 @@ build/vm.elf build/irq.elf build/user.elf: vm_entry.S vm_guest.S vm.c vm.ld a1vm
 	$(CC) $(FLAGS) -Os -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Tvm.ld -o $@ vm_entry.S vm_guest.S vm.c a1mmu.c $(VM_EXTRA)
 
 build/vm.bin build/irq.bin build/user.bin: LIMIT=65536
-build/boot.elf: vm_entry.S boot.c a1mmu.c a1vm.h boot.ld | build
-	$(CC) $(FLAGS) -DA1_BOOT -Os -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Tboot.ld -o $@ vm_entry.S boot.c a1mmu.c
-build/boot.bin: LIMIT=65536
+build/walk.elf: BOOT_EXTRA=-DA1_WALK walk.c
+build/walk.elf: walk.c
+build/boot.elf build/walk.elf: vm_entry.S boot.c a1mmu.c a1vm.h boot.ld | build
+	$(CC) $(FLAGS) -DA1_BOOT -Os -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Tboot.ld -o $@ vm_entry.S boot.c a1mmu.c $(BOOT_EXTRA)
+build/boot.bin build/walk.bin: LIMIT=65536
 build/pages.bin: LIMIT=65536
 LIMIT=12288
 build/%.bin: build/%.elf

@@ -40,6 +40,7 @@ import check_quad
 import check_raster
 import check_select
 import check_hotplug
+import check_walk
 
 def check(ok, msg):
     if not ok:
@@ -196,3 +197,4 @@ if __name__=="__main__":
     check_raster.verify(args.build)
     check_select.verify(args.build,args.inputs)
     check_hotplug.verify()
+    check_walk.verify(args.build)
