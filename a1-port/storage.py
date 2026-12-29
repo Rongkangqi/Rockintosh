@@ -1,5 +1,6 @@
 """Generate the isolated PCIe probe profile for QEMU virt 7.2, highmem=off."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
 import struct
 from uuid import UUID
@@ -9,13 +10,27 @@ import handoff as h
 import pager
 import virt_tree
 
-EVENTS = """pci_cfg_read
-pci_cfg_write
+EVENTS = """pci_cfg_write
 virtio_set_status
 virtio_blk_handle_read
 virtio_blk_handle_write
 virtio_blk_req_complete
 virtio_blk_rw_complete
+usb_xhci_reset
+usb_xhci_run
+usb_xhci_xfer_success
+usb_msd_maxlun
+usb_msd_cmd_complete
+scsi_req_parsed_lba
+scsi_disk_dma_command_READ
+scsi_disk_dma_command_WRITE
+scsi_disk_read_complete
+usb_xhci_slot_enable
+usb_xhci_slot_address
+usb_xhci_slot_configure
+usb_xhci_ep_enable
+usb_xhci_queue_event
+usb_xhci_port_reset
 """
 
 SECTOR = 512
@@ -24,15 +39,16 @@ FIRST, LENGTH = 2048, 61440
 DATA = b'DshanPi A1 disposable read-only PCIe probe.\r\n'
 
 
-def probe():
-    """32 MiB GPT disk. One 30 MiB FAT16 data partition and no boot files."""
+def probe(empty_hfs=None):
+    """32 MiB GPT disk with a FAT16 probe or an empty, freshly formatted HFS+."""
     buf = bytearray(COUNT * SECTOR)
     struct.pack_into('<B3sB3sII', buf, 446, 0, b'\0\x02\0', 0xee, b'\xff'*3,
                      1, COUNT - 1)
     buf[510:512] = b'\x55\xaa'
     entries = bytearray(128 * 128)
-    struct.pack_into('<16s16sQQQ72s', entries, 0,
-                     UUID('ebd0a0a2-b9e5-4433-87c0-68b6b72699c7').bytes_le,
+    type_id = ('48465300-0000-11aa-aa11-00306543ecac' if empty_hfs is not None
+               else 'ebd0a0a2-b9e5-4433-87c0-68b6b72699c7')
+    struct.pack_into('<16s16sQQQ72s', entries, 0, UUID(type_id).bytes_le,
                      UUID('237f6680-f2e6-4355-b020-ec5c74a13576').bytes_le,
                      FIRST, FIRST+LENGTH-1, 0, 'A1PROBE'.encode('utf-16le'))
     last = COUNT - 1
@@ -46,6 +62,15 @@ def probe():
         buf[current*SECTOR:current*SECTOR+92] = header
         buf[table*SECTOR:(table+32)*SECTOR] = entries
     offset = FIRST * SECTOR
+    if empty_hfs is not None:
+        h.check(len(empty_hfs) == LENGTH*SECTOR, 'HFS+ probe length')
+        for pos in (1024, len(empty_hfs)-1024):
+            h.check(empty_hfs[pos:pos+4] == b'H+\x00\x04', 'HFS+ signature')
+            files, dirs, block, blocks = struct.unpack_from('>4I', empty_hfs, pos+32)
+            h.check(files == dirs == 0 and block * blocks == len(empty_hfs),
+                    'expected a new empty test volume')
+        buf[offset:offset+len(empty_hfs)] = empty_hfs
+        return buf
     struct.pack_into('<3s8sHBHBHHBHHHII3BI11s8s', buf, offset,
                      b'\xeb\x3c\x90', b'A1PROBE ', SECTOR, 2, 1, 2, 512, LENGTH,
                      0xf8, 120, 63, 255, FIRST, 0, 0x80, 0, 0x29, 0x3576a101,
@@ -89,16 +114,33 @@ def make(raw):
     return out
 
 
+def root_args(size):
+    args = bytearray(virt_tree.args_for_panel(size))
+    command = b'-v serial=3 rd=disk0s1\0'
+    args[0x6c:0x6c+len(command)] = command
+    return bytes(args)
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('inputs', type=Path)
     p.add_argument('out', type=Path)
+    p.add_argument('--empty-hfs', type=Path, help='30 MiB empty HFS+ probe volume')
     args = p.parse_args()
     pager.Pages(args.inputs)
     tree = make((args.inputs / 'DeviceTree.raw').read_bytes())
+    if args.empty_hfs:
+        h.check(args.empty_hfs.is_file() and not args.empty_hfs.is_symlink()
+                and args.empty_hfs.stat().st_size == LENGTH*SECTOR,
+                'expected a 30 MiB regular file')
+    disk = probe(args.empty_hfs.read_bytes() if args.empty_hfs else None)
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / 'pci.adt').write_bytes(tree)
     (args.out / 'pci.args').write_bytes(virt_tree.args_for_panel(len(tree)))
+    (args.out / 'hfs.args').write_bytes(root_args(len(tree)))
     (args.out / 'events').write_bytes(EVENTS.encode('ascii'))
-    (args.out / 'probe.img').write_bytes(probe())
+    name = 'empty' if args.empty_hfs else 'probe'
+    (args.out / (name+'.img')).write_bytes(disk)
+    (args.out / (name+'.sha')).write_bytes((sha256(disk).hexdigest() +
+                                           '  '+name+'.img\n').encode('ascii'))
     print('PCI ADT', len(tree), 'bytes')

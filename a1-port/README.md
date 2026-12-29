@@ -1,6 +1,6 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
-测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。**最新结果见 [XNU 启动实验与复现](BOOT.md)**。A53 原生启动到首次指针认证请求，板上 QEMU 路径已输出真实 Darwin 内核日志并进入 IOKit。还没有 macOS 桌面或可刷机的镜像。下文为独立的基础实验和离线结构检查。
+测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。A53 原生路径停在首次指针认证请求。板上 QEMU 路径已由 XNU 选定 disk0s1 并挂载空的 HFS+ 测试卷。尚无 macOS 用户空间、桌面或可刷机镜像。详见 [XNU 启动与显示](BOOT.md) 和 [PCIe、USB 与根卷实测](STORAGE.md)。下文为独立的基础实验和离线结构检查。
 
 ## 实机结果
 
@@ -38,7 +38,7 @@ make
 python3 -B verify.py --build build
 ```
 
-默认 make 构建 probe、shadow、cache、vm、irq、boot、virt 以及 Linux cpuid.elf。另行构建自编 Mach-O 和 user.bin 需要 LLVM 15 的 llvm-mc 和 ld64.lld。SDK 主机系统为 Ubuntu 22.04.5，已有 libLLVM15，实测解包的是来自 noble 软件源的 15.0.7 工具。下面的命令把工具解包到工程内。若已安装，可直接传入 `LLVM_BIN=/usr/lib/llvm-15/bin`。
+默认 make 构建 probe、shadow、cache、vm、irq、boot、virt、pci 以及 Linux cpuid.elf。另行构建自编 Mach-O 和 user.bin 需要 LLVM 15 的 llvm-mc 和 ld64.lld。SDK 主机系统为 Ubuntu 22.04.5，已有 libLLVM15，实测解包的是来自 noble 软件源的 15.0.7 工具。下面的命令把工具解包到工程内。若已安装，可直接传入 `LLVM_BIN=/usr/lib/llvm-15/bin`。
 
 ```sh
 mkdir -p hostllvm

@@ -36,7 +36,7 @@ def stage(spec):
             if not (entry.isfile() or entry.issym()): continue
             directory,_,base=entry.name.rpartition('/')
             if directory in ('./lib/aarch64-linux-gnu','./usr/lib/aarch64-linux-gnu'):
-                if not re.fullmatch(r'lib[0-9a-zA-Z.+_-]+\.so(\.[0-9]+)*',base): continue
+                if not re.fullmatch(r'lib[0-9a-zA-Z.+_-]+\.so(\.[0-9]+)*(?:t64)?',base): continue
                 if '.so.' in base and entry.isfile() and '.' in base.split('.so.')[-1]: continue
             elif entry.name!='./usr/bin/qemu-system-aarch64': continue
             f=tar.extractfile(entry)
@@ -51,8 +51,10 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('out',type=Path)
     p.add_argument('--cache',type=Path,help='Use local arm64 debs instead of downloading')
+    p.add_argument('--usb',action='store_true',help='Use the QEMU 11 USB test lock')
     args=p.parse_args()
-    lines=Path(__file__).with_name('arm64.lock').read_text(encoding='ascii').splitlines()
+    lock='usb-arm64.lock' if args.usb else 'arm64.lock'
+    lines=Path(__file__).with_name(lock).read_text(encoding='ascii').splitlines()
     args.out.mkdir(parents=True,exist_ok=False)
     with ThreadPoolExecutor(4) as pool: list(pool.map(stage,lines))
     (args.out/'qemu-system-aarch64').chmod(0o700)

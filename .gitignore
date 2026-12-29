@@ -6,6 +6,10 @@ firmware/
 guest/
 run/
 stage/
+usb-test.*/
+usb-run/
+trial.*/
+*.hfs
 work/
 storage/
 *.dmg

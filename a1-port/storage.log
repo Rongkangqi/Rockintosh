@@ -1,0 +1,118 @@
+# RK3576 on-board test, selected lines with original order per stream.
+# Pointers in HID lines, build paths and unrelated diagnostics omitted.
+[host]
+usb-run/SHA256SUMS: OK
+guest/KernelCache.raw: OK
+storage/pci.bin: OK
+storage/pci.args: OK
+storage/pci.adt: OK
+storage/events: OK
+3b5eecb461a4110a5ea223b18d27634028fa9b14c0f46f238787c47a60c3b7bc  storage/probe.img
+6.1.75 aarch64
+Rockchip RK3576 DshanPi A1 Board
+QEMU emulator version 11.1.4 (Debian 1:11.1.4+ds-1~bpo13+2)
+QEMU exit 124
+# Original SHA256 d587ed37cbbf89f806cd6833543720bac9a1c80cb27be7c5d9517d0547e1b7d9  guest.serial
+# Original SHA256 c9d45f0c799b08c24daf0efdfc7542513df2ebd5c40b5bbd12d956b1343384f6  disk.trace
+[guest]
+[VIRT] EL1 entry 65ed0480
+[VIRT] initial PAuth context ready
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+[ PCI configuration begin ]
+[ PCI configuration end, bridges 1, devices 2 ]
+IOUSBHostInterface(...): matching deferred by IOUSBHostHIDDevice
+IOUSBHostInterface(...): matching deferred by IOUSBHostHIDDevice
+[IOSCSIPeripheralDeviceType00:DetermineMediumWriteProtectState] [QEMU HARDDISK]: MODE_SENSE_10 failed after 0 retries, last serviceresponse: 1; TaskStatus: 0
+apfs_module_start:3369: load: com.apple.filesystems.apfs, v3288.41.1, apfs-3288.41.1, 2026/10/14
+Waiting on <dict ID="0"><key>IOProviderClass</key><string ID="1">IOMedia</string><key>Content</key><string ID="2">Apple_HFS</string></dict>
+[QEMU trace]
+pci_cfg_write nec-usb-xhci 00:01.0 @0x3c <- 0x24
+pci_cfg_write nec-usb-xhci 00:01.0 @0x4 <- 0x100006
+usb_xhci_run
+usb_xhci_slot_address slotid 1, port 1
+usb_xhci_ep_enable slotid 1, epid 1
+usb_xhci_slot_address slotid 2, port 2
+usb_xhci_ep_enable slotid 2, epid 1
+usb_xhci_slot_address slotid 3, port 3
+usb_xhci_ep_enable slotid 3, epid 1
+usb_xhci_ep_enable slotid 1, epid 3
+usb_xhci_ep_enable slotid 1, epid 4
+usb_msd_maxlun 0
+scsi_req_parsed_lba target 0 lun 0 tag 0 command 0 lba 0
+usb_msd_cmd_complete status 2, tag 0x0
+scsi_req_parsed_lba target 0 lun 0 tag 1 command 3 lba 0
+usb_msd_cmd_complete status 0, tag 0x1
+scsi_req_parsed_lba target 0 lun 0 tag 2 command 18 lba 0
+usb_msd_cmd_complete status 0, tag 0x2
+scsi_req_parsed_lba target 0 lun 0 tag 3 command 0 lba 0
+usb_msd_cmd_complete status 0, tag 0x3
+scsi_req_parsed_lba target 0 lun 0 tag 4 command 18 lba 0
+usb_msd_cmd_complete status 0, tag 0x4
+scsi_req_parsed_lba target 0 lun 0 tag 5 command 26 lba 2048
+usb_msd_cmd_complete status 0, tag 0x5
+scsi_req_parsed_lba target 0 lun 0 tag 6 command 26 lba 2048
+usb_msd_cmd_complete status 0, tag 0x6
+scsi_req_parsed_lba target 0 lun 0 tag 7 command 0 lba 0
+usb_msd_cmd_complete status 0, tag 0x7
+scsi_req_parsed_lba target 0 lun 0 tag 8 command 37 lba 0
+usb_msd_cmd_complete status 0, tag 0x8
+scsi_req_parsed_lba target 0 lun 0 tag 9 command 90 lba 50331648
+usb_msd_cmd_complete status 2, tag 0x9
+scsi_req_parsed_lba target 0 lun 0 tag 10 command 3 lba 0
+usb_msd_cmd_complete status 0, tag 0xa
+scsi_req_parsed_lba target 0 lun 0 tag 11 command 26 lba 525056
+usb_msd_cmd_complete status 2, tag 0xb
+scsi_req_parsed_lba target 0 lun 0 tag 12 command 3 lba 0
+usb_msd_cmd_complete status 0, tag 0xc
+scsi_req_parsed_lba target 0 lun 0 tag 13 command 26 lba 525312
+usb_msd_cmd_complete status 0, tag 0xd
+scsi_req_parsed_lba target 0 lun 0 tag 14 command 26 lba 525312
+usb_msd_cmd_complete status 0, tag 0xe
+scsi_req_parsed_lba target 0 lun 0 tag 15 command 26 lba 16128
+usb_msd_cmd_complete status 0, tag 0xf
+scsi_req_parsed_lba target 0 lun 0 tag 16 command 18 lba 0
+usb_msd_cmd_complete status 0, tag 0x10
+scsi_req_parsed_lba target 0 lun 0 tag 17 command 40 lba 0
+scsi_disk_dma_command_READ Read (sector 0, count 1)
+scsi_disk_read_complete Data ready tag=0x11 len=512
+usb_msd_cmd_complete status 0, tag 0x11
+scsi_req_parsed_lba target 0 lun 0 tag 18 command 40 lba 1
+scsi_disk_dma_command_READ Read (sector 1, count 1)
+scsi_disk_read_complete Data ready tag=0x12 len=512
+usb_msd_cmd_complete status 0, tag 0x12
+scsi_req_parsed_lba target 0 lun 0 tag 19 command 40 lba 2
+scsi_disk_dma_command_READ Read (sector 2, count 32)
+scsi_disk_read_complete Data ready tag=0x13 len=16384
+usb_msd_cmd_complete status 0, tag 0x13
+scsi_req_parsed_lba target 0 lun 0 tag 20 command 40 lba 0
+scsi_disk_dma_command_READ Read (sector 0, count 1)
+scsi_disk_read_complete Data ready tag=0x14 len=512
+usb_msd_cmd_complete status 0, tag 0x14
+scsi_req_parsed_lba target 0 lun 0 tag 21 command 40 lba 0
+scsi_disk_dma_command_READ Read (sector 0, count 1)
+scsi_disk_read_complete Data ready tag=0x15 len=512
+usb_msd_cmd_complete status 0, tag 0x15
+scsi_req_parsed_lba target 0 lun 0 tag 22 command 40 lba 1
+scsi_disk_dma_command_READ Read (sector 1, count 1)
+scsi_disk_read_complete Data ready tag=0x16 len=512
+usb_msd_cmd_complete status 0, tag 0x16
+scsi_req_parsed_lba target 0 lun 0 tag 23 command 40 lba 2
+scsi_disk_dma_command_READ Read (sector 2, count 32)
+scsi_disk_read_complete Data ready tag=0x17 len=16384
+usb_msd_cmd_complete status 0, tag 0x17
+scsi_req_parsed_lba target 0 lun 0 tag 24 command 40 lba 0
+scsi_disk_dma_command_READ Read (sector 0, count 1)
+scsi_disk_read_complete Data ready tag=0x18 len=512
+usb_msd_cmd_complete status 0, tag 0x18
+scsi_req_parsed_lba target 0 lun 0 tag 25 command 40 lba 0
+scsi_disk_dma_command_READ Read (sector 0, count 1)
+scsi_disk_read_complete Data ready tag=0x19 len=512
+usb_msd_cmd_complete status 0, tag 0x19
+scsi_req_parsed_lba target 0 lun 0 tag 26 command 40 lba 1
+scsi_disk_dma_command_READ Read (sector 1, count 1)
+scsi_disk_read_complete Data ready tag=0x1a len=512
+usb_msd_cmd_complete status 0, tag 0x1a
+scsi_req_parsed_lba target 0 lun 0 tag 27 command 40 lba 0
+scsi_disk_dma_command_READ Read (sector 0, count 3)
+scsi_disk_read_complete Data ready tag=0x1b len=1536
+usb_msd_cmd_complete status 0, tag 0x1b

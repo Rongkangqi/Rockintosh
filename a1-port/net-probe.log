@@ -1,0 +1,15 @@
+# A1 QEMU 11.1.4, isolated user network, 185 s limit, stderr and serial combined.
+# Lines selected in stream order. Device pointers omitted. No virtio_queue_notify recorded.
+# Original SHA256 79603b5b29a715ef6cd4cd38ebf91c420f336298de9bc254d5481e2156bdf30f
+virtio_set_status vdev (...) val 0
+virtio_set_status vdev (...) val 0
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+virtio_set_status vdev (...) val 0
+virtio_set_status vdev (...) val 0
+virtio_set_status vdev (...) val 0
+pci_cfg_write virtio-net-pci 00:02.0 @0x20 <- 0x10000000
+virtio_set_status vdev (...) val 0
+[ PCI configuration end, bridges 1, devices 3 ]
+pci_cfg_write virtio-net-pci 00:02.0 @0x3c <- 0x25
+hfs: mounted A1EMPTY on device b(1, 1)
+virtio_set_status vdev (...) val 0

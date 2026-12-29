@@ -7,6 +7,7 @@ import zlib
 import handoff as h
 import ram
 import check_boot
+import check_storage
 
 def check(ok, msg):
     if not ok:
@@ -130,3 +131,4 @@ if __name__=="__main__":
     if args.inputs: verify_layout(args.inputs)
     check_boot.check_native(args.log.with_name('xnu.log').read_text(encoding='utf8'),args.build,args.inputs)
     check_boot.check_virt(args.log.with_name('virt.log').read_text(encoding='utf8'),args.build,args.inputs)
+    check_storage.verify(args.build,args.inputs)
