@@ -1,0 +1,99 @@
+mode=late
+ok=caps
+mounted=1 starts=0
+ok=add-k1
+ok=add-t1
+round=1 opens=2
+ok=1-down
+ok=1-up
+ok=1-press
+ok=1-move
+ok=1-release
+ok=gone-k1
+ok=gone-t1
+detached=2
+ok=add-t2
+ok=add-k2
+round=2 opens=4
+ok=2-down
+ok=2-up
+ok=2-press
+ok=2-move
+ok=2-release
+ok=quit
+darwin=1 pages=262144 media=1 property=1 roots=1 mounts=1 panic=0 deferred=0 opens=4
+sent=10 exit=0 inputs=verified
+cleanup=removed
+usb_xhci_slot_address slotid 1, port 2
+usb_xhci_ep_enable slotid 1, epid 1
+usb_xhci_slot_address slotid 2, port 3
+usb_xhci_ep_enable slotid 2, epid 1
+usb_xhci_ep_enable slotid 2, epid 3
+usb_xhci_ep_enable slotid 1, epid 3
+input_event_key_qcode con -1, key qcode shift, down 1
+input_event_sync
+A1HID 56065 send_key_full
+A1HID 56068 dispatch_driver
+A1HID 56068 dispatch_service
+input_event_key_qcode con -1, key qcode shift, down 0
+input_event_sync
+A1HID 57098 send_key_full
+A1HID 57099 dispatch_driver
+A1HID 57099 dispatch_service
+input_event_abs con -1, axis x, value 0x2000
+input_event_abs con -1, axis y, value 0x2400
+input_event_btn con -1, button left, down 1
+input_event_sync
+A1HID 58136 send_absolute
+A1HID 58137 dispatch_driver
+A1HID 58138 dispatch_service
+input_event_abs con -1, axis x, value 0x6000
+input_event_abs con -1, axis y, value 0x5800
+input_event_sync
+A1HID 59188 send_absolute
+A1HID 59189 dispatch_driver
+A1HID 59189 dispatch_service
+input_event_btn con -1, button left, down 0
+input_event_sync
+A1HID 60223 send_absolute
+A1HID 60223 dispatch_driver
+A1HID 60223 dispatch_service
+usb_xhci_slot_disable slotid 1
+usb_xhci_slot_disable slotid 2
+usb_xhci_slot_address slotid 1, port 2
+usb_xhci_ep_enable slotid 1, epid 1
+usb_xhci_slot_address slotid 2, port 3
+usb_xhci_ep_enable slotid 2, epid 1
+usb_xhci_ep_enable slotid 2, epid 3
+usb_xhci_ep_enable slotid 1, epid 3
+input_event_key_qcode con -1, key qcode shift, down 1
+input_event_sync
+A1HID 72489 send_key_full
+A1HID 72489 dispatch_driver
+A1HID 72489 dispatch_service
+input_event_key_qcode con -1, key qcode shift, down 0
+input_event_sync
+A1HID 73519 send_key_full
+A1HID 73521 dispatch_driver
+A1HID 73521 dispatch_service
+input_event_abs con -1, axis x, value 0x2000
+input_event_abs con -1, axis y, value 0x2400
+input_event_btn con -1, button left, down 1
+input_event_sync
+A1HID 74550 send_absolute
+A1HID 74551 dispatch_driver
+A1HID 74551 dispatch_service
+input_event_abs con -1, axis x, value 0x6000
+input_event_abs con -1, axis y, value 0x5800
+input_event_sync
+A1HID 75569 send_absolute
+A1HID 75569 dispatch_driver
+A1HID 75569 dispatch_service
+input_event_btn con -1, button left, down 0
+input_event_sync
+A1HID 75595 send_absolute
+A1HID 75596 dispatch_driver
+A1HID 75596 dispatch_service
+reads=65 bytes=257024 writes=0 rw=65 errors=0
+boot=11 kernel=6500 user=0 back=0 svc=0
+init=1 hits=3950 end=1 counted=3950 unused=128

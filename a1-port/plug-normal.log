@@ -1,0 +1,17 @@
+mode=normal
+ok=caps
+mounted=1 starts=0
+ok=add-k1
+ok=add-t1
+timeout=1 opens=0
+ok=quit
+darwin=1 pages=262144 media=1 property=1 roots=1 mounts=1 panic=0 deferred=2 opens=0
+sent=0 exit=0 inputs=verified
+cleanup=removed
+usb_xhci_slot_address slotid 1, port 2
+usb_xhci_ep_enable slotid 1, epid 1
+usb_xhci_slot_address slotid 2, port 3
+usb_xhci_ep_enable slotid 2, epid 1
+reads=65 bytes=257024 writes=0 rw=65 errors=0
+boot=11 kernel=3594 user=0 back=0 svc=0
+init=1 hits=0 end=1 counted=0 unused=128
