@@ -93,10 +93,10 @@ def verify_control(row):
               and image==0 and service=='unknown','synthetic interval')
 
 
-def verify_boot(row,mode):
+def verify_boot(row,mode,*,early_wake=None):
     check_calls(row,False)
     thread=row['thread']
-    sched.verify_boot(thread,mode)
+    sched.verify_boot(thread,mode,early_wake=early_wake)
     calls=row['calls']
     hfs=mode=='hfs'
     if hfs:
@@ -106,12 +106,18 @@ def verify_boot(row,mode):
     expected=[[op.LABELS[n],'hfs' if hfs else 'apfs',group,112 if hfs else 202,'unknown']
               for n,group in head]
     g=4 if hfs else 3
+    if early_wake is not None:
+        position,ident=early_wake
+        for item in expected[position:]:
+            item[2]+=1
+        expected.insert(position,[op.LABELS[ident],'kernel',position+1,1,'unknown'])
+        g+=1
     expected.extend([['service','kernel',g,1,'IOPlatformExpert'],
                      ['platformFunction','kernel',g,1,'unknown']])
     expected.extend([op.LABELS[n],'AppleARMPE',g+1,8,'unknown'] for n in (59,60,38,34))
     expected.append(['assert_wait','mutex',g+2,1,'unknown'])
     check([c[1:] for c in calls]==expected,'unexpected origin, service or platform sequence')
-    check(calls[-1][0]-calls[len(head)][0]<100,'platform sequence timing')
+    check(calls[-1][0]-calls[len(head)+int(early_wake is not None)][0]<100,'platform sequence timing')
 
 
 def validate(data):

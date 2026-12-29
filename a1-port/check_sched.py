@@ -126,7 +126,7 @@ def verify_control(r):
           'other tag control')
 
 
-def verify_boot(r,mode,*,allow_irq_during_wait=False,min_followup_ms=60000):
+def verify_boot(r,mode,*,allow_irq_during_wait=False,min_followup_ms=60000,early_wake=None):
     verify_entries(r)
     stats,wait,irq,boot=r['stats'],r['wait'],r['irq'],r['boot']
     md=mode=='md'
@@ -164,6 +164,10 @@ def verify_boot(r,mode,*,allow_irq_during_wait=False,min_followup_ms=60000):
         tail.extend(('call',i) for i in (22,22,22,18,22,18,22))
     else:
         tail.extend([('call',22),('call',22),('call',8),('return',8)])
+    if early_wake is not None:
+        check(md and early_wake in ((0,61),(1,60)),'unexpected pre-platform event')
+        position,ident=early_wake
+        tail.insert(1+position,('call',ident))
     tail.extend(('call',i) for i in (59,60,38,34,26))
     check([e[2:] for e in entries if e[1]==2]==[[k,NAMES[i]] for k,i in tail],
           'review change in post-attribute behavior')

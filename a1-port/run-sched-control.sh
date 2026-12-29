@@ -17,6 +17,7 @@ done
 case ${A1_SCHED:-1} in
     1) name=sched ;;
     origin) name=origin ;;
+    wait) name=wait ;;
     *) exit 2 ;;
 esac
 sed '/\.map$/d' "$name.sha" | sha256sum -c - >/dev/null
@@ -33,10 +34,14 @@ LD_LIBRARY_PATH=./usb-run timeout -k 1 2 ./volume/input-qemu \
     -plugin "./$name.so,mode=control" </dev/null 2>"$out/report" || rc=$?
 test "$rc" = 124
 grep '^A1SCHED ' "$out/report" >"$out/sched"
-if [ "$name" = origin ]; then
+if [ "$name" = wait ]; then
+    grep '^A1WAIT ' "$out/report" >"$out/wait"
+    grep '^A1WAIT end ' "$out/wait"
+fi
+if [ "$name" != sched ]; then
     grep '^A1ORIGIN ' "$out/report" >"$out/origin"
     grep '^A1ORIGIN end ' "$out/origin"
 fi
-test "$(grep -Evc '^A1(SCHED|ORIGIN) ' "$out/report")" = 1
+test "$(grep -Evc '^A1(SCHED|ORIGIN|WAIT) ' "$out/report")" = 1
 grep -q 'terminating on signal 15' "$out/report"
 grep '^A1SCHED end ' "$out/sched"

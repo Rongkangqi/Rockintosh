@@ -7,7 +7,7 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio \
+all: build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
      build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
      build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin smp
 
@@ -35,9 +35,14 @@ build/sched-control.elf: sched-control.S | build
 build/origin-control.elf: sched-control.S | build
 	$(CC) $(FLAGS) -DA1_ORIGIN -Wl,-Ttext=0x40200000 -o $@ $<
 
+build/wait-control.elf: sched-control.S | build
+	$(CC) $(FLAGS) -DA1_ORIGIN -DA1_WAIT -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/wait.so: OBSERVE_ORIGIN=-DA1_ORIGIN -DA1_WAIT
+build/wait.so: origin.h wait_trace.h
 build/origin.so: OBSERVE_ORIGIN=-DA1_ORIGIN
 build/origin.so: origin.h
-build/sched.so build/origin.so: sched_watch.c build/qemu-plugin.h | build
+build/sched.so build/origin.so build/wait.so: sched_watch.c build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' | sha256sum -c -
 	$(CC) $(OBSERVE_ORIGIN) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ $<
 

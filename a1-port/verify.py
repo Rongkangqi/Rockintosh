@@ -31,6 +31,7 @@ import check_panel
 import check_panel_rx
 import check_pages
 import check_sound
+import check_wait
 
 def check(ok, msg):
     if not ok:
@@ -178,3 +179,4 @@ if __name__=="__main__":
     check_panel_rx.verify()
     check_pages.verify(args.build)
     check_sound.verify(args.build)
+    check_wait.verify(args.build,args.inputs)

@@ -59,18 +59,23 @@ case ${A1_SCHED:-0} in
         test ! -L origin.map && test ! -L sched.map && test ! -L origin.so || exit 2
         sha256sum -c origin.sha >/dev/null
         set -- "$@" -plugin ./origin.so,mode=mount ;;
+    wait)
+        test "${A1_FLOW:-0}:$profile" = 0:md
+        test ! -L origin.map && test ! -L sched.map && test ! -L wait.so || exit 2
+        sha256sum -c wait.sha >/dev/null
+        set -- "$@" -plugin ./wait.so,mode=mount ;;
     *) exit 2 ;;
 esac
 ports=
 case ${A1_SOUND:-0} in
     0) ;;
     ports)
-        test "${A1_FLOW:-0}:${A1_SCHED:-0}:$profile" = 0:0:md
+        case "${A1_FLOW:-0}:${A1_SCHED:-0}:$profile" in 0:0:md|0:wait:md) ;; *) exit 2 ;; esac
         ports=,p2=6,p3=4
         echo ports >"$out/sound-mode"
         ;;
     1)
-        test "${A1_FLOW:-0}:${A1_SCHED:-0}:$profile" = 0:0:md
+        case "${A1_FLOW:-0}:${A1_SCHED:-0}:$profile" in 0:0:md|0:wait:md) ;; *) exit 2 ;; esac
         ports=,p2=6,p3=4
         echo playback >"$out/sound-mode"
         set -- "$@" -audiodev "wav,id=silent,path=$out/stream.wav,out.frequency=48000,out.channels=2,out.format=s16" \
@@ -106,6 +111,7 @@ function report() {
 /^A1ROOT / {print $0 >>api; fflush(api)}
 /^A1SCHED / {print $0 >>(api ".sched"); fflush(api ".sched")}
 /^A1ORIGIN / {print $0 >>(api ".origin"); fflush(api ".origin")}
+/^A1WAIT / {print $0 >>(api ".wait"); fflush(api ".wait")}
 /^A1FLOW / {print $0 >>(api ".flow"); fflush(api ".flow")}
 /^scsi_disk_dma_command_READ / {reads++}
 /^scsi_disk_dma_command_WRITE / {writes++}
@@ -125,8 +131,9 @@ grep '^A1ROOT end ' "$out/pci.api"
 if [ "${A1_SCHED:-0}" = 1 ]; then
     sha256sum -c sched.sha >/dev/null
     grep '^A1SCHED end ' "$out/pci.api.sched"
-elif [ "${A1_SCHED:-0}" = origin ]; then
-    sha256sum -c origin.sha >/dev/null
+elif [ "${A1_SCHED:-0}" = origin ] || [ "${A1_SCHED:-0}" = wait ]; then
+    sha256sum -c "$A1_SCHED.sha" >/dev/null
+    if [ "$A1_SCHED" = wait ]; then grep '^A1WAIT end ' "$out/pci.api.wait"; fi
     grep '^A1SCHED end ' "$out/pci.api.sched"
     grep '^A1ORIGIN end ' "$out/pci.api.origin"
 fi

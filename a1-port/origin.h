@@ -101,7 +101,13 @@ static void origin_other(unsigned id) {
     if (read_reg(x0)==sleep_lock) reused++;
 }
 
+#ifdef A1_WAIT
+static void wait_builder(unsigned cpu,void *opaque);
+#endif
 static void origin_extra(unsigned cpu,void *opaque) {
+#ifdef A1_WAIT
+    wait_builder(cpu,opaque);
+#endif
     if (phase!=2 || cpu || !tp_reg || !owner || waiting==SLEEP) return;
     if (read_reg(tp_reg)==owner) origin_call(((struct region *)opaque)->hook,stamp());
 }

@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[根卷与平台等待](WAIT.md)把根卷线程发出的唤醒关联到 AppleVirtualPlatform 的服务等待。两组都在等 IOAESAccelerator，未见返回。音频组的两次文件查找来自另外的线程标记。
+
 [虚拟 USB 声卡与 ES8388](SOUND.md)在板端 Linux 客体中两次转发静音 PCM 到物理声卡。XNU 在 APFS 恢复盘上配置了设备，未观察到音频流。
 
 [恢复盘启动依赖与 16 KiB 用户页实测](PAGES.md)检查了四个程序的必需文件。两次板端 QEMU 对照均完成八个地址空间的交错重访。自编程序能进入 EL0，XNU 尚未进入用户态。

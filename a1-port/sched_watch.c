@@ -57,6 +57,9 @@ static uint64_t read_reg(struct qemu_plugin_register *r) {
 #ifdef A1_ORIGIN
 #include "origin.h"
 #endif
+#ifdef A1_WAIT
+#include "wait_trace.h"
+#endif
 static void event(const char *kind,unsigned id,uint64_t now) {
     if (++events<=LIMIT)
         fprintf(stderr,"A1SCHED e %" PRIu64 " %u %s %u\n",now,phase,kind,id);
@@ -72,6 +75,9 @@ static void entry(unsigned cpu,void *opaque) {
     struct point *p=opaque;
     unsigned id=p->id;
     if (cpu || !tp_reg || !link_reg || !x0 || !x1 || !x2) return;
+#ifdef A1_WAIT
+    wait_note(id);
+#endif
     if (id==SEARCH) {
         search_tag=read_reg(tp_reg);
         search_count++;
@@ -152,6 +158,9 @@ static void irq(unsigned cpu,enum qemu_plugin_discon_type type,
 static void translate(struct qemu_plugin_tb *tb,void *unused) {
     uint64_t pc=qemu_plugin_tb_vaddr(tb);
     size_t n=qemu_plugin_tb_n_insns(tb);
+#ifdef A1_WAIT
+    if (pc) wait_translate(tb,pc);
+#endif
 #ifdef A1_ORIGIN
     if (!ctrl && n) origin_translate(tb,pc,n);
 #endif
@@ -177,6 +186,9 @@ static int by_pc(const void *a,const void *b) {
     return (x>y)-(x<y);
 }
 static void finish(void *opaque) {
+#ifdef A1_WAIT
+    wait_finish();
+#endif
 #ifdef A1_ORIGIN
     origin_finish();
 #endif
@@ -218,6 +230,9 @@ QEMU_PLUGIN_EXPORT int qemu_plugin_install(qemu_plugin_id_t id,const qemu_info_t
     next=qemu_plugin_scoreboard_new(sizeof(uint64_t));
     vnode=qemu_plugin_scoreboard_new(sizeof(uint64_t));
     buf=g_byte_array_sized_new(8);
+#ifdef A1_WAIT
+    wait_init();
+#endif
     fprintf(stderr,"A1SCHED begin %d %d %u\n",QEMU_PLUGIN_VERSION,N,ctrl);
     qemu_plugin_register_vcpu_init_cb(id,cpu_init,NULL);
     qemu_plugin_register_vcpu_tb_trans_cb(id,translate,NULL);
