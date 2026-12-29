@@ -1,0 +1,242 @@
+{
+  "witness": {
+    "guard": {
+      "device": {
+        "accepted_ro": false,
+        "direct": true,
+        "flush": true,
+        "interval_ms": 0,
+        "offered_ro": false,
+        "read_only": false,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 8192,
+          "rd_operations": 2,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "io": [
+        "R 0 8",
+        "R 733176 8",
+        "done=2 errors=0"
+      ]
+    },
+    "report": [
+      "size=375390208 mount=179:8 type=ext4 partial=47eeb70022cd2fd2c3f9e618a602696c5ffe672df22291f86fad62b55fe75491",
+      "A1BLK guard failed",
+      "mode=guard flags=02600002 mount=verified inode=verified",
+      "after=47eeb70022cd2fd2c3f9e618a602696c5ffe672df22291f86fad62b55fe75491",
+      "first=f562fb7d750d1cded4a66c883d789d4887406d319625574c6e8963a6dd148822",
+      "A1BLK rw reads=8 writes=2 flush=1 verified=8192",
+      "mode=rw flags=02600002 mount=verified inode=verified",
+      "after=7a92b76a494bf56229c0270f613930255cf65b619232e2ec387c001ccced351f",
+      "A1BLK ro reads=6 writes=0 flush=0 verified=8192",
+      "mode=ro flags=02600000 mount=verified inode=verified",
+      "after=7a92b76a494bf56229c0270f613930255cf65b619232e2ec387c001ccced351f",
+      "separate_processes=verified",
+      "cleanup=verified"
+    ],
+    "ro": {
+      "device": {
+        "accepted_ro": true,
+        "direct": true,
+        "flush": true,
+        "interval_ms": 0,
+        "offered_ro": true,
+        "read_only": true,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 24576,
+          "rd_operations": 6,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "io": [
+        "R 0 8",
+        "R 733176 8",
+        "R 2048 8",
+        "R 733168 8",
+        "R 0 8",
+        "R 733176 8",
+        "done=6 errors=0"
+      ]
+    },
+    "rw": {
+      "device": {
+        "accepted_ro": false,
+        "direct": true,
+        "flush": true,
+        "interval_ms": 0,
+        "offered_ro": false,
+        "read_only": false,
+        "stats": {
+          "flush_operations": 1,
+          "rd_bytes": 32768,
+          "rd_operations": 8,
+          "wr_bytes": 8192,
+          "wr_highest_offset": 375386112,
+          "wr_operations": 2
+        }
+      },
+      "io": [
+        "R 0 8",
+        "R 733176 8",
+        "R 2048 8",
+        "R 733168 8",
+        "W 2048 8",
+        "W 733168 8",
+        "R 2048 8",
+        "R 733168 8",
+        "R 0 8",
+        "R 733176 8",
+        "done=11 errors=0"
+      ]
+    }
+  },
+  "xnu": {
+    "apfs_ro": {
+      "block_ms": 46039,
+      "bytes": 257024,
+      "cap": 536870912,
+      "device": {
+        "accepted_ro": true,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120020,
+        "offered_ro": true,
+        "read_only": true,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 257024,
+          "rd_operations": 65,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 65,
+      "el0": 0,
+      "failed": 0,
+      "fd": 0,
+      "final_ms": 116054,
+      "io_sha": "948961c65601081f7845149449ba0b91fe3180971ae706a024986866baa4586f",
+      "kernel": 6068,
+      "reads": 65,
+      "root": "disk1s1",
+      "rootvnode": false,
+      "samples": 4808,
+      "unchanged": true,
+      "vfs_ms": 46410,
+      "volume": "ramdisk"
+    },
+    "apfs_rw": {
+      "block_ms": 46677,
+      "bytes": 257024,
+      "cap": 536870912,
+      "device": {
+        "accepted_ro": false,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120018,
+        "offered_ro": false,
+        "read_only": false,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 257024,
+          "rd_operations": 65,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 65,
+      "el0": 0,
+      "failed": 0,
+      "fd": 2,
+      "final_ms": 116679,
+      "io_sha": "948961c65601081f7845149449ba0b91fe3180971ae706a024986866baa4586f",
+      "kernel": 6028,
+      "reads": 65,
+      "root": "disk1s1",
+      "rootvnode": false,
+      "samples": 4794,
+      "unchanged": true,
+      "vfs_ms": 47085,
+      "volume": "ramdisk"
+    },
+    "hfs_ro": {
+      "block_ms": 44904,
+      "bytes": 65024,
+      "cap": 536870912,
+      "device": {
+        "accepted_ro": true,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120035,
+        "offered_ro": true,
+        "read_only": true,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 65024,
+          "rd_operations": 20,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 20,
+      "el0": 0,
+      "failed": 0,
+      "fd": 0,
+      "final_ms": 119910,
+      "io_sha": "d4d12b1bee93672fcdfe1b9c8d66360a9260e977f11afbba87f93cabeb9e0038",
+      "kernel": 6037,
+      "reads": 20,
+      "root": "disk0s1",
+      "rootvnode": false,
+      "samples": 4727,
+      "unchanged": true,
+      "vfs_ms": 45249,
+      "volume": "A1EMPTY"
+    },
+    "hfs_rw": {
+      "block_ms": 45567,
+      "bytes": 65024,
+      "cap": 536870912,
+      "device": {
+        "accepted_ro": false,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120017,
+        "offered_ro": false,
+        "read_only": false,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 65024,
+          "rd_operations": 20,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 20,
+      "el0": 0,
+      "failed": 0,
+      "fd": 2,
+      "final_ms": 115583,
+      "io_sha": "d4d12b1bee93672fcdfe1b9c8d66360a9260e977f11afbba87f93cabeb9e0038",
+      "kernel": 6044,
+      "reads": 20,
+      "root": "disk0s1",
+      "rootvnode": false,
+      "samples": 4679,
+      "unchanged": true,
+      "vfs_ms": 45746,
+      "volume": "A1EMPTY"
+    }
+  }
+}

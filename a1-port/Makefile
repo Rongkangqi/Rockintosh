@@ -8,7 +8,7 @@ FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fn
 
 .PHONY: all
 all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
-     build/offline.elf build/wire-peer.elf build/hdmi-input.elf smp
+     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin smp
 
 build:
 	mkdir -p $@
@@ -24,6 +24,9 @@ build/cpuid.elf: cpuid.S | build
 
 build/virt.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/block-test.elf: block-entry.S block-test.c | build
+	$(CC) $(FLAGS) -O2 -Wall -Wextra -Werror -Wl,-Ttext=0x40200000 -o $@ $^
 
 build/transitions.elf: transitions.S | build
 	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<

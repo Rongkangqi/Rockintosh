@@ -23,6 +23,7 @@ import check_mali
 import check_restart
 import check_smp
 import check_cores
+import check_disk
 
 def check(ok, msg):
     if not ok:
@@ -162,3 +163,4 @@ if __name__=="__main__":
     check_restart.verify()
     check_smp.verify(args.build,args.inputs)
     check_cores.verify(args.build,args.inputs)
+    check_disk.verify(args.build)
