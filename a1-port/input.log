@@ -1,0 +1,777 @@
+{
+  "guard": {
+    "guard": {
+      "source": "58ed8598aeeaf5ba935bfc91d0fa7ba6d32f7c45ef3e1c845d730eaee41acc5c",
+      "lines": [
+        "before seconds=2.04 fts=243244 i2c=0 irq_per_sec=119237",
+        "detached fts=absent",
+        "chip_id read=1 status=ENXIO",
+        "chip_id read=2 status=ENXIO",
+        "guard probe=ENXIO input=absent",
+        "guard duration=2 fts=absent i2c=0 idle_ticks=1604 dsi=enabled",
+        "restored driver=fts_ts input=fts_ts tainted=0",
+        "after seconds=2.02 fts=241066 i2c=0 irq_per_sec=119340"
+      ]
+    },
+    "tablet": {
+      "source": "d10d8d05159b7af181db7afedb86a34d2525aed00932e736fce6ba46aeeefaef",
+      "lines": [
+        "before seconds=2.02 fts=239545 i2c=0 irq_per_sec=118587",
+        "detached fts=absent",
+        "chip_id read=1 status=ENXIO",
+        "chip_id read=2 status=ENXIO",
+        "guard probe=ENXIO input=absent",
+        "guard duration=2 fts=absent i2c=0 idle_ticks=1604 dsi=enabled",
+        "restored driver=fts_ts input=fts_ts tainted=0",
+        "after seconds=2.03 fts=240630 i2c=0 irq_per_sec=118537"
+      ]
+    },
+    "mouse": {
+      "source": "1c84231e1d92b39b76b68956f0b5b7f9c7834199b4b9e868a5c18f188d7999b2",
+      "lines": [
+        "before seconds=2.02 fts=241987 i2c=0 irq_per_sec=119796",
+        "detached fts=absent",
+        "chip_id read=1 status=ENXIO",
+        "chip_id read=2 status=ENXIO",
+        "guard probe=ENXIO input=absent",
+        "guard duration=2 fts=absent i2c=0 idle_ticks=1605 dsi=enabled",
+        "restored driver=fts_ts input=fts_ts tainted=0",
+        "after seconds=2.03 fts=238606 i2c=0 irq_per_sec=117540"
+      ]
+    },
+    "window": {
+      "source": "c036f9226b55956485b04e7a8f7707b7ab9fbf3d499cc5793dea898ccb9d575b",
+      "lines": [
+        "before seconds=2.02 fts=242243 i2c=0 irq_per_sec=119922",
+        "detached fts=absent",
+        "chip_id read=1 status=ENXIO",
+        "chip_id read=2 status=ENXIO",
+        "guard probe=ENXIO input=absent",
+        "guard duration=2 fts=absent i2c=0 idle_ticks=1605 dsi=enabled",
+        "restored driver=fts_ts input=fts_ts tainted=0",
+        "after seconds=2.03 fts=241646 i2c=0 irq_per_sec=119037"
+      ]
+    }
+  },
+  "tablet": {
+    "slots": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    },
+    "events": [
+      {
+        "name": "down",
+        "input": [
+          "input_event_key_qcode con -1, key qcode shift, down 1",
+          "input_event_sync"
+        ],
+        "slot": 2,
+        "ep": 3,
+        "size": 8,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            74791,
+            "report"
+          ],
+          [
+            74791,
+            "interrupt"
+          ],
+          [
+            74792,
+            "send_key_full"
+          ],
+          [
+            74794,
+            "new_key_full"
+          ],
+          [
+            74794,
+            "new_key"
+          ],
+          [
+            74795,
+            "dispatch_driver"
+          ],
+          [
+            74796,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "up",
+        "input": [
+          "input_event_key_qcode con -1, key qcode shift, down 0",
+          "input_event_sync"
+        ],
+        "slot": 2,
+        "ep": 3,
+        "size": 8,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            75785,
+            "report"
+          ],
+          [
+            75785,
+            "interrupt"
+          ],
+          [
+            75786,
+            "send_key_full"
+          ],
+          [
+            75786,
+            "new_key_full"
+          ],
+          [
+            75786,
+            "new_key"
+          ],
+          [
+            75786,
+            "dispatch_driver"
+          ],
+          [
+            75786,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "press",
+        "input": [
+          "input_event_abs con -1, axis x, value 0x2000",
+          "input_event_abs con -1, axis y, value 0x2400",
+          "input_event_btn con -1, button left, down 1",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 6,
+        "status": "CC_SHORT_PACKET",
+        "residual": 2,
+        "calls": [
+          [
+            77806,
+            "report"
+          ],
+          [
+            77806,
+            "interrupt"
+          ],
+          [
+            77810,
+            "send_absolute"
+          ],
+          [
+            77811,
+            "new_absolute"
+          ],
+          [
+            77812,
+            "dispatch_driver"
+          ],
+          [
+            77812,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "move",
+        "input": [
+          "input_event_abs con -1, axis x, value 0x6000",
+          "input_event_abs con -1, axis y, value 0x5800",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 6,
+        "status": "CC_SHORT_PACKET",
+        "residual": 2,
+        "calls": [
+          [
+            79818,
+            "report"
+          ],
+          [
+            79819,
+            "interrupt"
+          ],
+          [
+            79819,
+            "send_absolute"
+          ],
+          [
+            79819,
+            "new_absolute"
+          ],
+          [
+            79820,
+            "dispatch_driver"
+          ],
+          [
+            79820,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "release",
+        "input": [
+          "input_event_btn con -1, button left, down 0",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 6,
+        "status": "CC_SHORT_PACKET",
+        "residual": 2,
+        "calls": [
+          [
+            81818,
+            "report"
+          ],
+          [
+            81818,
+            "interrupt"
+          ],
+          [
+            81819,
+            "send_absolute"
+          ],
+          [
+            81819,
+            "new_absolute"
+          ],
+          [
+            81819,
+            "dispatch_driver"
+          ],
+          [
+            81819,
+            "dispatch_service"
+          ]
+        ]
+      }
+    ],
+    "methods": 3507,
+    "clock_reads": 3,
+    "files": {
+      "device.trace": "6bd018c81c10ce4e27a2874e166ef9976b3217eac07271fefc743c2d7e028618",
+      "guest.serial": "7afa73b449b40f8fb3bb0a7959d7e95fc7bde26da752bc15cf71227d880a23d1",
+      "commands.qmp": "f9ffdfd2ade9414fe86238e35fb403ae56b95ef3e36346dca501f91499879d96",
+      "status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "exit": 0,
+    "matches": {
+      "Darwin Kernel Version 27.2.0:": 1,
+      "RELEASE_ARM64_VMAPPLE": 1,
+      "deferred rematching count 2": 1,
+      "hfs: mounted A1EMPTY": 1,
+      "open by IOHIDEventDriver:": 2
+    },
+    "acks": [
+      "ready",
+      "down",
+      "up",
+      "press",
+      "move",
+      "release",
+      "quit"
+    ]
+  },
+  "mouse": {
+    "slots": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    },
+    "events": [
+      {
+        "name": "down",
+        "input": [
+          "input_event_key_qcode con -1, key qcode shift, down 1",
+          "input_event_sync"
+        ],
+        "slot": 2,
+        "ep": 3,
+        "size": 8,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            74821,
+            "report"
+          ],
+          [
+            74822,
+            "interrupt"
+          ],
+          [
+            74823,
+            "send_key_full"
+          ],
+          [
+            74825,
+            "new_key_full"
+          ],
+          [
+            74825,
+            "new_key"
+          ],
+          [
+            74826,
+            "dispatch_driver"
+          ],
+          [
+            74826,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "up",
+        "input": [
+          "input_event_key_qcode con -1, key qcode shift, down 0",
+          "input_event_sync"
+        ],
+        "slot": 2,
+        "ep": 3,
+        "size": 8,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            75835,
+            "report"
+          ],
+          [
+            75835,
+            "interrupt"
+          ],
+          [
+            75835,
+            "send_key_full"
+          ],
+          [
+            75835,
+            "new_key_full"
+          ],
+          [
+            75835,
+            "new_key"
+          ],
+          [
+            75836,
+            "dispatch_driver"
+          ],
+          [
+            75836,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "press",
+        "input": [
+          "input_event_rel con -1, axis x, value 32",
+          "input_event_rel con -1, axis y, value 36",
+          "input_event_btn con -1, button left, down 1",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 4,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            77832,
+            "report"
+          ],
+          [
+            77832,
+            "interrupt"
+          ],
+          [
+            77848,
+            "report"
+          ],
+          [
+            77848,
+            "interrupt"
+          ],
+          [
+            77850,
+            "send_relative"
+          ],
+          [
+            77851,
+            "new_relative_fixed"
+          ],
+          [
+            77853,
+            "dispatch_driver"
+          ],
+          [
+            77853,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "move",
+        "input": [
+          "input_event_rel con -1, axis x, value 96",
+          "input_event_rel con -1, axis y, value 88",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 4,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            79847,
+            "report"
+          ],
+          [
+            79848,
+            "interrupt"
+          ],
+          [
+            79848,
+            "send_relative"
+          ],
+          [
+            79848,
+            "new_relative_fixed"
+          ],
+          [
+            79848,
+            "dispatch_driver"
+          ],
+          [
+            79848,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "release",
+        "input": [
+          "input_event_btn con -1, button left, down 0",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 4,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            81850,
+            "report"
+          ],
+          [
+            81850,
+            "interrupt"
+          ],
+          [
+            81850,
+            "send_relative"
+          ],
+          [
+            81850,
+            "new_relative_fixed"
+          ],
+          [
+            81851,
+            "dispatch_driver"
+          ],
+          [
+            81851,
+            "dispatch_service"
+          ]
+        ]
+      }
+    ],
+    "methods": 3508,
+    "clock_reads": 3,
+    "files": {
+      "device.trace": "7a4e13c18c7e7664d37a33bdb2aa97dd0c77b07e13845174321e2ddf761bcc17",
+      "guest.serial": "ba8498aa5ca41ee9621e7c47ed0c0a892e6635345aafe90c10eab341e0197950",
+      "commands.qmp": "66e30052369c1af6db1bc47e455f1b63775d02c4c5a5c6f7adc8c60b696284dc",
+      "status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "exit": 0,
+    "matches": {
+      "Darwin Kernel Version 27.2.0:": 1,
+      "RELEASE_ARM64_VMAPPLE": 1,
+      "deferred rematching count 2": 1,
+      "hfs: mounted A1EMPTY": 1,
+      "open by IOHIDEventDriver:": 2
+    },
+    "acks": [
+      "ready",
+      "down",
+      "up",
+      "press",
+      "move",
+      "release",
+      "quit"
+    ]
+  },
+  "window": {
+    "slots": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    },
+    "events": [
+      {
+        "name": "down",
+        "input": [
+          "input_event_key_qcode con -1, key qcode shift, down 1",
+          "input_event_sync"
+        ],
+        "slot": 2,
+        "ep": 3,
+        "size": 8,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            72768,
+            "report"
+          ],
+          [
+            72768,
+            "interrupt"
+          ],
+          [
+            72769,
+            "send_key_full"
+          ],
+          [
+            72771,
+            "new_key_full"
+          ],
+          [
+            72771,
+            "new_key"
+          ],
+          [
+            72772,
+            "dispatch_driver"
+          ],
+          [
+            72772,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "up",
+        "input": [
+          "input_event_key_qcode con -1, key qcode shift, down 0",
+          "input_event_sync"
+        ],
+        "slot": 2,
+        "ep": 3,
+        "size": 8,
+        "status": "CC_SUCCESS",
+        "residual": 0,
+        "calls": [
+          [
+            73879,
+            "report"
+          ],
+          [
+            73879,
+            "interrupt"
+          ],
+          [
+            73879,
+            "send_key_full"
+          ],
+          [
+            73880,
+            "new_key_full"
+          ],
+          [
+            73880,
+            "new_key"
+          ],
+          [
+            73880,
+            "dispatch_driver"
+          ],
+          [
+            73880,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "press",
+        "input": [
+          "input_event_abs con -1, axis x, value 0x2011",
+          "input_event_abs con -1, axis y, value 0x200a",
+          "input_event_btn con -1, button left, down 1",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 6,
+        "status": "CC_SHORT_PACKET",
+        "residual": 2,
+        "calls": [
+          [
+            74980,
+            "report"
+          ],
+          [
+            74981,
+            "interrupt"
+          ],
+          [
+            74986,
+            "send_absolute"
+          ],
+          [
+            74986,
+            "new_absolute"
+          ],
+          [
+            74987,
+            "dispatch_driver"
+          ],
+          [
+            74987,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "move",
+        "input": [
+          "input_event_abs con -1, axis x, value 0x6033",
+          "input_event_abs con -1, axis y, value 0x601e",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 6,
+        "status": "CC_SHORT_PACKET",
+        "residual": 2,
+        "calls": [
+          [
+            76074,
+            "report"
+          ],
+          [
+            76074,
+            "interrupt"
+          ],
+          [
+            76085,
+            "report"
+          ],
+          [
+            76085,
+            "interrupt"
+          ],
+          [
+            76086,
+            "send_absolute"
+          ],
+          [
+            76086,
+            "new_absolute"
+          ],
+          [
+            76086,
+            "dispatch_driver"
+          ],
+          [
+            76086,
+            "dispatch_service"
+          ]
+        ]
+      },
+      {
+        "name": "release",
+        "input": [
+          "input_event_abs con -1, axis x, value 0x6033",
+          "input_event_abs con -1, axis y, value 0x601e",
+          "input_event_btn con -1, button left, down 0",
+          "input_event_sync"
+        ],
+        "slot": 3,
+        "ep": 3,
+        "size": 6,
+        "status": "CC_SHORT_PACKET",
+        "residual": 2,
+        "calls": [
+          [
+            77185,
+            "report"
+          ],
+          [
+            77185,
+            "interrupt"
+          ],
+          [
+            77185,
+            "send_absolute"
+          ],
+          [
+            77185,
+            "new_absolute"
+          ],
+          [
+            77186,
+            "dispatch_driver"
+          ],
+          [
+            77186,
+            "dispatch_service"
+          ]
+        ]
+      }
+    ],
+    "methods": 2509,
+    "clock_reads": 3,
+    "files": {
+      "vm.log": "45a584b7360192d8f5100135ab158f42a060c3d4313ac337e2ef8111b8232a7a",
+      "guest.serial": "9a769ec51b4e6749557bfadccbc5b4bfd873878376c56f81614dd99d9ac57281",
+      "panel.log": "9567a11e4fc2dd078982f33fcc02fc108d3b3de5bb3aa30f9068f1afbe1bfae6",
+      "status": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "exit": 0,
+    "matches": {
+      "Darwin Kernel Version 27.2.0:": 1,
+      "RELEASE_ARM64_VMAPPLE": 1,
+      "deferred rematching count 2": 1,
+      "hfs: mounted A1EMPTY": 1,
+      "open by IOHIDEventDriver:": 2
+    },
+    "panel": [
+      "output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=0",
+      "displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1",
+      "tablet ready",
+      "keyboard mode=scripted acknowledged=2 active=0",
+      "submitted=60 presented=60 matched=60 discarded=0 contacts=1 acknowledged=3"
+    ]
+  }
+}

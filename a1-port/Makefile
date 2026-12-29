@@ -37,6 +37,10 @@ build/model.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167580 -Wl,-Ttext=0x40200000 -o $@ $<
 
 # Local-only observer. Generated labels are specific to a private kernel image.
+build/hid.so: hid_trace.c build/hid_labels.h build/qemu-plugin.h | build
+	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' | sha256sum -c -
+	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ hid_trace.c
+
 build/paired.so: PROFILE_CFLAGS=-DA1_PAIR
 build/paired.so: startup_pair.h
 build/startup.so build/paired.so: startup_trace.c build/boot_labels.h build/qemu-plugin.h | build
@@ -47,7 +51,12 @@ WL_LIB ?= ./libwayland-client.so.0
 WL_HEADERS ?= /usr/include
 WL_PROTO ?= /usr/share/wayland-protocols/stable
 OUTPUT_XML ?= /usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstable-v1.xml
-build/screen.elf: screen.c screen_io.h $(WL_LIB) | build
+build/focus.elf: VIEW_FLAGS=-DA1_FOCUS
+build/focus.elf: focus.h
+build/screen.elf build/focus.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
+	$(CC) $(VIEW_FLAGS) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB)
+
+build/screen/.generated: $(WL_PROTO)/xdg-shell/xdg-shell.xml $(WL_PROTO)/presentation-time/presentation-time.xml $(OUTPUT_XML) | build
 	mkdir -p build/screen
 	cp $(WL_HEADERS)/wayland-*.h build/screen/
 	wayland-scanner client-header $(WL_PROTO)/xdg-shell/xdg-shell.xml build/screen/xdg.h
@@ -56,7 +65,7 @@ build/screen.elf: screen.c screen_io.h $(WL_LIB) | build
 	wayland-scanner private-code $(WL_PROTO)/presentation-time/presentation-time.xml build/screen/present.c
 	wayland-scanner client-header $(OUTPUT_XML) build/screen/output.h
 	wayland-scanner private-code $(OUTPUT_XML) build/screen/output.c
-	$(CC) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB)
+	touch $@
 
 build/panel.elf: panel.c $(WL_LIB) | build
 	mkdir -p build/wl

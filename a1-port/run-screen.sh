@@ -6,6 +6,8 @@ ulimit -c 0
 cd "$(dirname "$0")"
 test "$#" -ge 2 && test "$#" -le 3 || exit 2
 mode=$1
+viewer=./screen.elf
+fw=storage/pci.bin
 output=$2
 shape=${3:-portrait}
 case "$output" in DSI-1|HDMI-A-1) ;; *) exit 2 ;; esac
@@ -49,7 +51,7 @@ case "$mode" in
         limit=275
         set -- -device loader,file=recovery/restore.img,addr=0x68400000,force-raw=on
         ;;
-    probe|touch)
+    probe|touch|scripted|focus)
         test -f storage/empty.img
         test ! -L storage/empty.img
         test "$(stat -c %s storage/empty.img)" = 33554432
@@ -66,6 +68,28 @@ case "$mode" in
             (cat storage/events.ctl; echo input_event_btn) >"$out/events"
             set -- "$@" -trace "events=$out/events,file=$out/device.trace"
         fi
+        if [ "$mode" = scripted ] || [ "$mode" = focus ]; then
+            test "$shape" = portrait
+            test "$output" = DSI-1
+            test "$(stat -f -c %T rtc)" = tmpfs
+            sha256sum -c rtc.sha
+            sha256sum -c io-clock.sha
+            test "$(sha256sum focus.elf | cut -d' ' -f1)" = 4ef5e69a6ec9bd0f38480b28362dee95bc2a1266b04c4364cd1b70aa331ab3de
+            echo "$A1_UTC" | grep -Eq '^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$'
+            viewer=./focus.elf
+            chmod 700 "$viewer"
+            fw=rtc/rtc.bin
+            tree=rtc/io.adt
+            args=rtc/io.args
+            set -- "$@" -rtc "base=$A1_UTC,clock=vm"
+            if [ "$mode" = scripted ]; then
+                test "$(sha256sum touch/hid.so | cut -d' ' -f1)" = f49f3348cbc0cb7d2ac0428a7d73daca83b6f757172d46e83d976ed8cd21dd5d
+                printf '%s\n' input_event_key_qcode input_event_btn input_event_abs input_event_sync \
+                    usb_xhci_slot_address usb_xhci_ep_enable usb_xhci_xfer_success usb_xhci_queue_event \
+                    scsi_disk_dma_command_WRITE pl031_read >"$out/events"
+                set -- "$@" -plugin ./touch/hid.so -trace "events=$out/events"
+            fi
+        fi
         ;;
     *) exit 2 ;;
 esac
@@ -76,7 +100,7 @@ set -- "$@" -machine virt,virtualization=on,gic-version=3,highmem=off,memory-bac
     -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
     -accel tcg,thread=single -m "${mb}M" -smp 1 -nodefaults -nographic -no-reboot \
     -nic none -monitor none -serial "file:$out/guest.serial" \
-    -device loader,file=storage/pci.bin,addr=0x40200000,cpu-num=0,force-raw=on \
+    -device "loader,file=$fw,addr=0x40200000,cpu-num=0,force-raw=on" \
     -device loader,file=guest/KernelCache.raw,addr=0x63004000,force-raw=on \
     -device "loader,file=$tree,addr=0x68000000,force-raw=on" \
     -device "loader,file=$args,addr=0x68040000,force-raw=on" \
@@ -91,9 +115,13 @@ sleep 1
 kill -0 "$vm" || { cat "$out/vm.log" >&2; exit 4; }
 rc=0
 XDG_RUNTIME_DIR=/var/run WAYLAND_DISPLAY=wayland-0 timeout -k 4 "$limit" \
-    ./screen.elf "$mode" "$output" "$out/ram" "$out/control" "$out/guest.serial" "$shape" \
+    "$viewer" "$mode" "$output" "$out/ram" "$out/control" "$out/guest.serial" "$shape" \
     >"$out/panel.log" 2>&1 || rc=$?
 cat "$out/panel.log"
 kill -0 "$vm" || { cat "$out/vm.log" >&2; exit 4; }
 echo "Viewer exit $rc"
+if [ "$mode" = scripted ] || [ "$mode" = focus ]; then
+    test "$(sha256sum storage/empty.img)" = "$disk"
+    echo "$rc" >"$out/status"
+fi
 exit "$rc"

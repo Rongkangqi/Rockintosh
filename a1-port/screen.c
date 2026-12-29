@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Present the XNU boot framebuffer on one named Weston output. Only accept
-// touch for this surface. There is no evdev reader, grab or keyboard handler.
+// touch for this surface. Keyboard forwarding requires the separate focus build.
 #define _GNU_SOURCE
 #include <fcntl.h>
 #include <stdint.h>
@@ -65,6 +65,9 @@ static void begin_drag(int32_t id,int x,int y) {
     finger=id; drag=1;
     move_to(x,y,1); contacts++;
 }
+#ifdef A1_FOCUS
+#include "focus.h"
+#endif
 static void down(void *d,struct wl_touch *t,uint32_t sn,uint32_t ts,struct wl_surface *s,
                  int32_t id,wl_fixed_t x,wl_fixed_t y) {
     if (live && s==surface) begin_drag(id,wl_fixed_to_int(x),wl_fixed_to_int(y));
@@ -81,6 +84,9 @@ static const struct wl_touch_listener touch_cb={
     .down=down,.up=up,.motion=motion,.frame=frame,.cancel=cancel
 };
 static void caps(void *d,struct wl_seat *seat,uint32_t flags) {
+#ifdef A1_FOCUS
+    keyboard_caps(seat,flags);
+#endif
     if (flags&WL_SEAT_CAPABILITY_TOUCH) {
         if (!touch) {
             touch=wl_seat_get_touch(seat);
@@ -192,6 +198,11 @@ int main(int argc,char **argv) {
     check(argc==7,"MODE OUTPUT RAM QMP SERIAL SHAPE");
     live=!strcmp(argv[1],"touch");
     probe=!strcmp(argv[1],"probe");
+#ifdef A1_FOCUS
+    live=focus_mode=!strcmp(argv[1],"focus");
+    probe=scripted=!strcmp(argv[1],"scripted");
+    check(live || probe,"input mode");
+#endif
     check(live || probe || !strcmp(argv[1],"view"),"mode");
     int wide=!strcmp(argv[6],"wide");
     check(wide || !strcmp(argv[6],"portrait"),"shape");
@@ -283,12 +294,17 @@ int main(int argc,char **argv) {
                 puts("tablet ready");
                 action=now+2500;
             } else if (enabled && probe) {
+#ifdef A1_FOCUS
+                if (scripted_input(step++)) done=1;
+                action=now+1100;
+#else
                 // Exercise the same mapping as Wayland. Never inject into Linux.
                 if (step==0) begin_drag(1,box.x+box.w/4,box.y+box.h/4);
                 if (step==1) move_to(box.x+box.w*3/4,box.y+box.h*3/4,-1);
                 if (step==2) end_drag();
                 if (step==5) done=1;
                 ++step;
+#endif
             }
         }
         check(wl_display_dispatch_pending(disp)>=0,"event queue");
@@ -299,6 +315,11 @@ int main(int argc,char **argv) {
         if (n>0 && wl_display_dispatch(disp)<0) { if (!done) check(0,"dispatch"); }
     }
     end_drag();
+#ifdef A1_FOCUS
+    stop_keys();
+    if (scripted) check(key_acks==2 && contacts==1 && acked==3,"incomplete input");
+    printf("keyboard mode=%s acknowledged=%u active=%d\n",argv[1],key_acks,key_focus);
+#endif
     printf("submitted=%u presented=%u matched=%u discarded=%u contacts=%u acknowledged=%u\n",
            changes,shown,matched,discarded,contacts,acked);
     if (top) { xdg_toplevel_destroy(top); xdg_surface_destroy(xs); wl_surface_destroy(surface); }

@@ -12,6 +12,10 @@ trial.*/
 screen.*/
 elcount.*/
 clock.*/
+touch/
+hidpath.*/
+fts-build/
+hid_labels.h
 rtc/
 model-build/
 boot_labels.h
