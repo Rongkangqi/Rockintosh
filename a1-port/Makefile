@@ -7,7 +7,7 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/pages.bin build/user-pages.bin \
+all: build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio \
      build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
      build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin smp
 
@@ -85,6 +85,14 @@ build/net-peer.elf: frame_peer.c | build
 
 build/wire-peer.elf: wire_peer.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
+build/sound-relay.elf: sound-relay.c | build
+	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
+build/sound.cpio: sound-init.c | build
+	mkdir -p build/sound
+	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/sound/init $<
+	cd build/sound && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >../sound.cpio
 
 build/loop.cpio: loop-init.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/init $<

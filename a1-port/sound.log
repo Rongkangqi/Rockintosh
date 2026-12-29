@@ -1,0 +1,238 @@
+{
+  "codec1": {
+    "capture_sha": "a33f01c15428c6c0c20f1c78589ca9f791977497e806950d22084f1d3a1f5f18",
+    "frames": 287760,
+    "mode": "codec",
+    "pointers": [
+      47000,
+      96456,
+      145928
+    ],
+    "usb": {
+      "alt0": 3,
+      "alt1": 2,
+      "config": 1,
+      "controls": 48,
+      "iso": 5995,
+      "set_res_errors": 10,
+      "span_us": 5993989,
+      "switches": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          5995
+        ]
+      ]
+    }
+  },
+  "codec2": {
+    "capture_sha": "9922e164412d4d99ffc6b3822005bb28e3af5bc35ec0d70731e471830ce0d5ac",
+    "frames": 287760,
+    "mode": "codec",
+    "pointers": [
+      47992,
+      97408,
+      146592
+    ],
+    "usb": {
+      "alt0": 3,
+      "alt1": 2,
+      "config": 1,
+      "controls": 48,
+      "iso": 5995,
+      "set_res_errors": 10,
+      "span_us": 6000986,
+      "switches": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          5995
+        ]
+      ]
+    }
+  },
+  "file": {
+    "capture_sha": "92dde7c1a77514469182ce161f3273a0168ef13c57bdea8ff0fedc1dee496b02",
+    "frames": 287712,
+    "mode": "file",
+    "pointers": [],
+    "usb": {
+      "alt0": 3,
+      "alt1": 2,
+      "config": 1,
+      "controls": 48,
+      "iso": 5995,
+      "set_res_errors": 10,
+      "span_us": 5993971,
+      "switches": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          5995
+        ]
+      ]
+    }
+  },
+  "md": {
+    "api_sha": "2ae4b83e36092ce88e1e253d74f9abd551787610e8f11b68deedcc1ab7dc30d8",
+    "audio_marks": [
+      1,
+      1
+    ],
+    "block_ms": 58947,
+    "capture_sha": "cfa117f6fcc03e19ce376b91abf1796ff78c7aefdcf76a0b5e68e7d0765e9806",
+    "counts": {
+      "back": 0,
+      "boot": 11,
+      "elapsed": 180,
+      "kernel": 3465,
+      "reads": 0,
+      "svc": 0,
+      "user": 0,
+      "writes": 0
+    },
+    "frames": 0,
+    "lookup": [
+      2,
+      58630,
+      58720
+    ],
+    "lookupat": [
+      2,
+      58631,
+      58720
+    ],
+    "mode": "md",
+    "mounted": "md0s1",
+    "samples": 2068,
+    "usb": {
+      "alt0": 0,
+      "alt1": 0,
+      "config": 1,
+      "controls": 15,
+      "iso": 0,
+      "set_res_errors": 0,
+      "span_us": 0,
+      "switches": []
+    }
+  },
+  "ports": {
+    "api_sha": "0c1965b527ab6d1d31464e11c78b2d603b14154e6ca8e68a7dba905db2c6c6d0",
+    "audio_marks": [
+      0,
+      0
+    ],
+    "block_ms": 57104,
+    "counts": {
+      "back": 0,
+      "boot": 11,
+      "elapsed": 180,
+      "kernel": 3351,
+      "reads": 0,
+      "svc": 0,
+      "user": 0,
+      "writes": 0
+    },
+    "lookup": [
+      0,
+      0,
+      0
+    ],
+    "lookupat": [
+      0,
+      0,
+      0
+    ],
+    "mode": "ports",
+    "mounted": "md0s1",
+    "samples": 1906
+  },
+  "repeat": {
+    "api_sha": "7a9775fd06cf2b12cd6a618fdbc4c842f912cf65bd712c8ffba9bb53c79f5663",
+    "audio_marks": [
+      1,
+      1
+    ],
+    "block_ms": 59817,
+    "capture_sha": "4571d43855ccb8d00ff96fc8278649a72917017a62f1f08273c2fac87d74c6bf",
+    "counts": {
+      "back": 0,
+      "boot": 11,
+      "elapsed": 181,
+      "kernel": 3504,
+      "reads": 0,
+      "svc": 0,
+      "user": 0,
+      "writes": 0
+    },
+    "frames": 0,
+    "lookup": [
+      2,
+      59443,
+      59496
+    ],
+    "lookupat": [
+      2,
+      59443,
+      59496
+    ],
+    "mode": "repeat",
+    "mounted": "md0s1",
+    "samples": 2018,
+    "usb": {
+      "alt0": 0,
+      "alt1": 0,
+      "config": 1,
+      "controls": 15,
+      "iso": 0,
+      "set_res_errors": 0,
+      "span_us": 0,
+      "switches": []
+    }
+  }
+}

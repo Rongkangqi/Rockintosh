@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[虚拟 USB 声卡与 ES8388](SOUND.md)在板端 Linux 客体中两次转发静音 PCM 到物理声卡。XNU 在 APFS 恢复盘上配置了设备，未观察到音频流。
+
 [恢复盘启动依赖与 16 KiB 用户页实测](PAGES.md)检查了四个程序的必需文件。两次板端 QEMU 对照均完成八个地址空间的交错重访。自编程序能进入 EL0，XNU 尚未进入用户态。
 
 [平台调用与等待事件](ORIGIN.md)把三条存储路径的共同等待定位到 AppleARMPE。准备匹配 IOPlatformExpert 后，根卷初始化线程进入平台调用。此前的唤醒使用同一把锁，传递的事件不同。

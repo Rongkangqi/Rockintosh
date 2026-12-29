@@ -61,6 +61,23 @@ case ${A1_SCHED:-0} in
         set -- "$@" -plugin ./origin.so,mode=mount ;;
     *) exit 2 ;;
 esac
+ports=
+case ${A1_SOUND:-0} in
+    0) ;;
+    ports)
+        test "${A1_FLOW:-0}:${A1_SCHED:-0}:$profile" = 0:0:md
+        ports=,p2=6,p3=4
+        echo ports >"$out/sound-mode"
+        ;;
+    1)
+        test "${A1_FLOW:-0}:${A1_SCHED:-0}:$profile" = 0:0:md
+        ports=,p2=6,p3=4
+        echo playback >"$out/sound-mode"
+        set -- "$@" -audiodev "wav,id=silent,path=$out/stream.wav,out.frequency=48000,out.channels=2,out.format=s16" \
+            -device "usb-audio,bus=xhci.0,port=5,audiodev=silent,pcap=$out/usb.pcap"
+        ;;
+    *) exit 2 ;;
+esac
 ulimit -f 32000
 (
     rc=0
@@ -75,7 +92,7 @@ ulimit -f 32000
         -device loader,file=guest/KernelCache.raw,addr=0x63004000,force-raw=on \
         -device "loader,file=$tree,addr=0x68000000,force-raw=on" \
         -device "loader,file=$args,addr=0x68040000,force-raw=on" \
-        -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
+        -device "nec-usb-xhci,id=xhci,bus=pcie.0,addr=1$ports,conditional-intr-mapping=on,msi=off,msix=off" \
         -device usb-kbd,bus=xhci.0,port=2 -device usb-tablet,bus=xhci.0,port=3 \
         "$@" </dev/null || rc=$?
     echo "$rc" >"$out/status"

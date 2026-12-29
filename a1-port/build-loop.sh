@@ -12,6 +12,10 @@ export ARCH=arm64 CROSS_COMPILE=${cc[0]%gcc}
 export KBUILD_BUILD_USER=a1 KBUILD_BUILD_HOST=sdk KBUILD_BUILD_VERSION=1
 export KBUILD_BUILD_TIMESTAMP='2026-01-01 00:00:00 UTC'
 test "$#" = 1
+case "${A1_GUEST:-loop}" in
+    loop|sound) guest=${A1_GUEST:-loop} ;;
+    *) exit 2 ;;
+esac
 mkdir -m 700 -- "$1"
 out=$(realpath "$1")
 src=$(realpath "$root/kernel")
@@ -47,10 +51,25 @@ CONFIG_SYSFS=y
 CONFIG_SHMEM=y
 CONFIG_DEVTMPFS=y
 EOF
+if [ "$guest" = sound ]; then
+    cat >>"$out/base" <<'EOF'
+CONFIG_USB_SUPPORT=y
+CONFIG_USB=y
+CONFIG_USB_PCI=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_XHCI_PCI=y
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_SND_PROC_FS=y
+CONFIG_SND_USB=y
+CONFIG_SND_USB_AUDIO=y
+CONFIG_HIGH_RES_TIMERS=y
+EOF
+fi
 m=(make -C "$out/tree" O="$out/obj")
 "${m[@]}" KCONFIG_ALLCONFIG="$out/base" allnoconfig
 grep -Fvx -f "$out/obj/.config" "$out/base" && exit 2
 grep -q '^CONFIG_IPV6=y' "$out/obj/.config" && exit 2
 "${m[@]}" -j"${JOBS:-5}" Image
-cp "$out/obj/arch/arm64/boot/Image" "$out/loop.Image"
-sha256sum "$out/loop.Image"
+cp "$out/obj/arch/arm64/boot/Image" "$out/$guest.Image"
+sha256sum "$out/$guest.Image"
