@@ -1,5 +1,7 @@
 # 在 A1 上从 GPT 分区挂载 APFS 恢复卷
 
+后续[多盘与卷标识测试](SELECT.md)将同一 APFS 卷放到 32 GiB 稀疏盘的 31 GiB 位置。XNU 可以在没有预填 BSD 盘号的情况下按 IOMedia 的 UUID 属性匹配并挂载。
+
 后续的[接收队列和交互检查](NETWORK.md)扩大测试量后发现第 10 帧因可用缓冲区不足暂停。下文三帧接收结论限于设备队列。
 
 **已验证**　板上的 Buildroot 6.1.75 启动独立的 QEMU 11.1.4 AArch64 单核 TCG 进程。原始 26B131 VMA2 内核能用 USB 大容量存储访问 GPT 分区，并挂载 APFS 恢复卷。将同一份只读文件放到板载 eMMC 后，两次启动均复现。另外验证了虚拟 xHCI 的 MSI-X 中断。调整 PCI 能力链的顺序后，标准 VirtIO 和 VMApple 磁盘都能挂载，网卡能接收板内隔离测试帧。

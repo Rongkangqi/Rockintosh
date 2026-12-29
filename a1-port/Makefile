@@ -9,7 +9,7 @@ FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fn
 .PHONY: all
 all: build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
      build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
-     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin smp
+     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin build/select.bin smp
 
 build:
 	mkdir -p $@
@@ -63,6 +63,9 @@ build/rtc.elf: virt.S a1vm.h | build
 
 build/msi.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/select.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167420 -Wl,-Ttext=0x40200000 -o $@ $<
 
 build/upper.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -DVIRT_UPPER -Wl,-Ttext=0x40200000 -o $@ $<
@@ -170,7 +173,8 @@ build/raster-panel.elf: screen.c raster.h raster-panel.h screen_io.h focus.h $(R
 build/usb-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT
 build/key-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS
 build/quad-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS -DA1_QUAD
-build/gpu.elf build/usb-panel.elf build/key-panel.elf build/quad-panel.elf: screen.c screen_io.h focus.h mali.h $(MALI_LIB) $(WL_LIB) build/screen/.generated | build
+build/select-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS -DA1_QUAD -DA1_SELECT
+build/gpu.elf build/usb-panel.elf build/key-panel.elf build/quad-panel.elf build/select-panel.elf: screen.c screen_io.h focus.h mali.h $(MALI_LIB) $(WL_LIB) build/screen/.generated | build
 	mkdir -p build/gles
 	cp -R $(GL_HEADERS)/EGL $(GL_HEADERS)/GLES3 $(GL_HEADERS)/KHR build/gles/
 	cp $(WL_HEADERS)/wayland-egl*.h build/gles/

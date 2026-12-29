@@ -28,6 +28,8 @@ loader=msi.bin
 runtime=input-qemu
 ram=1792
 cpus=1
+extra=0
+root_name=disk1s1
 layout=highmem=off
 case "$gpu:$display:$profile" in
     0:DSI-1:*) ;;
@@ -54,10 +56,18 @@ case "$gpu:$display:$profile" in
         if [ "$gpu" = 5 ]; then viewer=./raster-panel.elf; fi
         layout=highmem=on,highmem-mmio=off,highmem-ecam=off,highmem-redists=off
         if [ "$profile" = plain ]; then shape=wide; args=large-wide.args; set -- -plugin ./hid.so; fi ;;
+    6:DSI-1:*)
+        test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
+        viewer=./select-panel.elf; args=panel.args; tree=match.adt; loader=select.bin; ram=4672
+        layout=highmem=on,highmem-mmio=off,highmem-ecam=off,highmem-redists=off
+        if [ "$profile" = plain ]; then
+            shape=wide; args=wide.args; extra=1
+            set -- -plugin ./hid.so
+        fi ;;
     *) exit 2 ;;
 esac
 if [ "$gpu" -ge 2 ]; then
-    slot=2
+    slot=$((2+extra))
     set -- "$@" -device usb-kbd,bus=xhci.0,port=2 -device usb-tablet,bus=xhci.0,port=3
 else
     slot=3
@@ -82,13 +92,19 @@ cleanup() {
         wait "$vm" || :
     fi
     if [ -n "$counter" ]; then wait "$counter" || :; fi
-    rm -f "$tmp/ram" "$tmp/control" "$tmp/serial" "$tmp/trace" "$tmp/counts" "$tmp/events" "$tmp/pid"
+    rm -f "$tmp/ram" "$tmp/control" "$tmp/serial" "$tmp/trace" "$tmp/counts" "$tmp/events" "$tmp/pid" "$tmp/extra"
     rmdir "$tmp"
     echo volatile=removed
 }
 trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
 test "$(stat -f -c %T "$tmp")" = tmpfs
+if [ "$extra" = 1 ]; then
+    truncate -s 67108864 "$tmp/extra"
+    chmod 400 "$tmp/extra"
+    set -- -drive "if=none,id=first,file=$tmp/extra,format=raw,readonly=on" \
+        -device virtio-blk-pci-non-transitional,bus=pcie.0,addr=2,drive=first,x-a1-order=on "$@"
+fi
 test "$(df -k "$tmp" | awk 'END{print $4}')" -gt 2031616
 ramfile="$tmp/ram"
 if [ "$gpu" -ge 3 ]; then
@@ -102,9 +118,11 @@ else
     backend="memory-backend-file,id=ram0,size=1792M,mem-path=$ramfile,share=on"
 fi
 printf '%s\n' virtio_blk_handle_read virtio_blk_handle_write virtio_blk_req_complete >"$tmp/events"
+if [ "$gpu" = 6 ]; then echo virtio_blk_rw_complete >>"$tmp/events"; fi
 mkfifo "$tmp/trace"
 awk -v usb="$gpu" '
-/^virtio_blk_handle_read / {reads++; bytes+=512*$NF}
+/^virtio_blk_handle_read / {reads++; bytes+=512*$NF; if (usb==6 && !seen[$3]++) drives++}
+/^virtio_blk_rw_complete / {rw++; if ($NF!=0) errors++}
 /^virtio_blk_handle_write / {writes++}
 /^virtio_blk_req_complete / {completed++; if ($NF!=0) errors++}
 /^A1HID init / {plugin++}
@@ -126,6 +144,7 @@ awk -v usb="$gpu" '
 /^Taking exception / {call=($0 ~ /\[SVC\]/)}
 /^\.\.\.from EL0 to EL1/ {back++; if (call) svc++; call=0}
 END {
+    if (usb==6) printf "drives=%d read_completions=%d\n",drives,rw
     printf "reads=%d bytes=%d completed=%d errors=%d writes=%d\n",reads,bytes,completed,errors,writes
     printf "boot=%d kernel=%d user=%d back=%d svc=%d plugin=%d reports=%d\n",boot,kernel,user,back,svc,plugin,reports
     if (usb>=2 && plugin) printf "key=%d pointer=%d driver=%d service=%d finished=%d\n",key,pointer,driver,service,finished
@@ -218,9 +237,20 @@ if [ "$gpu" -ge 2 ] && [ "$mode" = scripted ]; then
     grep -qx 'key=2 pointer=3 driver=5 service=5 finished=1' "$tmp/counts"
 fi
 grep -q 'Darwin Kernel Version 27.2.0:' "$tmp/serial"
-grep -q 'BSD root: disk1s1' "$tmp/serial"
-grep -q 'disk1s1 mount-complete volume ramdisk' "$tmp/serial"
+if [ "$gpu" = 6 ]; then
+    grep -q 'Waiting on .*IOMedia' "$tmp/serial"
+    grep -q 'IOPropertyMatch.*UUID' "$tmp/serial"
+    root_name=$(grep -aoE 'BSD root: disk[0-9]+s[0-9]+' "$tmp/serial" | cut -d' ' -f3)
+    echo "$root_name" | grep -Eq '^disk[0-9]+s[0-9]+$'
+    test "$(echo "$root_name" | wc -l)" = 1
+    awk -v n="$((1+extra))" '/^drives=/{a=$1=="drives=" n; rw=substr($2,18)+0}
+         /^reads=/ {if (a && rw>0 && rw==substr($1,7)+0) good=1}
+         END{exit !good}' "$tmp/counts"
+    echo "property=UUID extra=$extra"
+fi
+grep -Fq "BSD root: $root_name" "$tmp/serial"
+grep -Fq "$root_name mount-complete volume ramdisk" "$tmp/serial"
 if grep -q 'panic(' "$tmp/serial"; then exit 1; fi
 grep -Eq '^reads=[1-9][0-9]* bytes=[1-9][0-9]* completed=[1-9][0-9]* errors=0 writes=0$' "$tmp/counts"
 end=$(cut -d. -f1 /proc/uptime)
-echo "darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=$((end-now))"
+echo "darwin=27.2.0 root=$root_name mounted=ramdisk panic=0 elapsed=$((end-now))"

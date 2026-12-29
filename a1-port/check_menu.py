@@ -17,11 +17,12 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def validate_ui(ui,*,large=False):
+def validate_ui(ui,*,large=False,by_volume=False):
     rows=ui.splitlines()
     steps=[('tour',3,2),('demo',2,1),('prepare',1,-1),('passed',1,-1)]
     if large:
-        check(len(rows)==7 and rows[2]=='profile=large','explicit 4 GiB selection')
+        check(len(rows)==7 and rows[2]==('profile=select' if by_volume else 'profile=large'),
+              'explicit 4 GiB selection')
         del rows[2]
         steps=steps[1:]
     check(len(rows)==2*len(steps),'menu steps')

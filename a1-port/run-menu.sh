@@ -7,10 +7,13 @@ ulimit -c 0
 cd "$(dirname "$0")"
 test "$#" = 2
 large=0
+byid=0
 case "$1" in
     interactive) mode=choose ;;
     interactive-large) mode=choose; large=1 ;;
     demo-large) mode=demo; large=1 ;;
+    interactive-select) mode=choose; large=1; byid=1 ;;
+    demo-select) mode=demo; large=1; byid=1 ;;
     demo|tour) mode=$1 ;;
     *) exit 2 ;;
 esac
@@ -41,7 +44,12 @@ finish() {
 trap finish EXIT
 trap 'exit 130' HUP INT TERM
 if pidof input-qemu index-qemu menu.elf >/dev/null; then exit 3; fi
-if [ "$large" = 1 ]; then
+if [ "$byid" = 1 ]; then
+    for f in select.bin select-panel.elf select/match.adt select/panel.args select/wide.args select-panel.sha; do
+        test -f "$f" && test ! -L "$f" || exit 2
+    done
+    test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
+elif [ "$large" = 1 ]; then
     for f in high.adt large.args large-wide.args quad-panel.elf large.sha; do
         test -f "$f" && test ! -L "$f" || exit 2
     done
@@ -62,6 +70,9 @@ case "$mode:$choose" in
 esac
 if [ "$large" = 1 ]; then
     if [ "$run" = key-test ]; then run=large; else run=large-focus; fi
+    if [ "$byid" = 1 ]; then
+        if [ "$run" = large ]; then run=select; else run=select-focus; fi
+    fi
     echo "profile=$run" >>"$out/ui"
 fi
 (cd "$out" && exec ../menu.elf prepare) >>"$out/progress" 2>>"$out/ui.err" &
@@ -84,16 +95,21 @@ cat "$out/progress" >>"$out/ui"
 if ! test "$rc" = 0 || test -s "$out/err" || test -s "$out/ui.err" ||
    ! grep -qx 'integrity=verified' "$out/log" || ! grep -qx 'cleanup=verified' "$out/log"; then
     rc=5
-elif test "$run" = key-test || test "$run" = large; then
-    awk -v large="$large" '
+elif test "$run" = key-test || test "$run" = large || test "$run" = select; then
+    awk -v large="$large" -v byid="$byid" '
       /^pages16k=262144$/ {pages++}
-      /^darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=/ {mounts++}
+      /^property=UUID extra=[01]$/ {ids++}
+      /^darwin=27\.2\.0 root=disk[0-9]+s[0-9]+ mounted=ramdisk panic=0 elapsed=/ {
+          if (!byid && $2!="root=disk1s1") exit 1
+          if (byid && previous==$2) exit 1
+          previous=$2; mounts++
+      }
       /^boot=[0-9]+ kernel=[0-9]+ user=0 back=0 svc=0 plugin=1 reports=[1-9][0-9]*$/ {boots++}
       /^key=2 pointer=3 driver=5 service=5 finished=1$/ {hid++}
       /^submitted=/ && $1~/^submitted=[1-9]/ && $4=="discarded=0" &&
               substr($1,11)==substr($2,11) && substr($2,11)==substr($3,9) {dsi++}
       /^verified_frames=/ && $4=="mismatches=0" {exact++}
-      END {exit !(mounts==2 && boots==2 && hid==2 && dsi==2 && exact==2 && pages+0==large*2)}
+      END {exit !(mounts==2 && boots==2 && hid==2 && dsi==2 && exact==2 && pages+0==large*2 && ids+0==byid*2)}
     ' "$out/log" || rc=6
 fi
 if test "$rc" != 0; then status=failed; fi

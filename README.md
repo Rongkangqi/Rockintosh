@@ -4,6 +4,7 @@
 
 | 路径 | 实机进度 |
 |---|---|
+| APFS 启动卷选择 | 按卷 UUID 匹配，同一恢复卷在单盘时为 disk1s1，双盘时为 disk2s1。已验证 32 GiB 稀疏盘、4 KiB 扇区与 31 GiB 处的分区 |
 | RGA 与 HDMI 输入预览 | RGA 处理两轮 XNU 启动画面，板载屏确认呈现 153 帧。另测 720p 和 1080p NV12 测试图，HDMI 输入未接线 |
 | 4 GiB 显示和输入 | 单核下已验证 eMMC、DSI 双画幅和合成键鼠。四核 4 GiB 启动至 APFS 挂载，USB 输入就绪超时 |
 | 高地址内存与磁盘 | XNU 识别 4 GiB。另一次把全部 1 GiB 主内存移到 4 GiB 地址以上，经高地址 VirtIO 队列完成 65 次读取，成功挂载恢复卷 |
@@ -38,6 +39,7 @@
 ## 从源码开始
 
 * [硬件测试、源码构建与恢复](a1-port/README.md)
+* [按 APFS 卷 UUID 选盘、双盘启动与板载屏菜单](a1-port/SELECT.md)
 * [RGA 缩放、色彩转换与 HDMI-IN 预览](a1-port/RASTER.md)
 * [4 GiB 板载屏菜单与四核对照](a1-port/QUAD.md)
 * [双核、四核 XNU 的启动计时与 APFS 挂载](a1-port/TIMING.md)

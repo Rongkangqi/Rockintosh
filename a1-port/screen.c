@@ -190,10 +190,25 @@ static int hid_ready(const char *path) {
     int n=0;
 #ifdef A1_USB_WAIT
     int mounted=0;
+#ifdef A1_SELECT
+    char volume[64]={0};
+    int property=0;
+#endif
     while (fgets(line,sizeof line,fp)) {
         // Ignore an incomplete line at the end of the growing serial log.
         if (!strchr(line,'\n')) continue;
+#ifdef A1_SELECT
+        if (strstr(line,"Waiting on ") && strstr(line,"IOMedia") &&
+            strstr(line,"IOPropertyMatch") && strstr(line,"UUID")) property=1;
+        const char *root=strstr(line,"BSD root: disk");
+        unsigned disk,slice;
+        if (property && root &&
+            sscanf(root,"BSD root: disk%3us%3u",&disk,&slice)==2)
+            snprintf(volume,sizeof volume,"disk%us%u mount-complete volume ramdisk",disk,slice);
+        if (volume[0] && strstr(line,volume)) mounted=1;
+#else
         if (strstr(line,"disk1s1 mount-complete volume ramdisk")) mounted=1;
+#endif
         if (strstr(line,"IOUSBHostHIDDevice") &&
             strstr(line,"open by IOHIDEventDriver:")) n++;
     }

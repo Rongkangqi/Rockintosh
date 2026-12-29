@@ -23,6 +23,8 @@ case "$1" in
     large-focus) runs=focus; gpu=4 ;;
     raster) runs='scripted plain'; gpu=5 ;;
     raster-focus) runs=focus; gpu=5 ;;
+    select) runs='scripted plain'; gpu=6 ;;
+    select-focus) runs=focus; gpu=6 ;;
     once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
     gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
@@ -78,6 +80,8 @@ elif [ "$gpu" -ge 3 ]; then
         if [ "$runs" != focus ]; then files="$files quad-hid.so core-watch.so"; fi
     elif [ "$gpu" = 5 ]; then
         files="$files raster-panel.elf high.adt large.args large-wide.args raster.sha"
+    elif [ "$gpu" = 6 ]; then
+        files="$files select-panel.elf select.bin select/match.adt select/panel.args select/wide.args select-panel.sha"
     else
         files="$files quad-panel.elf high.adt large.args large-wide.args large.sha"
     fi
@@ -114,6 +118,7 @@ if [ "$gpu" = 3 ]; then
 fi
 if [ "$gpu" = 4 ]; then cat "$scratch/large.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 5 ]; then cat "$scratch/raster.sha" >>"$scratch/local.sha"; fi
+if [ "$gpu" = 6 ]; then cat "$scratch/select-panel.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 2 ]; then
     if [ "$keys" = 1 ]; then cat "$scratch/key-panel.sha" >>"$scratch/local.sha"
@@ -132,7 +137,8 @@ sync "$scratch/root.img"
     if [ "$gpu" = 1 ]; then chmod 500 gpu.elf; ./gpu.elf check; fi
     if [ "$gpu" = 2 ]; then chmod 500 usb-panel.elf; ./usb-panel.elf check; fi
     if [ "$gpu" = 3 ]; then chmod 500 index-qemu; fi
-    if [ "$gpu" = 5 ]; then chmod 500 raster-panel.elf; ./raster-panel.elf check
+    if [ "$gpu" = 6 ]; then chmod 500 select-panel.elf; ./select-panel.elf check
+    elif [ "$gpu" = 5 ]; then chmod 500 raster-panel.elf; ./raster-panel.elf check
     elif [ "$gpu" -ge 3 ]; then chmod 500 quad-panel.elf; ./quad-panel.elf check; fi
 )
 if [ "$1" = once ]; then
