@@ -18,6 +18,7 @@ import check_volume
 import check_network
 import check_local
 import check_wire
+import check_loop
 import check_root
 import check_mali
 import check_restart
@@ -158,6 +159,7 @@ if __name__=="__main__":
     check_network.verify(args.build,args.inputs)
     check_local.verify(args.build,args.inputs)
     check_wire.verify(args.build)
+    check_loop.verify(args.build)
     check_root.verify(args.inputs)
     check_mali.verify(args.build)
     check_restart.verify()

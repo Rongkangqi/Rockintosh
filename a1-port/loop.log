@@ -1,0 +1,76 @@
+{
+  "its": {
+    "bytes": [
+      141520,
+      141520
+    ],
+    "dropped": 0,
+    "errors": 0,
+    "host_echo": 4,
+    "interrupts": [
+      320,
+      320
+    ],
+    "packets": [
+      320,
+      320
+    ],
+    "physical_packets": [
+      326,
+      325
+    ],
+    "queues": [
+      [
+        256,
+        320,
+        320
+      ],
+      [
+        256,
+        320,
+        320
+      ]
+    ],
+    "rejected": 1,
+    "requests": "5672654db5bf5f6054f1fd3b254f9c14bb32dadc4a264351fb8ab4c6650bb411",
+    "responses": "a4df1dd39543438ba1f58fd884734884a95df53255bf75ce4db44d2faa0d8fee",
+    "restored": true
+  },
+  "v2m": {
+    "bytes": [
+      141520,
+      141520
+    ],
+    "dropped": 0,
+    "errors": 0,
+    "host_echo": 4,
+    "interrupts": [
+      320,
+      320
+    ],
+    "packets": [
+      320,
+      320
+    ],
+    "physical_packets": [
+      326,
+      325
+    ],
+    "queues": [
+      [
+        256,
+        320,
+        320
+      ],
+      [
+        256,
+        320,
+        320
+      ]
+    ],
+    "rejected": 1,
+    "requests": "5672654db5bf5f6054f1fd3b254f9c14bb32dadc4a264351fb8ab4c6650bb411",
+    "responses": "1c755c13c71e5a33a59b9d402f4b8bd2987127e7366444ac6f00b76f5085a335",
+    "restored": true
+  }
+}

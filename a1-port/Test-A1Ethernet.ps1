@@ -6,9 +6,11 @@ param(
     [Parameter(Mandatory)][int]$TransportId,
     [Parameter(Mandatory)][int]$InterfaceIndex,
     [int]$AdbPort = 5037,
+    [switch]$EchoGuest,
     [ValidatePattern('^/tmp/[A-Za-z0-9._-]+/vol[.][a-zA-Z0-9]{6}$')][string]$WireTrial
 )
 $ErrorActionPreference = 'Stop'
+if ($EchoGuest -and -not $WireTrial) { throw 'Missing loop trial' }
 $adapter = Get-NetAdapter -Physical | Where-Object {
     $_.ifIndex -eq $InterfaceIndex -and $_.Status -eq 'Up' -and $_.MediaType -eq '802.3'
 }
@@ -33,6 +35,10 @@ if ($WireTrial) {
     if ($WireTrial.Contains('/../') -or $WireTrial.Contains('/./')) { throw 'Invalid private directory' }
     $attrs = & $Adb -P $AdbPort -t $TransportId shell "test x`$(readlink -f $WireTrial) = x$WireTrial && test -S $WireTrial/wire && stat -c %u:%a $WireTrial"
     if ($LASTEXITCODE -or $attrs -ne '0:700') { throw 'Missing private trial or socket' }
+    if ($EchoGuest) {
+        & $Adb -P $AdbPort -t $TransportId shell "test -f $WireTrial/loop.ready && grep -q '^A1LOOP ready=virtio_net rx=0 tx=0' $WireTrial/serial"
+        if ($LASTEXITCODE) { throw 'Guest is not ready' }
+    }
 }
 $reply = & $Adb -P $AdbPort -t $TransportId shell "arping -D -I eth0 -c 1 -w 3 $hostIP"
 if (-not ($reply -match [regex]::Escape($adapter.MacAddress.Replace('-',':')))) {
@@ -61,9 +67,8 @@ try {
     }
     if ($WireTrial) {
         if (-not $peer -or $success -ne 4 -or $after.MAC -ne $before.MAC) { throw 'Peer check failed' }
-        $sender = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([ipaddress]$hostIP,51377))
+        $sender = $null
         try {
-            $sender.Connect([ipaddress]$ip,51376)
             & $Adb -P $AdbPort -t $TransportId shell "cd $WireTrial && umask 077 && set -C && test ! -e link.addr && echo '$ip $hostIP' >link.tmp && mv link.tmp link.addr"
             if ($LASTEXITCODE) { throw 'Endpoint handoff failed' }
             function Wait-A1IngressMarker([string]$Marker) {
@@ -75,26 +80,33 @@ try {
                 throw 'Timed out waiting for receiver'
             }
             Wait-A1IngressMarker 'ready=eth0'
-            [byte[]]$header = 2,0x35,0x76,0,0,1,2,0x35,0x76,0,0,2,0x88,0xb5
-            $sizes = 60,94,142
-            for ($seq=1;$seq -le 3;$seq++) {
-                [byte[]]$frame = [byte[]]::new($sizes[$seq-1])
-                $header.CopyTo($frame,0)
-                for ($i=14;$i -lt $frame.Length;$i++) { $frame[$i] = ($i+31*$seq) -band 255 }
-                if ($seq -eq 1) {
-                    $invalid = $frame.Clone()
-                    $invalid[59] = $invalid[59] -bxor 1
-                    if ($sender.Send($invalid,$invalid.Length) -ne 60) { throw 'Negative control' }
+            if ($EchoGuest) {
+                & python -B "$PSScriptRoot/loop_echo.py" $hostIP $ip
+                if ($LASTEXITCODE) { throw 'Guest echo failed' }
+            } else {
+                $sender = [System.Net.Sockets.UdpClient]::new([System.Net.IPEndPoint]::new([ipaddress]$hostIP,51377))
+                $sender.Connect([ipaddress]$ip,51376)
+                [byte[]]$header = 2,0x35,0x76,0,0,1,2,0x35,0x76,0,0,2,0x88,0xb5
+                $sizes = 60,94,142
+                for ($seq=1;$seq -le 3;$seq++) {
+                    [byte[]]$frame = [byte[]]::new($sizes[$seq-1])
+                    $header.CopyTo($frame,0)
+                    for ($i=14;$i -lt $frame.Length;$i++) { $frame[$i] = ($i+31*$seq) -band 255 }
+                    if ($seq -eq 1) {
+                        $invalid = $frame.Clone()
+                        $invalid[59] = $invalid[59] -bxor 1
+                        if ($sender.Send($invalid,$invalid.Length) -ne 60) { throw 'Negative control' }
+                        Start-Sleep -Milliseconds 125
+                    }
+                    if ($sender.Send($frame,$frame.Length) -ne $frame.Length) { throw 'Short UDP send' }
                     Start-Sleep -Milliseconds 125
                 }
-                if ($sender.Send($frame,$frame.Length) -ne $frame.Length) { throw 'Short UDP send' }
-                Start-Sleep -Milliseconds 125
+                Write-Output 'udp_sent=4 negative=1 test_frames=3 payload_bytes=356'
             }
             Wait-A1IngressMarker 'closed=udp'
             $after = Read-A1LinkStats
-            Write-Output 'udp_sent=4 negative=1 test_frames=3 payload_bytes=356'
         } finally {
-            $sender.Dispose()
+            if ($sender) { $sender.Dispose() }
             & $Adb -P $AdbPort -t $TransportId shell "cd $WireTrial && rm -f link.tmp link.addr"
         }
     }

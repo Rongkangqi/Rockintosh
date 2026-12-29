@@ -193,13 +193,16 @@ case ${A1_FLOW:-0} in
         set -- "$@" -plugin ./vfs-flow.so ;;
     *) exit 2 ;;
 esac
+wireid=
 case ${A1_WIRE:-0} in
     0) ;;
     1)
         test "$pair:$rx:$endpoint" = 1:three:none
         test -f volume/wire-peer.elf && test ! -L volume/wire-peer.elf || exit 2
-        test "$(sha256sum volume/wire-peer.elf | cut -d' ' -f1)" = 6293da646ac8cf51f552bc307d319ea95d709f8fd842cbf35a81b92032b8ffeb
+        test "$(sha256sum volume/wire-peer.elf | cut -d' ' -f1)" = efa86f529d905a8c64d8d867b31cd592d1aad11b1e108640527bd32419298411
         chmod 700 volume/wire-peer.elf
+        wireid=",id=a1wire"
+        set -- "$@" -qmp stdio
         ;;
     *) exit 2 ;;
 esac
@@ -226,7 +229,7 @@ if [ "$kind" = net-frame ]; then
         set -- "$@" -trace enable=virtqueue_pop -trace enable=virtqueue_fill -trace enable=virtqueue_flush
     fi
     set -- "$@" -netdev "$transport" \
-        -device "virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01$order$netopts" \
+        -device "virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01$order$netopts$wireid" \
         -object "filter-dump,id=onlylocal,netdev=a1nic,file=$out/local.pcap"
 fi
 case ${A1_PCI_OBSERVE:-0} in
@@ -281,7 +284,35 @@ if [ "$kind" = net-frame ] && [ "${A1_PEER:-0}" = 1 ]; then
     fi
     peer=$!
 fi
+wire_queues() {
+    node=/machine/peripheral/a1wire/virtio-backend
+    echo '{"execute":"x-query-virtio-status","arguments":{"path":"'$node'"},"id":"'$1'dev"}'
+    for q in 0 1; do
+        echo '{"execute":"x-query-virtio-queue-status","arguments":{"path":"'$node'","queue":'$q'},"id":"'$1$q'"}'
+    done
+}
 feed_input() {
+    if [ "${A1_WIRE:-0}" = 1 ]; then
+        echo '{"execute":"qmp_capabilities","id":"caps"}'
+        i=0
+        until grep -q 'disk1s1 mount-complete volume ramdisk' "$out/guest.serial" 2>/dev/null; do
+            i=$((i+1))
+            [ "$i" -lt 110 ] || return 1
+            sleep 1
+        done
+        wire_queues before
+        i=0
+        until grep -q '^closed=udp' "$out/ingress" 2>/dev/null; do
+            i=$((i+1))
+            [ "$i" -lt 90 ] || return 1
+            sleep 1
+        done
+        sleep 1
+        wire_queues after
+        sleep 30
+        wire_queues late
+        return
+    fi
     case "$endpoint" in
         usb|mouse|tablet) sh ./apfs-input.sh "$endpoint" "$out" ;;
     esac

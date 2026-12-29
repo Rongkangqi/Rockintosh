@@ -8,7 +8,7 @@ FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fn
 
 .PHONY: all
 all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
-     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin smp
+     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf smp
 
 build:
 	mkdir -p $@
@@ -66,6 +66,13 @@ build/net-peer.elf: frame_peer.c | build
 
 build/wire-peer.elf: wire_peer.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
+build/loop.cpio: loop-init.c | build
+	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/init $<
+	cd build && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >loop.cpio
+
+build/loop-peer.elf: wire_peer.c loop-peer.h | build
+	$(CC) -DA1_LOOP -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
 
 build/hdmi-input.elf: hdmi-input.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<

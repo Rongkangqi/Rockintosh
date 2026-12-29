@@ -13,6 +13,9 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#ifdef A1_LOOP
+#include "loop-peer.h"
+#else
 static int known(const uint8_t *pkt, size_t n, unsigned index) {
     const size_t lens[]={60,94,142};
     const uint8_t hdr[]={2,0x35,0x76,0,0,1,2,0x35,0x76,0,0,2,0x88,0xb5};
@@ -21,6 +24,7 @@ static int known(const uint8_t *pkt, size_t n, unsigned index) {
         if (pkt[i]!=(uint8_t)((index+1)*31+i)) return 0;
     return 1;
 }
+#endif
 
 static int linklocal(const char *ip, struct sockaddr_in *addr, uint16_t port) {
     addr->sin_family=AF_INET;
@@ -49,7 +53,7 @@ static int endpoints(const char *path) {
         src.sin_addr.s_addr==dst.sin_addr.s_addr) return -1;
     int fd=socket(AF_INET,SOCK_DGRAM|SOCK_CLOEXEC,0);
     struct timeval tv={.tv_sec=6};
-    if (fd<0 || setsockopt(fd,SOL_SOCKET,SO_BINDTODEVICE,"eth0",6) ||
+    if (fd<0 || setsockopt(fd,SOL_SOCKET,SO_BINDTODEVICE,"eth0",sizeof "eth0") ||
         setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof tv) ||
         bind(fd,(struct sockaddr *)&src,sizeof src) ||
         connect(fd,(struct sockaddr *)&dst,sizeof dst)) return -1;
@@ -80,6 +84,11 @@ int main(int argc,char **argv) {
     if (!out) return 6;
     setvbuf(out,NULL,_IOLBF,0);
     fprintf(out,"ready=eth0 transport=udp source=direct\n");
+#ifdef A1_LOOP
+    if (exchange(vm,fd,out)) return 12;
+    close(fd);
+    fprintf(out,"closed=udp\n"); fclose(out);
+#else
     unsigned valid=0,bad=0;
     for (int i=0;i<4;i++) {
         uint8_t pkt[4+142];
@@ -107,6 +116,7 @@ int main(int argc,char **argv) {
     close(fd);
     fprintf(out,"closed=udp\n"); fclose(out);
     sleep(10);
+#endif
     close(vm);
     return 0;
 }

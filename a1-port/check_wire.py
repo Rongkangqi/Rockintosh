@@ -9,7 +9,7 @@ import check_network as net
 from handoff import check
 
 BASE=Path(__file__).resolve().parent
-PEER='6293da646ac8cf51f552bc307d319ea95d709f8fd842cbf35a81b92032b8ffeb'
+PEER='efa86f529d905a8c64d8d867b31cd592d1aad11b1e108640527bd32419298411'
 INGRESS=['ready=eth0 transport=udp source=direct','rejected=60','accepted=60',
          'accepted=94','accepted=142','closed=udp']
 
@@ -48,16 +48,64 @@ def collect(folder,host):
     return record
 
 
+def snapshot(text):
+    rows=[json.loads(s) for s in text.splitlines() if s]
+    stages=('before','after','late')
+    ids=['caps']+[s+q for s in stages for q in ('dev','0','1')]
+    check(rows[0]['QMP']['version']['qemu']==dict(major=11,minor=1,micro=4) and
+          [r.get('id') for r in rows if 'id' in r]==ids and
+          all('error' not in r for r in rows),'wire QMP')
+    calls={r['id']:r['return'] for r in rows if 'id' in r}
+    result={}
+    for stage in stages:
+        dev=calls[stage+'dev']
+        check(dev['device-id']==1 and dev['name']=='virtio-net' and dev['num-vqs']==3 and
+              dev['started'] and not dev['broken'] and
+              {s.split(':')[0] for s in dev['status']['statuses']}==
+              {'VIRTIO_CONFIG_S_'+k for k in ('ACKNOWLEDGE','DRIVER','FEATURES_OK','DRIVER_OK')},
+              'wire device state')
+        result[stage]={}
+        for i,key in enumerate(('rx','tx')):
+            q=calls[stage+str(i)]
+            check(q['name']=='virtio-net' and q['queue-index']==i and
+                  q['last-avail-idx']==q['signalled-used']==q['used-idx'] and
+                  q['signalled-used-valid']==bool(q['used-idx']) and q['inuse']==0 and
+                  q['vring-num-default']==q['vring-num']==256,'wire queue')
+            result[stage][key]=dict(used=q['used-idx'],shadow=q['shadow-avail-idx'])
+    return result
+
+
+def validate_repeat(row):
+    check(set(row)=={'wire','queues'},'repeat fields')
+    validate(row['wire'])
+    previous=json.loads((BASE/'wire.log').read_text())['vm']['sha256']
+    hashes=row['wire']['vm']['sha256']
+    check(all(previous[k]!=hashes[k] for k in ('pci.api','local.pcap')),'reused wire records')
+    zero=dict(used=0,shadow=0)
+    final=dict(rx=dict(used=3,shadow=9),tx=zero)
+    check(row['queues']==dict(before=dict(rx=zero,tx=zero),after=final,late=final),
+          'wire queue progress')
+
+
+def repeat(folder,host):
+    record=dict(wire=collect(folder,host),queues=snapshot((folder/'qmp').read_text()))
+    validate_repeat(record)
+    return record
+
+
 def verify(build=None):
     validate(json.loads((BASE/'wire.log').read_text()))
+    validate_repeat(json.loads((BASE/'wire-repeat.log').read_text()))
     if build: check(sha256((build/'wire-peer.elf').read_bytes()).hexdigest()==PEER,'wire peer binary')
     check(PEER in (BASE/'run-volume.sh').read_text(),'pinned wire receiver')
-    print('A1 eth0 direct link: rejected control, 3 UDP payloads and 3 VirtIO RX completions OK')
+    print('A1 eth0 XNU: two direct cable tests, 3 RX each, repeat QMP shows no TX')
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--collect',nargs=2,type=Path,metavar=('TRIAL','HOST'))
+    p.add_argument('--repeat',nargs=2,type=Path,metavar=('TRIAL','HOST'))
     args=p.parse_args()
     if args.collect: print(json.dumps(collect(*args.collect),sort_keys=True,indent=2))
+    elif args.repeat: print(json.dumps(repeat(*args.repeat),sort_keys=True,indent=2))
     else: verify()

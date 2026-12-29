@@ -10,7 +10,7 @@
 | 显示加速 | Linux 端 Mali-G52 以 OpenGL ES 3.2 呈现 XNU 启动画面。480×800、1280×720 在 DSI-1 上验证，未实现客体 Metal |
 | BSD 根目录 | 三种路径各测两次。六次均观察到根设备节点，未观测到根目录节点生效。三次复测均执行到 I/O 属性初始化调用之后 |
 | 板端连续启动 | Buildroot 运行期间，板端从 eMMC 临时目录连续启动两次虚拟机。均挂载 APFS 恢复卷，DSI-1 分别呈现 73 帧与 72 帧。未验证冷启动 |
-| 物理网口接收 | Windows 直连 eth0，负对照被拒绝，3 帧指定载荷经板端程序送入虚拟网卡队列。上层收包未验证 |
+| 物理网口收发 | Windows 直连 eth0，Linux 客体在两种中断配置下共完成 640 次回显。XNU 两次各交付 3 帧到接收队列，未观测到上层收包或发包 |
 | U-Boot + 自编 EL2 程序 | 在 Cortex-A53 上验证异常、中断、页表和自编 Mach-O。XNU 原生路径停在首次指针认证请求 |
 | Buildroot + QEMU TCG | 板上单核模拟，Darwin 27.2.0 启动至 IOKit。480×800 与 1280×720 启动帧分别经 Weston 在 DSI-1 呈现 |
 | 存储 | 板上 QEMU 11.1.4 挂载 HFS+ 空卷、md0s1 内存盘和 GPT 上的 disk1s1 APFS 恢复卷。只读文件放到板载 eMMC 后已重复挂载，缺少完整系统卷 |
@@ -34,6 +34,7 @@
 * [整板热重启、一次性启动脚本和恢复方法](a1-port/RESTART.md)
 * [Mali-G52 显示加速与逐帧像素检查](a1-port/GPU.md)
 * [从物理以太网到 VirtIO 接收队列](a1-port/WIRE.md)
+* [板载以太网双向收发、Linux 客体和中断对照](a1-port/LOOP.md)
 * [XNU 启动、输入要求和显示实测](a1-port/BOOT.md)
 * [USB 存储与 HFS+ 根卷测试](a1-port/STORAGE.md)
 * [GPT、APFS、eMMC 读盘和 VirtIO 网卡收包](a1-port/VOLUME.md)

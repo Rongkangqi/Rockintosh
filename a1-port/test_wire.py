@@ -32,5 +32,19 @@ class DirectTests(unittest.TestCase):
         self.sample['vm']=json.loads((w.BASE/'network.log').read_text())['runs']['three']
         with self.assertRaises(ValueError): w.validate(self.sample)
 
+    def test_repeat(self):
+        row=json.loads((w.BASE/'wire-repeat.log').read_text())
+        w.validate_repeat(row)
+        for stage in ('before','after','late'):
+            for key in ('rx','tx'):
+                for field in ('used','shadow'):
+                    changed=copy.deepcopy(row)
+                    changed['queues'][stage][key][field]+=1
+                    with self.subTest(stage=stage,key=key,field=field),self.assertRaises(ValueError):
+                        w.validate_repeat(changed)
+        row['wire']=self.sample
+        with self.assertRaises(ValueError):
+            w.validate_repeat(row)
+
 
 if __name__=='__main__': unittest.main()
