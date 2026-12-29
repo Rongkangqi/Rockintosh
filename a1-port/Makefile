@@ -7,7 +7,8 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
+all: build/pages.bin build/user-pages.bin \
+     build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
      build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin smp
 
 build:
@@ -42,6 +43,12 @@ build/sched.so build/origin.so: sched_watch.c build/qemu-plugin.h | build
 
 build/transitions.elf: transitions.S | build
 	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/pages.elf: pages-entry.S pages.c | build
+	$(CC) $(FLAGS) -O2 -Wall -Wextra -Werror -Wl,-Ttext=0x40200000 -o $@ $^
+
+build/user-pages.bin: runtime_layout.py runtime.log inventory.py recovery.py handoff.py | build
+	python3 -B runtime_layout.py --plan $@
 
 build/pci.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=166976 -Wl,-Ttext=0x40200000 -o $@ $<
@@ -178,6 +185,7 @@ build/vm.bin build/irq.bin build/user.bin: LIMIT=65536
 build/boot.elf: vm_entry.S boot.c a1mmu.c a1vm.h boot.ld | build
 	$(CC) $(FLAGS) -DA1_BOOT -Os -Wall -Wextra -Werror -ffixed-x18 -fno-jump-tables -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,-Tboot.ld -o $@ vm_entry.S boot.c a1mmu.c
 build/boot.bin: LIMIT=65536
+build/pages.bin: LIMIT=65536
 LIMIT=12288
 build/%.bin: build/%.elf
 	$(OBJCOPY) -O binary $< $@

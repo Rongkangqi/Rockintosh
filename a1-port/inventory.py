@@ -13,7 +13,7 @@ PRESENT = {'sbin/launchd':1319360, 'usr/lib/dyld':2965824,
 ABSENT = ('WindowServer','loginwindow','Finder')
 
 
-def inventory(image,tool):
+def directory(image,tool):
     check(image.is_file() and not image.is_symlink() and image.stat().st_size == recovery.SIZE,
           'expected a local 356 MiB APFS file')
     digest = sha256()
@@ -29,9 +29,15 @@ def inventory(image,tool):
         path = block.splitlines()[0].replace('\\','/')
         properties = dict(line.split(' = ',1) for line in block.splitlines()[1:] if ' = ' in line)
         if 'Size' in properties:
+            check(path not in entries,'ambiguous APFS path')
             entries[path] = properties
     check(len(entries)>1000,'incomplete APFS listing')
-    lines = ['APFS SHA256 '+digest.hexdigest()]
+    return digest.hexdigest(),entries
+
+
+def inventory(image,tool):
+    fingerprint,entries=directory(image,tool)
+    lines = ['APFS SHA256 '+fingerprint]
     for path,size in PRESENT.items():
         item = entries.get(path,{})
         check(item.get('Size') == str(size) and item.get('Mode','').startswith('-rwx'),

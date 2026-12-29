@@ -1,0 +1,20 @@
+PAGES granule=16384 spaces=8 asid_bits=16
+PAGES pass=1 id=1 read=1676 run=854 atomic=260 guard=322 write_denied=114 execute_denied=265
+PAGES pass=1 id=2 read=1661 run=839 atomic=260 guard=322 write_denied=114 execute_denied=265
+PAGES pass=1 id=3 read=871 run=410 atomic=199 guard=266 write_denied=94 execute_denied=219
+PAGES pass=1 id=4 read=867 run=406 atomic=199 guard=266 write_denied=94 execute_denied=219
+PAGES pass=1 id=5 read=16721 run=10527 atomic=1413 guard=1020 write_denied=344 execute_denied=848
+PAGES pass=1 id=6 read=16648 run=10452 atomic=1413 guard=1020 write_denied=344 execute_denied=848
+PAGES pass=1 id=7 read=18062 run=11183 atomic=1550 guard=1137 write_denied=382 execute_denied=946
+PAGES pass=1 id=8 read=17985 run=11104 atomic=1550 guard=1137 write_denied=382 execute_denied=946
+PAGES pass=2 id=5 read=16721 run=10527 atomic=1413 guard=1020 write_denied=344 execute_denied=848
+PAGES pass=2 id=8 read=17985 run=11104 atomic=1550 guard=1137 write_denied=382 execute_denied=946
+PAGES pass=2 id=3 read=871 run=410 atomic=199 guard=266 write_denied=94 execute_denied=219
+PAGES pass=2 id=6 read=16648 run=10452 atomic=1413 guard=1020 write_denied=344 execute_denied=848
+PAGES pass=2 id=1 read=1676 run=854 atomic=260 guard=322 write_denied=114 execute_denied=265
+PAGES pass=2 id=4 read=867 run=406 atomic=199 guard=266 write_denied=94 execute_denied=219
+PAGES pass=2 id=7 read=18062 run=11183 atomic=1550 guard=1137 write_denied=382 execute_denied=946
+PAGES pass=2 id=2 read=1661 run=839 atomic=260 guard=322 write_denied=114 execute_denied=265
+PAGES done=16
+boot=1 kernel=0 user=23844 back=23844 svc=16 data=14716 code=9112
+status=0 integrity=verified
