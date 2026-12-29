@@ -1,0 +1,166 @@
+{
+  "plain": {
+    "sha256": {
+      "guest.serial": "05c6b8be23b500fba8832686c7bb8e280c03ea3c90d4d03a7042e99a4ec8d6cd",
+      "device.trace": "3e1e243f56b23a9cf87fbb2ab87c2e3fc850b9401bbae158e8a74bc8beaff47b",
+      "device.log": "08f5c52133319bcb846eafaab7dba4589e11961dd9d0d593add2c45a1250c935",
+      "pci.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+      "ecm.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "status": 124,
+    "matches": {
+      "Darwin Kernel Version 27.2.0:": 1,
+      "RELEASE_ARM64_VMAPPLE": 1,
+      "PCI configuration end, bridges 1, devices 3": 1,
+      "matching deferred by AppleUSBAudioStreamNode": 1,
+      "matching deferred by AppleUSBAudioControlNub": 1,
+      "matching deferred by AppleUSBCDCCompositeDevice": 1,
+      "deferred rematching count 5": 1,
+      "hfs: mounted A1EMPTY": 1,
+      "AppleUSBECMControl::allocateResources: returning 1, INT EP 0x81": 1,
+      "open by IOHIDEventDriver": 2
+    },
+    "clock_reads": 0,
+    "port_by_slot": {
+      "1": "5",
+      "2": "2",
+      "3": "3",
+      "4": "1",
+      "5": "4"
+    },
+    "endpoints_by_port": {
+      "5": [
+        1
+      ],
+      "2": [
+        1,
+        3
+      ],
+      "3": [
+        1,
+        3
+      ],
+      "1": [
+        1,
+        3,
+        4
+      ],
+      "4": [
+        1,
+        3
+      ]
+    },
+    "configured_ports": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "disk_writes": 0,
+    "audio_configured": 1,
+    "audio_settings": [
+      0
+    ],
+    "ecm_allocation_s": 115.658389,
+    "ecm_notifications_8B": 2151,
+    "ecm_other_completions": 0,
+    "pci_configured": true,
+    "virtio_status": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "virtio_notifications": 0,
+    "capture_bytes_after_header": {
+      "pci.pcap": 0,
+      "ecm.pcap": 0
+    }
+  },
+  "rtc": {
+    "sha256": {
+      "guest.serial": "fb5073b235559f2665e55233c3c554857165e1cdcaf0943137e58aefa6d4a44c",
+      "device.trace": "fbb4a79e33a9326ccb61c9851d61709467dd47b7d36acaf439d3ec077aa0c2b7",
+      "device.log": "7598a113352037b9fd2d4413325faae45e5be0d33082e19a2d6e08e2b267fefa",
+      "pci.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc",
+      "ecm.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "status": 124,
+    "matches": {
+      "Darwin Kernel Version 27.2.0:": 1,
+      "RELEASE_ARM64_VMAPPLE": 1,
+      "PCI configuration end, bridges 1, devices 3": 1,
+      "matching deferred by AppleUSBAudioStreamNode": 1,
+      "matching deferred by AppleUSBAudioControlNub": 1,
+      "matching deferred by AppleUSBCDCCompositeDevice": 1,
+      "deferred rematching count 5": 1,
+      "hfs: mounted A1EMPTY": 1,
+      "AppleUSBECMControl::allocateResources: returning 1, INT EP 0x81": 1,
+      "open by IOHIDEventDriver": 2
+    },
+    "clock_reads": 3,
+    "port_by_slot": {
+      "1": "5",
+      "2": "2",
+      "3": "1",
+      "4": "3",
+      "5": "4"
+    },
+    "endpoints_by_port": {
+      "5": [
+        1
+      ],
+      "2": [
+        1,
+        3
+      ],
+      "1": [
+        1,
+        3,
+        4
+      ],
+      "3": [
+        1,
+        3
+      ],
+      "4": [
+        1,
+        3
+      ]
+    },
+    "configured_ports": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "disk_writes": 0,
+    "audio_configured": 1,
+    "audio_settings": [
+      0
+    ],
+    "ecm_allocation_s": 74.299118,
+    "ecm_notifications_8B": 3442,
+    "ecm_other_completions": 0,
+    "pci_configured": true,
+    "virtio_status": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "virtio_notifications": 0,
+    "capture_bytes_after_header": {
+      "pci.pcap": 0,
+      "ecm.pcap": 0
+    }
+  }
+}

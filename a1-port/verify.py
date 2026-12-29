@@ -11,6 +11,8 @@ import check_storage
 import check_devices
 import check_screen
 import check_platform
+import check_clock
+import check_io
 
 def check(ok, msg):
     if not ok:
@@ -138,3 +140,5 @@ if __name__=="__main__":
     check_devices.verify(args.inputs)
     check_screen.verify(args.build)
     check_platform.verify(args.build)
+    check_clock.verify(args.build,args.inputs)
+    check_io.verify()

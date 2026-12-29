@@ -1,0 +1,281 @@
+profile=baseline utc=2026-12-29T14:44:47
+serial_last_sec=110
+rc=124
+# 2aabfcf336337780168282ad96848e62414643354db09bacfdf087b4a6d94600  guest.serial
+# 340abaef257cd4b1670051b689a833674679a600c7803f8b764e68c3dc3646fd  counts
+elapsed=41 boot=10 kernel=35 user=0 back=0 svc=0 irq=0 reads=0 writes=0
+elapsed=60 boot=11 kernel=1560 user=0 back=0 svc=0 irq=36 reads=0 writes=0
+elapsed=90 boot=11 kernel=1816 user=0 back=0 svc=0 irq=50 reads=0 writes=0
+elapsed=120 boot=11 kernel=2489 user=0 back=0 svc=0 irq=65 reads=0 writes=0
+elapsed=150 boot=11 kernel=2812 user=0 back=0 svc=0 irq=80 reads=0 writes=0
+elapsed=180 boot=11 kernel=3133 user=0 back=0 svc=0 irq=94 reads=0 writes=0
+elapsed=210 boot=11 kernel=3456 user=0 back=0 svc=0 irq=109 reads=0 writes=0
+elapsed=240 boot=11 kernel=3781 user=0 back=0 svc=0 irq=125 reads=0 writes=0
+elapsed=240 boot=11 kernel=3789 user=0 back=0 svc=0 irq=125 reads=0 writes=0
+Darwin Kernel Version 27.2.0:
+RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0
+0000000016400000
+BSD root: md0, major 3, minor 0
+boot from ramdisk /dev/md0
+md0 device_handle block size 512 block count 729088
+md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0)
+
+profile=rtc utc=2026-12-29T14:44:12
+serial_last_sec=57
+rc=124
+# 90e9391e02f558990a45d1698d161ebba3cb732399c1147b0bd34050e8ed9829  guest.serial
+# 259f5cc8cd23e9ecdb1d5011690a1d1dd52efff10b17555e9ddf28243efbe7fc  counts
+elapsed=39 boot=10 kernel=35 user=0 back=0 svc=0 irq=0 reads=0 writes=0
+pl031_read addr 0x0000000c value 0x00000001
+pl031_read addr 0x00000000 value 0x6b33c768
+pl031_read addr 0x00000000 value 0x6b33c76d
+elapsed=60 boot=11 kernel=2014 user=0 back=0 svc=0 irq=36 reads=3 writes=1
+elapsed=90 boot=11 kernel=2335 user=0 back=0 svc=0 irq=51 reads=3 writes=1
+elapsed=120 boot=11 kernel=2657 user=0 back=0 svc=0 irq=65 reads=3 writes=1
+elapsed=150 boot=11 kernel=2978 user=0 back=0 svc=0 irq=80 reads=3 writes=1
+elapsed=180 boot=11 kernel=3301 user=0 back=0 svc=0 irq=95 reads=3 writes=1
+elapsed=210 boot=11 kernel=3622 user=0 back=0 svc=0 irq=109 reads=3 writes=1
+elapsed=240 boot=11 kernel=3944 user=0 back=0 svc=0 irq=124 reads=3 writes=1
+elapsed=240 boot=11 kernel=3945 user=0 back=0 svc=0 irq=124 reads=3 writes=1
+Darwin Kernel Version 27.2.0:
+RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0
+0000000016400000
+BSD root: md0, major 3, minor 0
+boot from ramdisk /dev/md0
+md0 device_handle block size 512 block count 729088
+md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0)
+
+profile=observe utc=2026-12-29T14:48:28
+serial_last_sec=57
+rc=124
+# c77b198a2e82be8f08c96a1163d29399ff4e3a3058e6679eff61bbf94e917a75  guest.serial
+# 4904c096a81716532c55bbdafd52532d57547bc5f822186ca874d8d3aa383d17  counts
+# 79a270be5277c407d1a7401cf49755dde9efd2cbde104ff20cdeccb89e2d93aa  driver.log
+elapsed=40 boot=10 kernel=35 user=0 back=0 svc=0 irq=0 reads=0 writes=0
+pl031_read addr 0x0000000c value 0x00000001
+pl031_read addr 0x00000000 value 0x6b33c868
+pl031_read addr 0x00000000 value 0x6b33c870
+elapsed=60 boot=11 kernel=1991 user=0 back=0 svc=0 irq=37 reads=3 writes=1
+elapsed=90 boot=11 kernel=2313 user=0 back=0 svc=0 irq=51 reads=3 writes=1
+elapsed=120 boot=11 kernel=2637 user=0 back=0 svc=0 irq=66 reads=3 writes=1
+elapsed=150 boot=11 kernel=2959 user=0 back=0 svc=0 irq=81 reads=3 writes=1
+elapsed=180 boot=11 kernel=3280 user=0 back=0 svc=0 irq=95 reads=3 writes=1
+elapsed=210 boot=11 kernel=3604 user=0 back=0 svc=0 irq=110 reads=3 writes=1
+elapsed=240 boot=11 kernel=3925 user=0 back=0 svc=0 irq=125 reads=3 writes=1
+elapsed=241 boot=11 kernel=3934 user=0 back=0 svc=0 irq=125 reads=3 writes=1
+Darwin Kernel Version 27.2.0:
+RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0
+0000000016400000
+BSD root: md0, major 3, minor 0
+boot from ramdisk /dev/md0
+md0 device_handle block size 512 block count 729088
+md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0)
+A1API init api=7 x0=1 points=19
+A1API 44025 service IOAESAccelerator
+A1API 45066 publish IORTC
+A1API 52692 service IORTC
+A1API 53527 root_search -
+A1API 56692 service AppleAPFSContainer
+A1API 56715 service IOAESAccelerator
+A1API done records=382
+
+profile=paired utc=2026-12-29T14:54:19
+serial_last_sec=57
+rc=124
+# 13571fa2e60ad51bf8376a4b22a88357f259e4369e0dc50cee12ba4a9ad8752f  guest.serial
+# fc7d3e64bd44837b1c75f801112c56cee941362ade8f2b3b810d4ebdc6a3b698  counts
+# be9cf580c8e54871b1e6edccc802b7ce7e0ae96b9d733d97454c0ad5fa6d3564  driver.log
+elapsed=39 boot=10 kernel=35 user=0 back=0 svc=0 irq=0 reads=0 writes=0
+pl031_read addr 0x0000000c value 0x00000001
+pl031_read addr 0x00000000 value 0x6b33c9c7
+pl031_read addr 0x00000000 value 0x6b33c9cc
+elapsed=60 boot=11 kernel=2001 user=0 back=0 svc=0 irq=36 reads=3 writes=1
+elapsed=90 boot=11 kernel=2326 user=0 back=0 svc=0 irq=51 reads=3 writes=1
+elapsed=120 boot=11 kernel=2646 user=0 back=0 svc=0 irq=65 reads=3 writes=1
+elapsed=150 boot=11 kernel=2967 user=0 back=0 svc=0 irq=80 reads=3 writes=1
+elapsed=180 boot=11 kernel=3289 user=0 back=0 svc=0 irq=95 reads=3 writes=1
+elapsed=210 boot=11 kernel=3612 user=0 back=0 svc=0 irq=109 reads=3 writes=1
+elapsed=240 boot=11 kernel=3934 user=0 back=0 svc=0 irq=124 reads=3 writes=1
+elapsed=240 boot=11 kernel=3935 user=0 back=0 svc=0 irq=124 reads=3 writes=1
+Darwin Kernel Version 27.2.0:
+RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0
+0000000016400000
+BSD root: md0, major 3, minor 0
+boot from ramdisk /dev/md0
+md0 device_handle block size 512 block count 729088
+md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0)
+A1API init api=7 x0=1 points=19
+A1API 43961 service IOAESAccelerator
+A1PAIR 43962 1 IOAESAccelerator wait_match unbounded
+A1API 45360 publish IORTC
+A1PAIR 45391 2 IODTNVRAM wait_service explicit
+A1PAIR 45392 2 IODTNVRAM returned object
+A1PAIR 46731 4 AppleUSBHostResources wait_match unbounded
+A1PAIR 47904 4 AppleUSBHostResources returned object
+A1PAIR 48225 5 AppleUSBHostResources wait_match unbounded
+A1PAIR 48226 5 AppleUSBHostResources returned object
+A1PAIR 48295 6 AppleUSBHostResources wait_match unbounded
+A1PAIR 48295 6 AppleUSBHostResources returned object
+A1PAIR 48342 7 AppleUSBHostResources wait_match unbounded
+A1PAIR 48343 7 AppleUSBHostResources returned object
+A1PAIR 48391 8 AppleUSBHostResources wait_match unbounded
+A1PAIR 48392 8 AppleUSBHostResources returned object
+A1PAIR 48441 9 AppleUSBHostResources wait_match unbounded
+A1PAIR 48441 9 AppleUSBHostResources returned object
+A1PAIR 48483 10 AppleUSBHostResources wait_match unbounded
+A1PAIR 48484 10 AppleUSBHostResources returned object
+A1PAIR 48527 11 AppleUSBHostResources wait_match unbounded
+A1PAIR 48527 11 AppleUSBHostResources returned object
+A1PAIR 48569 12 AppleUSBHostResources wait_match unbounded
+A1PAIR 48569 12 AppleUSBHostResources returned object
+A1PAIR 49695 13 AppleUSBHostResources wait_match unbounded
+A1PAIR 49695 13 AppleUSBHostResources returned object
+A1PAIR 49894 14 AppleUSBHostResources wait_match unbounded
+A1PAIR 49894 14 AppleUSBHostResources returned object
+A1API 50279 service IORTC
+A1PAIR 50279 15 IORTC wait_service explicit
+A1PAIR 50280 15 IORTC returned object
+A1API 51143 root_search -
+A1PAIR 55575 16 IODTNVRAM wait_match unbounded
+A1PAIR 55576 16 IODTNVRAM returned object
+A1API 56791 service AppleAPFSContainer
+A1API 56816 service IOAESAccelerator
+A1PAIR 56816 17 IOAESAccelerator wait_match unbounded
+A1API done records=382
+
+profile=control utc=2026-12-29T15:05:24
+serial_last_sec=47
+rc=124
+9fe3f9cc20dbf2e1207b6a1892289cdba33193be89b4bd7792ef46f10a8dc7f4  rtc/a1-qemu
+# 1ee49ed608aa6e7fb1b68a8bbded58c11cb696ac546c493e00857c4591b4cf3f  guest.serial
+# 0d88b234878f1d92ade81e0c37d98613964b6ee6bcf9aa3f880f61b052a5f079  counts
+# 375cd035b89778173db6e8c586ca12f40f64e2cdce5771cb493d9f770f126da1  driver.log
+elapsed=32 boot=10 kernel=35 user=0 back=0 svc=0 irq=0 reads=0 writes=0
+pl031_read addr 0x0000000c value 0x00000001
+pl031_read addr 0x00000000 value 0x6b33cc5a
+pl031_read addr 0x00000000 value 0x6b33cc5a
+elapsed=60 boot=11 kernel=1959 user=0 back=0 svc=0 irq=41 reads=3 writes=1
+elapsed=90 boot=11 kernel=2340 user=0 back=0 svc=0 irq=55 reads=3 writes=1
+elapsed=120 boot=11 kernel=2718 user=0 back=0 svc=0 irq=70 reads=3 writes=1
+elapsed=150 boot=11 kernel=3086 user=0 back=0 svc=0 irq=84 reads=3 writes=1
+elapsed=180 boot=11 kernel=3466 user=0 back=0 svc=0 irq=99 reads=3 writes=1
+elapsed=210 boot=11 kernel=3846 user=0 back=0 svc=0 irq=114 reads=3 writes=1
+elapsed=240 boot=11 kernel=4224 user=0 back=0 svc=0 irq=128 reads=3 writes=1
+elapsed=240 boot=11 kernel=4227 user=0 back=0 svc=0 irq=129 reads=3 writes=1
+Darwin Kernel Version 27.2.0:
+RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0
+0000000016400000
+BSD root: md0, major 3, minor 0
+boot from ramdisk /dev/md0
+md0 device_handle block size 512 block count 729088
+md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0)
+A1API init api=7 x0=1 points=19
+A1API 36299 service IOAESAccelerator
+A1PAIR 36299 1 IOAESAccelerator wait_match unbounded
+A1PAIR 38599 2 IODTNVRAM wait_service explicit
+A1PAIR 38602 2 IODTNVRAM returned object
+A1API 38996 publish IORTC
+A1API 39431 service IORTC
+A1PAIR 39431 4 IORTC wait_service explicit
+A1PAIR 39432 4 IORTC returned object
+A1API 40192 root_search -
+A1PAIR 40993 5 AppleUSBHostResources wait_match unbounded
+A1PAIR 40993 5 AppleUSBHostResources returned object
+A1PAIR 41309 6 AppleUSBHostResources wait_match unbounded
+A1PAIR 41310 6 AppleUSBHostResources returned object
+A1PAIR 41371 7 AppleUSBHostResources wait_match unbounded
+A1PAIR 41372 7 AppleUSBHostResources returned object
+A1PAIR 41410 8 AppleUSBHostResources wait_match unbounded
+A1PAIR 41410 8 AppleUSBHostResources returned object
+A1PAIR 41448 9 AppleUSBHostResources wait_match unbounded
+A1PAIR 41449 9 AppleUSBHostResources returned object
+A1PAIR 41489 10 AppleUSBHostResources wait_match unbounded
+A1PAIR 41489 10 AppleUSBHostResources returned object
+A1PAIR 41525 11 AppleUSBHostResources wait_match unbounded
+A1PAIR 41525 11 AppleUSBHostResources returned object
+A1PAIR 41560 12 AppleUSBHostResources wait_match unbounded
+A1PAIR 41560 12 AppleUSBHostResources returned object
+A1PAIR 41593 13 AppleUSBHostResources wait_match unbounded
+A1PAIR 41594 13 AppleUSBHostResources returned object
+A1PAIR 42559 14 AppleUSBHostResources wait_match unbounded
+A1PAIR 42559 14 AppleUSBHostResources returned object
+A1PAIR 42725 15 AppleUSBHostResources wait_match unbounded
+A1PAIR 42725 15 AppleUSBHostResources returned object
+A1PAIR 45749 16 IODTNVRAM wait_match unbounded
+A1PAIR 45749 16 IODTNVRAM returned object
+A1API 46743 service AppleAPFSContainer
+A1API 46765 service IOAESAccelerator
+A1PAIR 46766 17 IOAESAccelerator wait_match unbounded
+A1API done records=383
+
+profile=model utc=2026-12-29T15:05:11
+serial_last_sec=46
+rc=86
+9fe3f9cc20dbf2e1207b6a1892289cdba33193be89b4bd7792ef46f10a8dc7f4  rtc/a1-qemu
+# 7505d39d3ec925a4e9f91c9d9a535001d1b1bae7f5a22b8202ef8220f5f2531c  guest.serial
+# 762d641ee2b4c40e46e8935f859d2032189c75b6913524b18c4838737d8382e7  counts
+# 9c8ad58e272ab22fee845c2d0d66f4d5e6f6c1b994276099a5836971ee1f51cf  driver.log
+A1MODEL ready spi=11
+elapsed=31 boot=10 kernel=35 user=0 back=0 svc=0 irq=0 reads=0 writes=0
+pl031_read addr 0x0000000c value 0x00000001
+pl031_read addr 0x00000000 value 0x6b33cc4a
+pl031_read addr 0x00000000 value 0x6b33cc51
+A1MODEL unavailable hardware identity, stopping
+elapsed=47 boot=11 kernel=1796 user=0 back=0 svc=0 irq=34 reads=3 writes=1
+Darwin Kernel Version 27.2.0:
+RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0
+0000000016400000
+BSD root: md0, major 3, minor 0
+boot from ramdisk /dev/md0
+md0 device_handle block size 512 block count 729088
+md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0)
+A1API init api=7 x0=1 points=19
+A1API 35310 service IOAESAccelerator
+A1PAIR 35310 1 IOAESAccelerator wait_match unbounded
+A1PAIR 36266 2 IODTNVRAM wait_service explicit
+A1PAIR 36267 2 IODTNVRAM returned object
+A1API 36528 publish IORTC
+A1PAIR 37287 4 AppleUSBHostResources wait_match unbounded
+A1PAIR 39114 4 AppleUSBHostResources returned object
+A1PAIR 39293 5 AppleUSBHostResources wait_match unbounded
+A1PAIR 39293 5 AppleUSBHostResources returned object
+A1PAIR 39352 6 AppleUSBHostResources wait_match unbounded
+A1PAIR 39352 6 AppleUSBHostResources returned object
+A1PAIR 39394 7 AppleUSBHostResources wait_match unbounded
+A1PAIR 39394 7 AppleUSBHostResources returned object
+A1PAIR 39432 8 AppleUSBHostResources wait_match unbounded
+A1PAIR 39433 8 AppleUSBHostResources returned object
+A1PAIR 39473 9 AppleUSBHostResources wait_match unbounded
+A1PAIR 39473 9 AppleUSBHostResources returned object
+A1PAIR 39509 10 AppleUSBHostResources wait_match unbounded
+A1PAIR 39509 10 AppleUSBHostResources returned object
+A1PAIR 39546 11 AppleUSBHostResources wait_match unbounded
+A1PAIR 39546 11 AppleUSBHostResources returned object
+A1PAIR 39580 12 AppleUSBHostResources wait_match unbounded
+A1PAIR 39580 12 AppleUSBHostResources returned object
+A1PAIR 40577 13 AppleUSBHostResources wait_match unbounded
+A1PAIR 40579 13 AppleUSBHostResources returned object
+A1PAIR 40746 14 AppleUSBHostResources wait_match unbounded
+A1PAIR 40746 14 AppleUSBHostResources returned object
+A1API 43132 service IORTC
+A1PAIR 43132 15 IORTC wait_service explicit
+A1PAIR 43133 15 IORTC returned object
+A1API 43865 root_search -
+A1PAIR 45248 16 IODTNVRAM wait_match unbounded
+A1PAIR 45248 16 IODTNVRAM returned object
+A1API 46367 service AppleAPFSContainer
+A1API 46390 service IOAESAccelerator
+A1PAIR 46390 17 IOAESAccelerator wait_match unbounded
+A1API done records=384

@@ -11,6 +11,15 @@ usb-run/
 trial.*/
 screen.*/
 elcount.*/
+clock.*/
+rtc/
+model-build/
+boot_labels.h
+qemu-plugin.h
+a1-qemu
+a1-rebuilt
+*.so
+*.so.*
 bt-build/
 *.hfs
 *.ko

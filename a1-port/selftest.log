@@ -1,0 +1,4 @@
+original 9fe3f9cc20dbf2e1207b6a1892289cdba33193be89b4bd7792ef46f10a8dc7f4  rtc/a1-qemu
+control limit=2 rc=124 EL2_EL1=1 EL1_EL1=0 EL1_EL0=3 EL0_EL1=3 EL0_SVC=3
+rebuilt 517c6d38723f2b7586f73d748c93afddbe139ff3ddfbad51420f6f55badad2bf  rtc/a1-rebuilt
+control limit=2 rc=124 EL2_EL1=1 EL1_EL1=0 EL1_EL0=3 EL0_EL1=3 EL0_SVC=3
