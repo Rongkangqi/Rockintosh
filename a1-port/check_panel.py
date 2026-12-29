@@ -75,13 +75,14 @@ def collect_one(p,mode):
                 delivery=hid.summarize_trace(t,'window',expected_ports='23') if mode=='ready' else None)
 
 
-def validate_mode(r,mode):
+def validate_mode(r,mode,*,network=False):
     check(set(r)==set(('system matches args viewer display trace_sha slot ep actions clock_reads '
                        'counts first_interrupt after_sync delivery').split()),'panel fields')
     normal=mode=='normal'
     ready=mode=='ready'
     check(set(r['system'])=={'stats','wait','irq','boot','entries','counters'},'observer fields')
-    check_sched.verify_boot(r['system'],'apfs',allow_irq_during_wait=True)
+    check_sched.verify_boot(r['system'],'apfs',allow_irq_during_wait=True,
+                            min_followup_ms=55000 if network else 60000)
     check(r['args']==arguments(mode) and (r['viewer']==viewer(mode) or
           (mode=='early' and r['viewer'] is None)),'argument or executable record')
     expected=['matching deferred by IOUSBHostHIDDevice']*2

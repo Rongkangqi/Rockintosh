@@ -32,6 +32,8 @@ unset A1_LAB_DEVICE
 panel=${A1_PANEL:-off}
 backend=
 viewer=
+peer=
+slot=2
 observe=()
 case ${A1_SCHED:-0} in
     0) ;;
@@ -42,14 +44,31 @@ case ${A1_SCHED:-0} in
         observe=(-plugin ./sched.so,mode=mount) ;;
     *) exit 2 ;;
 esac
-out=$(mktemp -d ./disk.XXXXXX)
+rx=${A1_PANEL_RX:-off}
+case "$rx" in
+    off) out=$(mktemp -d ./disk.XXXXXX) ;;
+    cycle)
+        case "$panel" in normal|ready) ;; *) exit 2 ;; esac
+        test "$fs:$mode:${A1_SCHED:-0}" = apfs:ro:1
+        test -x volume/net-peer.elf && test ! -L volume/net-peer.elf || exit 2
+        test ! -L volume/net.so
+        sha256sum -c net.sha >/dev/null
+        slot=3
+        out=$(mktemp -d ./vol.XXXXXX) ;;
+    *) exit 2 ;;
+esac
 echo "result=$out"
+relative=$out
 out=$(realpath "$out")
 img="$out/copy.raw"
 qmp="$out/qmp"
 vm=
 counter=
 cleanup() {
+    if [ -n "$peer" ]; then
+        kill -TERM "$peer" 2>/dev/null || :
+        wait "$peer" || :
+    fi
     if [ -n "$vm" ]; then
         kill -TERM "$vm" 2>/dev/null || :
         wait "$vm" || :
@@ -59,7 +78,7 @@ cleanup() {
         kill -TERM "$viewer" 2>/dev/null || :
         wait "$viewer" || :
     fi
-    rm -f "$img" "$out/cmd" "$out/trace" "$out/pid" "$out/ram" "$out/control"
+    rm -f "$img" "$out/cmd" "$out/trace" "$out/pid" "$out/ram" "$out/control" "$out/wire"
 }
 trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
@@ -97,11 +116,23 @@ case "$panel" in
             usb_xhci_queue_event pl031_read >>"$out/events" ;;
     *) exit 2 ;;
 esac
+if [ "$rx" != off ]; then
+    echo "$rx" >"$out/rx"
+    printf '%s\n' virtqueue_pop virtqueue_fill virtqueue_flush >>"$out/events"
+    observe+=(-netdev "stream,id=a1nic,server=on,addr.type=unix,addr.path=$relative/wire"
+        -device virtio-net-pci-non-transitional,id=a1wire,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01,x-a1-order=on,rx_queue_size=256,packed=off
+        -object "filter-dump,id=onlylocal,netdev=a1nic,file=$out/local.pcap"
+        -plugin ./volume/net.so)
+fi
 mkfifo "$out/cmd" "$out/trace"
 ulimit -f 524288
 LC_ALL=C awk -v api="$out/api" -v io="$out/io" -v sched="$out/sched" '
 /^A1ROOT / {print $0 >api; fflush(api)}
 /^A1SCHED / {print $0 >sched; fflush(sched)}
+/^(A1NET |A1RX |virtqueue_)/ {
+    gsub(/0x[0-9a-fA-F]+/,"<ptr>")
+    print $0 > (api ".net"); fflush(api ".net")
+}
 /^(A1HID |input_event_|usb_xhci_|pl031_read )/ {print $0 > (api ".hid"); fflush(api ".hid")}
 /^virtio_blk_handle_(read|write) / {
     if ($6!="sector" || $8!="nsectors") bad++
@@ -133,12 +164,12 @@ LD_LIBRARY_PATH=./usb-run timeout -k 3 155 ./volume/input-qemu \
     -rtc "base=$utc,clock=vm" -global arm-gicv2m.x-apple-frame=on \
     -drive "if=none,id=drive0,file=$img,format=raw,readonly=$ro" \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
-    -device vmapple-virtio-blk-pci,id=a1disk,bus=pcie.0,addr=2,drive=drive0,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on \
+    -device "vmapple-virtio-blk-pci,id=a1disk,bus=pcie.0,addr=$slot,drive=drive0,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on" \
     -trace "events=$out/events" -d int -plugin ./root.so "${observe[@]}" <"$out/cmd" 3>&- >"$qmp" 2>"$out/trace" &
 vm=$!
 q() {
-    local id=$1 req=$2 a= i
-    if [ "$req" = x-query-virtio-status ]; then
+    local id=$1 req=$2 a=${3:-} i
+    if [ "$req" = x-query-virtio-status ] && [ -z "$a" ]; then
         a=',"arguments":{"path":"/machine/peripheral/a1disk/virtio-backend"}'
     fi
     printf '{"execute":"%s","id":"%s"%s}\n' "$req" "$id" "$a" >&3
@@ -150,6 +181,17 @@ q() {
         sleep 0.1
     done
     return 1
+}
+queues() {
+    local node=/machine/peripheral/a1wire/virtio-backend i
+    q "${1}dev" x-query-virtio-status ',"arguments":{"path":"'"$node"'"}'
+    for i in 0 1; do
+        q "${1}$i" x-query-virtio-queue-status ',"arguments":{"path":"'"$node"'","queue":'"$i"'}'
+    done
+}
+capture_state() {
+    local file="$out/local.pcap"
+    printf '%s %s %s\n' "$1" "$(stat -c %s "$file")" "$(sha256sum "$file" | cut -d' ' -f1)" >>"$out/capture"
 }
 q caps qmp_capabilities
 q ready query-status
@@ -175,15 +217,32 @@ done
 test "$fdcount" = 1
 q go cont
 q live query-status
+if [ "$rx" != off ]; then
+    timeout -k 1 145 ./volume/net-peer.elf "$relative/wire" "$rx" 3>&- >"$out/peer" &
+    peer=$!
+fi
 if [ "$panel" != off ]; then
     XDG_RUNTIME_DIR=/var/run WAYLAND_DISPLAY=wayland-0 timeout -k 3 110 \
         "$display" scripted DSI-1 "$out/ram" "$out/control" "$out/serial" portrait \
         3>&- </dev/null >"$out/panel" 2>&1 &
     viewer=$!
 fi
-sleep 120
+if [ "$rx" != off ]; then
+    sleep 80
+    queues before
+    sleep 15
+    queues after
+    sleep 25
+    capture_state running
+else
+    sleep 120
+fi
 q pause stop
 q stopped query-status
+if [ "$rx" != off ]; then
+    queues late
+    capture_state paused
+fi
 q device x-query-virtio-status
 q after query-blockstats
 q quit quit
@@ -192,6 +251,20 @@ wait "$vm"
 vm=
 wait "$counter"
 counter=
+if [ -n "$peer" ]; then
+    capture_state exited
+    wait "$peer"
+    peer=
+    sha256sum -c net.sha >/dev/null
+    # Keep the entire exchange private. Separate network and disk replies
+    # for the existing validators, retaining the QMP header in both.
+    mv "$qmp" "$out/qmp.full"
+    awk -v net="$out/qmp.net" -v disk="$qmp" '
+    /"event": "NETDEV_STREAM_CONNECTED"/ {next}
+    /"id": "(before|after|late)(dev|0|1)"/ {print >net; next}
+    NR==1 || /"id": "caps"/ {print >net}
+    {print >disk}' "$out/qmp.full"
+fi
 if [ -n "$viewer" ]; then
     rc=0
     wait "$viewer" || rc=$?

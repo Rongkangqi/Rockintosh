@@ -1,0 +1,573 @@
+{
+  "normal": {
+    "api_ms": {
+      "ctrl_attach": [51305],
+      "ctrl_start": [41212],
+      "if_allocate_ext": [46043, 46088, 46245],
+      "if_attach": [46063, 46091, 46247],
+      "if_flags": [46059, 46091, 46146, 46161, 46247],
+      "iface_init": [51337],
+      "link": [51381],
+      "published": [51425],
+      "root_search": [46267],
+      "stack_start": [49690]
+    },
+    "boundaries": {
+      "last_live_us": 902121,
+      "states": {
+        "exited": [33048, 288, "8fbe2932c828942696581c182e41e669b1597c47fc0b4868521eb4badc6dbb1b"],
+        "paused": [33048, 288, "8fbe2932c828942696581c182e41e669b1597c47fc0b4868521eb4badc6dbb1b"],
+        "running": [1132, 10, "8e17cdfee22c701282139df8752b09d269640bc5f39487e7a7859fec5a33cde2"]
+      },
+      "tail_us": 35547968
+    },
+    "captured": 288,
+    "done_ms": 121855,
+    "lengths": [72, 106, 154, 72, 106, 154, 72, 106, 154],
+    "panel": {
+      "actions": ["input_event_key_qcode con -1, key qcode shift, down 1", "input_event_sync", "input_event_key_qcode con -1, key qcode shift, down 0", "input_event_sync", "input_event_abs con -1, axis x, value 0x2011", "input_event_abs con -1, axis y, value 0x200a", "input_event_btn con -1, button left, down 1", "input_event_sync", "input_event_abs con -1, axis x, value 0x6033", "input_event_abs con -1, axis y, value 0x601e", "input_event_sync", "input_event_abs con -1, axis x, value 0x6033", "input_event_abs con -1, axis y, value 0x601e", "input_event_btn con -1, button left, down 0", "input_event_sync"],
+      "after_sync": null,
+      "args": "acfdbd9d9e37e9cefcc4e5d1c999b0c0e0d7e07c838d78c8f507b67366290998  volume/msi.args",
+      "clock_reads": 3,
+      "counts": {},
+      "delivery": null,
+      "display": ["output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1", "arm_release_ver: g13p0-01eac0, rk_so_ver: 10", "renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2", "offscreen_rgb=exact", "displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1", "root mounted, monitor connected", "full=1 partial=74 uploaded=1537776 full_equivalent=115200000 span_ms=28494", "verified_frames=75 nonblack=75 verified_pixels=28800000 mismatches=0", "keyboard mode=scripted acknowledged=2 active=0", "submitted=75 presented=75 matched=75 discarded=0 contacts=1 acknowledged=3"],
+      "ep": [
+        [1, 1],
+        [2, 1]
+      ],
+      "first_interrupt": null,
+      "matches": ["matching deferred by IOUSBHostHIDDevice", "matching deferred by IOUSBHostHIDDevice", "disk1s1 mount-complete volume ramdisk"],
+      "slot": [
+        [1, 2],
+        [2, 3]
+      ],
+      "system": {
+        "boot": {
+          "attr_ms": 52895,
+          "block_ms": 52453,
+          "bytes": 257024,
+          "el0": 0,
+          "failed": 0,
+          "irq_samples": 4711,
+          "last_ms": 117455,
+          "reads": 65,
+          "rootvnode": false,
+          "samples": 4750,
+          "search_ms": 46268,
+          "volume": "disk1s1",
+          "writes": 0
+        },
+        "counters": {
+          "IOBSDMountChange": [0, 0, 0, 0, 0],
+          "IOFindBSDRoot": [0, 0, 0, 0, 0],
+          "IOLockSleep": [0, 1, 0, 52970, 52970],
+          "IOLockSleepDeadline": [0, 0, 0, 0, 0],
+          "IOLockWakeup": [0, 1, 0, 52969, 52969],
+          "IORecursiveLockSleep": [0, 0, 0, 0, 0],
+          "IORecursiveLockSleepDeadline": [0, 0, 0, 0, 0],
+          "IOSleep": [0, 0, 0, 0, 0],
+          "IOSleepWithLeeway": [0, 0, 0, 0, 0],
+          "assert_wait": [0, 1, 548, 52970, 52970],
+          "assert_wait_deadline": [0, 0, 136, 0, 0],
+          "assert_wait_deadline_with_leeway": [0, 0, 0, 0, 0],
+          "assert_wait_timeout": [0, 0, 0, 0, 0],
+          "assert_wait_timeout_with_leeway": [0, 0, 0, 0, 0],
+          "commandSleep": [0, 0, 0, 0, 0],
+          "commandSleepTime": [0, 0, 0, 0, 0],
+          "lck_mtx_sleep": [0, 1, 1, 52970, 52970],
+          "lck_mtx_sleep_deadline": [0, 0, 136, 0, 0],
+          "lck_rw_sleep": [0, 0, 0, 0, 0],
+          "lck_rw_sleep_deadline": [0, 0, 0, 0, 0],
+          "msleep": [0, 0, 136, 0, 0],
+          "msleep0": [0, 0, 0, 0, 0],
+          "msleep1": [0, 0, 0, 0, 0],
+          "semaphore_timedwait": [0, 0, 0, 0, 0],
+          "semaphore_wait": [0, 0, 0, 0, 0],
+          "semaphore_wait_deadline": [0, 0, 0, 0, 0],
+          "sleep": [0, 0, 0, 0, 0],
+          "sleepGate": [0, 0, 0, 0, 0],
+          "sleepGateTime": [0, 0, 0, 0, 0],
+          "spec_ioctl": [19, 0, 0, 52895, 52960],
+          "thread_block": [0, 0, 0, 0, 0],
+          "thread_block_parameter": [0, 0, 0, 0, 0],
+          "thread_set_pending_block_hint": [0, 0, 0, 0, 0],
+          "thread_wakeup_prim": [0, 1, 507, 52969, 52969],
+          "thread_wakeup_thread": [0, 0, 37, 0, 0],
+          "tsleep": [0, 0, 0, 0, 0],
+          "vfs_busy": [0, 0, 0, 0, 0],
+          "vfs_context_kernel": [0, 0, 0, 0, 0],
+          "vfs_devvp": [0, 0, 0, 0, 0],
+          "vfs_flags": [0, 0, 0, 0, 0],
+          "vfs_fsprivate": [0, 2, 0, 52964, 52967],
+          "vfs_get_statfs64": [0, 0, 0, 0, 0],
+          "vfs_getattr": [0, 0, 0, 0, 0],
+          "vfs_init_io_attributes": [0, 0, 0, 0, 0],
+          "vfs_isrdonly": [0, 0, 0, 0, 0],
+          "vfs_rootvnode": [0, 0, 0, 0, 0],
+          "vfs_setioattr": [0, 0, 0, 0, 0],
+          "vfs_statfs": [0, 0, 0, 0, 0],
+          "vfs_unbusy": [0, 0, 0, 0, 0],
+          "vfs_update_vfsstat": [0, 0, 0, 0, 0],
+          "vnode_get": [0, 1, 0, 52967, 52967],
+          "vnode_getattr": [0, 0, 0, 0, 0],
+          "vnode_lookup": [0, 0, 0, 0, 0],
+          "vnode_mount": [0, 0, 0, 0, 0],
+          "vnode_open": [0, 0, 0, 0, 0],
+          "vnode_put": [0, 0, 0, 0, 0],
+          "vnode_ref": [0, 0, 0, 0, 0],
+          "waitForMatchingService": [0, 0, 1, 0, 0],
+          "waitForService": [0, 0, 0, 0, 0],
+          "waitMatchIdle": [0, 0, 0, 0, 0],
+          "waitQuiet": [0, 0, 0, 0, 0],
+          "waitQuietTime": [0, 0, 0, 0, 0],
+          "wakeup": [0, 0, 0, 0, 0],
+          "wakeup_one": [0, 0, 0, 0, 0]
+        },
+        "entries": [
+          [46268, 0, "find", "IOFindBSDRoot"],
+          [52895, 1, "attr", "vfs_init_io_attributes"],
+          [52895, 1, "call", "spec_ioctl"],
+          [52903, 1, "call", "spec_ioctl"],
+          [52903, 1, "call", "spec_ioctl"],
+          [52903, 1, "call", "spec_ioctl"],
+          [52906, 1, "call", "spec_ioctl"],
+          [52907, 1, "call", "spec_ioctl"],
+          [52914, 1, "call", "spec_ioctl"],
+          [52920, 1, "call", "spec_ioctl"],
+          [52927, 1, "call", "spec_ioctl"],
+          [52934, 1, "call", "spec_ioctl"],
+          [52937, 1, "call", "spec_ioctl"],
+          [52940, 1, "call", "spec_ioctl"],
+          [52943, 1, "call", "spec_ioctl"],
+          [52947, 1, "call", "spec_ioctl"],
+          [52949, 1, "call", "spec_ioctl"],
+          [52955, 1, "call", "spec_ioctl"],
+          [52958, 1, "call", "spec_ioctl"],
+          [52959, 1, "call", "spec_ioctl"],
+          [52960, 1, "call", "spec_ioctl"],
+          [52963, 2, "return", "vfs_init_io_attributes"],
+          [52964, 2, "call", "vfs_fsprivate"],
+          [52967, 2, "call", "vfs_fsprivate"],
+          [52967, 2, "call", "vnode_get"],
+          [52967, 2, "return", "vnode_get"],
+          [52969, 2, "call", "IOLockWakeup"],
+          [52969, 2, "call", "thread_wakeup_prim"],
+          [52970, 2, "call", "IOLockSleep"],
+          [52970, 2, "call", "lck_mtx_sleep"],
+          [52970, 2, "call", "assert_wait"]
+        ],
+        "irq": {
+          "last_ms": 52964,
+          "other": 4017,
+          "same": 1
+        },
+        "stats": {
+          "alternate": 0,
+          "attr": 1,
+          "end_ms": 121856,
+          "events": 31,
+          "fail": 0,
+          "pending": 38,
+          "phase": 2,
+          "resumed": 0,
+          "same": 1,
+          "search": 1
+        },
+        "wait": {
+          "asserted": 1,
+          "get": 1,
+          "matched": 0,
+          "mutex": 1,
+          "open": 0,
+          "wakes": 544
+        }
+      },
+      "trace_sha": "1cc7a006a2e685f788f1a5af8bdd9202304944b75305f1f120d0631bff2ff979",
+      "viewer": "0a754ae1a2a7ca009c34955debe66d1b3cc7adc3208661a8961c8444080f6492  ./gpu.elf"
+    },
+    "queues": {
+      "after": {
+        "rx": {
+          "shadow": 9,
+          "used": 9
+        },
+        "tx": {
+          "shadow": 0,
+          "used": 0
+        }
+      },
+      "before": {
+        "rx": {
+          "shadow": 0,
+          "used": 0
+        },
+        "tx": {
+          "shadow": 0,
+          "used": 0
+        }
+      },
+      "late": {
+        "rx": {
+          "shadow": 9,
+          "used": 9
+        },
+        "tx": {
+          "shadow": 0,
+          "used": 0
+        }
+      }
+    },
+    "rx": "cycle",
+    "sent": 288,
+    "sources": {
+      "api.net": "da11aa86eaca1a8ca2544ff6dfc2ab96f34abf46536eab89c75f518b17850732",
+      "local.pcap": "8fbe2932c828942696581c182e41e669b1597c47fc0b4868521eb4badc6dbb1b",
+      "peer": "542e4d95bc6de89da704f1e09ba3ef882784642832218ba9aabe9f1f1fc1b379",
+      "qmp.full": "e76c15ff50a021963a8efbe35a7079e8b5a3308ac0c46dce354200a5fbb54bee"
+    },
+    "stalled": 1
+  },
+  "ready": {
+    "api_ms": {
+      "ctrl_attach": [51837],
+      "ctrl_start": [40154],
+      "if_allocate_ext": [46634, 46685, 46858],
+      "if_attach": [46657, 46690, 46860],
+      "if_flags": [46651, 46690, 46746, 46764, 46860],
+      "iface_init": [51895],
+      "link": [52063],
+      "published": [52155],
+      "root_search": [46878],
+      "stack_start": [50321]
+    },
+    "boundaries": {
+      "last_live_us": 901822,
+      "states": {
+        "exited": [33048, 288, "60028e403abdd5298c475a077c12b56db3722cf6294bd3651c114ba02fafbd7e"],
+        "paused": [33048, 288, "60028e403abdd5298c475a077c12b56db3722cf6294bd3651c114ba02fafbd7e"],
+        "running": [1132, 10, "d74b0831c02d80aad136cab37678488e81ac7b43463ff9cff228d0ffc0ce579b"]
+      },
+      "tail_us": 35101693
+    },
+    "captured": 288,
+    "done_ms": 120587,
+    "lengths": [72, 106, 154, 72, 106, 154, 72, 106, 154],
+    "panel": {
+      "actions": ["input_event_key_qcode con -1, key qcode shift, down 1", "input_event_sync", "input_event_key_qcode con -1, key qcode shift, down 0", "input_event_sync", "input_event_abs con -1, axis x, value 0x2011", "input_event_abs con -1, axis y, value 0x200a", "input_event_btn con -1, button left, down 1", "input_event_sync", "input_event_abs con -1, axis x, value 0x6033", "input_event_abs con -1, axis y, value 0x601e", "input_event_sync", "input_event_abs con -1, axis x, value 0x6033", "input_event_abs con -1, axis y, value 0x601e", "input_event_btn con -1, button left, down 0", "input_event_sync"],
+      "after_sync": 71018,
+      "args": "cd21b019b2d3b1e25682957569892e1eae1eedb81002ad126cd861ef7711eda9  panel-test.args",
+      "clock_reads": 3,
+      "counts": {
+        "digitizer_handler": 2321,
+        "dispatch_driver": 5,
+        "dispatch_service": 5,
+        "interrupt": 2363,
+        "new_absolute": 3,
+        "new_key": 2,
+        "new_key_full": 2,
+        "relative_handler": 2321,
+        "report": 2744,
+        "scroll_handler": 2321,
+        "send_absolute": 3,
+        "send_key_full": 2
+      },
+      "delivery": {
+        "clock_reads": 3,
+        "events": [
+          {
+            "calls": [
+              [66579, "report"],
+              [66579, "interrupt"],
+              [66581, "send_key_full"],
+              [66583, "new_key_full"],
+              [66583, "new_key"],
+              [66584, "dispatch_driver"],
+              [66585, "dispatch_service"]
+            ],
+            "ep": 3,
+            "input": ["input_event_key_qcode con -1, key qcode shift, down 1", "input_event_sync"],
+            "name": "down",
+            "residual": 0,
+            "size": 8,
+            "slot": 1,
+            "status": "CC_SUCCESS"
+          },
+          {
+            "calls": [
+              [67703, "report"],
+              [67703, "interrupt"],
+              [67703, "send_key_full"],
+              [67704, "new_key_full"],
+              [67704, "new_key"],
+              [67704, "dispatch_driver"],
+              [67704, "dispatch_service"]
+            ],
+            "ep": 3,
+            "input": ["input_event_key_qcode con -1, key qcode shift, down 0", "input_event_sync"],
+            "name": "up",
+            "residual": 0,
+            "size": 8,
+            "slot": 1,
+            "status": "CC_SUCCESS"
+          },
+          {
+            "calls": [
+              [68790, "report"],
+              [68790, "interrupt"],
+              [68800, "report"],
+              [68801, "interrupt"],
+              [68808, "send_absolute"],
+              [68808, "new_absolute"],
+              [68817, "dispatch_driver"],
+              [68817, "dispatch_service"]
+            ],
+            "ep": 3,
+            "input": ["input_event_abs con -1, axis x, value 0x2011", "input_event_abs con -1, axis y, value 0x200a", "input_event_btn con -1, button left, down 1", "input_event_sync"],
+            "name": "press",
+            "residual": 2,
+            "size": 6,
+            "slot": 2,
+            "status": "CC_SHORT_PACKET"
+          },
+          {
+            "calls": [
+              [69903, "report"],
+              [69903, "interrupt"],
+              [69904, "send_absolute"],
+              [69904, "new_absolute"],
+              [69904, "dispatch_driver"],
+              [69904, "dispatch_service"]
+            ],
+            "ep": 3,
+            "input": ["input_event_abs con -1, axis x, value 0x6033", "input_event_abs con -1, axis y, value 0x601e", "input_event_sync"],
+            "name": "move",
+            "residual": 2,
+            "size": 6,
+            "slot": 2,
+            "status": "CC_SHORT_PACKET"
+          },
+          {
+            "calls": [
+              [71018, "report"],
+              [71019, "interrupt"],
+              [71019, "send_absolute"],
+              [71019, "new_absolute"],
+              [71019, "dispatch_driver"],
+              [71019, "dispatch_service"]
+            ],
+            "ep": 3,
+            "input": ["input_event_abs con -1, axis x, value 0x6033", "input_event_abs con -1, axis y, value 0x601e", "input_event_btn con -1, button left, down 0", "input_event_sync"],
+            "name": "release",
+            "residual": 2,
+            "size": 6,
+            "slot": 2,
+            "status": "CC_SHORT_PACKET"
+          }
+        ],
+        "methods": 12092,
+        "slots": {
+          "2": 1,
+          "3": 2
+        }
+      },
+      "display": ["output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1", "arm_release_ver: g13p0-01eac0, rk_so_ver: 10", "renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2", "offscreen_rgb=exact", "displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1", "root mounted, USB HID opened=2, monitor connected", "full=1 partial=79 uploaded=1537896 full_equivalent=122880000 span_ms=40841", "verified_frames=80 nonblack=80 verified_pixels=30720000 mismatches=0", "keyboard mode=scripted acknowledged=2 active=0", "submitted=80 presented=80 matched=80 discarded=0 contacts=1 acknowledged=3"],
+      "ep": [
+        [1, 1],
+        [1, 3],
+        [2, 1],
+        [2, 3]
+      ],
+      "first_interrupt": 63610,
+      "matches": ["matching deferred by IOUSBHostHIDDevice", "matching deferred by IOUSBHostHIDDevice", "deferred rematching count 2", "disk1s1 mount-complete volume ramdisk", "open by IOHIDEventDriver:", "open by IOHIDEventDriver:"],
+      "slot": [
+        [1, 2],
+        [2, 3]
+      ],
+      "system": {
+        "boot": {
+          "attr_ms": 57035,
+          "block_ms": 56513,
+          "bytes": 257024,
+          "el0": 0,
+          "failed": 0,
+          "irq_samples": 8429,
+          "last_ms": 116515,
+          "reads": 65,
+          "rootvnode": false,
+          "samples": 8468,
+          "search_ms": 46878,
+          "volume": "disk1s1",
+          "writes": 0
+        },
+        "counters": {
+          "IOBSDMountChange": [0, 0, 0, 0, 0],
+          "IOFindBSDRoot": [0, 0, 0, 0, 0],
+          "IOLockSleep": [0, 1, 0, 57117, 57117],
+          "IOLockSleepDeadline": [0, 0, 0, 0, 0],
+          "IOLockWakeup": [0, 1, 0, 57116, 57116],
+          "IORecursiveLockSleep": [0, 0, 0, 0, 0],
+          "IORecursiveLockSleepDeadline": [0, 0, 0, 0, 0],
+          "IOSleep": [0, 0, 0, 0, 0],
+          "IOSleepWithLeeway": [0, 0, 0, 0, 0],
+          "assert_wait": [0, 1, 8428, 57117, 57117],
+          "assert_wait_deadline": [0, 0, 126, 0, 0],
+          "assert_wait_deadline_with_leeway": [0, 0, 0, 0, 0],
+          "assert_wait_timeout": [0, 0, 0, 0, 0],
+          "assert_wait_timeout_with_leeway": [0, 0, 0, 0, 0],
+          "commandSleep": [0, 0, 5, 0, 0],
+          "commandSleepTime": [0, 0, 0, 0, 0],
+          "lck_mtx_sleep": [0, 1, 6, 57117, 57117],
+          "lck_mtx_sleep_deadline": [0, 0, 126, 0, 0],
+          "lck_rw_sleep": [0, 0, 0, 0, 0],
+          "lck_rw_sleep_deadline": [0, 0, 0, 0, 0],
+          "msleep": [0, 0, 126, 0, 0],
+          "msleep0": [0, 0, 0, 0, 0],
+          "msleep1": [0, 0, 0, 0, 0],
+          "semaphore_timedwait": [0, 0, 0, 0, 0],
+          "semaphore_wait": [0, 0, 0, 0, 0],
+          "semaphore_wait_deadline": [0, 0, 0, 0, 0],
+          "sleep": [0, 0, 0, 0, 0],
+          "sleepGate": [0, 0, 5, 0, 0],
+          "sleepGateTime": [0, 0, 0, 0, 0],
+          "spec_ioctl": [19, 0, 0, 57035, 57105],
+          "thread_block": [0, 0, 0, 0, 0],
+          "thread_block_parameter": [0, 0, 0, 0, 0],
+          "thread_set_pending_block_hint": [0, 0, 0, 0, 0],
+          "thread_wakeup_prim": [0, 1, 5779, 57116, 57116],
+          "thread_wakeup_thread": [0, 0, 10562, 0, 0],
+          "tsleep": [0, 0, 0, 0, 0],
+          "vfs_busy": [0, 0, 0, 0, 0],
+          "vfs_context_kernel": [0, 0, 0, 0, 0],
+          "vfs_devvp": [0, 0, 0, 0, 0],
+          "vfs_flags": [0, 0, 0, 0, 0],
+          "vfs_fsprivate": [0, 2, 0, 57110, 57113],
+          "vfs_get_statfs64": [0, 0, 0, 0, 0],
+          "vfs_getattr": [0, 0, 0, 0, 0],
+          "vfs_init_io_attributes": [0, 0, 0, 0, 0],
+          "vfs_isrdonly": [0, 0, 0, 0, 0],
+          "vfs_rootvnode": [0, 0, 0, 0, 0],
+          "vfs_setioattr": [0, 0, 0, 0, 0],
+          "vfs_statfs": [0, 0, 0, 0, 0],
+          "vfs_unbusy": [0, 0, 0, 0, 0],
+          "vfs_update_vfsstat": [0, 0, 0, 0, 0],
+          "vnode_get": [0, 1, 0, 57114, 57114],
+          "vnode_getattr": [0, 0, 0, 0, 0],
+          "vnode_lookup": [0, 0, 0, 0, 0],
+          "vnode_mount": [0, 0, 0, 0, 0],
+          "vnode_open": [0, 0, 0, 0, 0],
+          "vnode_put": [0, 0, 0, 0, 0],
+          "vnode_ref": [0, 0, 0, 0, 0],
+          "waitForMatchingService": [0, 0, 1, 0, 0],
+          "waitForService": [0, 0, 0, 0, 0],
+          "waitMatchIdle": [0, 0, 0, 0, 0],
+          "waitQuiet": [0, 0, 0, 0, 0],
+          "waitQuietTime": [0, 0, 0, 0, 0],
+          "wakeup": [0, 0, 0, 0, 0],
+          "wakeup_one": [0, 0, 0, 0, 0]
+        },
+        "entries": [
+          [46878, 0, "find", "IOFindBSDRoot"],
+          [57035, 1, "attr", "vfs_init_io_attributes"],
+          [57035, 1, "call", "spec_ioctl"],
+          [57042, 1, "call", "spec_ioctl"],
+          [57042, 1, "call", "spec_ioctl"],
+          [57042, 1, "call", "spec_ioctl"],
+          [57047, 1, "call", "spec_ioctl"],
+          [57047, 1, "call", "spec_ioctl"],
+          [57054, 1, "call", "spec_ioctl"],
+          [57062, 1, "call", "spec_ioctl"],
+          [57069, 1, "call", "spec_ioctl"],
+          [57076, 1, "call", "spec_ioctl"],
+          [57081, 1, "call", "spec_ioctl"],
+          [57084, 1, "call", "spec_ioctl"],
+          [57087, 1, "call", "spec_ioctl"],
+          [57090, 1, "call", "spec_ioctl"],
+          [57093, 1, "call", "spec_ioctl"],
+          [57100, 1, "call", "spec_ioctl"],
+          [57103, 1, "call", "spec_ioctl"],
+          [57104, 1, "call", "spec_ioctl"],
+          [57105, 1, "call", "spec_ioctl"],
+          [57109, 2, "return", "vfs_init_io_attributes"],
+          [57110, 2, "call", "vfs_fsprivate"],
+          [57113, 2, "call", "vfs_fsprivate"],
+          [57114, 2, "call", "vnode_get"],
+          [57114, 2, "return", "vnode_get"],
+          [57116, 2, "call", "IOLockWakeup"],
+          [57116, 2, "call", "thread_wakeup_prim"],
+          [57117, 2, "call", "IOLockSleep"],
+          [57117, 2, "call", "lck_mtx_sleep"],
+          [57117, 2, "call", "assert_wait"]
+        ],
+        "irq": {
+          "last_ms": 57117,
+          "other": 7205,
+          "same": 1
+        },
+        "stats": {
+          "alternate": 0,
+          "attr": 1,
+          "end_ms": 120588,
+          "events": 31,
+          "fail": 0,
+          "pending": 38,
+          "phase": 2,
+          "resumed": 0,
+          "same": 1,
+          "search": 1
+        },
+        "wait": {
+          "asserted": 1,
+          "get": 1,
+          "matched": 0,
+          "mutex": 1,
+          "open": 0,
+          "wakes": 16341
+        }
+      },
+      "trace_sha": "a6d8bf00e8d25e162e064dc86bdf3ae25ea7f2fb8ce25daa4656051aba18b88a",
+      "viewer": "00b806f0cfe2e931be6a444492dfc9b7003e2a269a537825c312a7fa0cffbbde  ./usb-panel.elf"
+    },
+    "queues": {
+      "after": {
+        "rx": {
+          "shadow": 9,
+          "used": 9
+        },
+        "tx": {
+          "shadow": 0,
+          "used": 0
+        }
+      },
+      "before": {
+        "rx": {
+          "shadow": 0,
+          "used": 0
+        },
+        "tx": {
+          "shadow": 0,
+          "used": 0
+        }
+      },
+      "late": {
+        "rx": {
+          "shadow": 9,
+          "used": 9
+        },
+        "tx": {
+          "shadow": 0,
+          "used": 0
+        }
+      }
+    },
+    "rx": "cycle",
+    "sent": 288,
+    "sources": {
+      "api.net": "eece0de2403264763ca5f96a0a2f707e306b28dbb43c4e9b8fd3c33a162a21f7",
+      "local.pcap": "60028e403abdd5298c475a077c12b56db3722cf6294bd3651c114ba02fafbd7e",
+      "peer": "542e4d95bc6de89da704f1e09ba3ef882784642832218ba9aabe9f1f1fc1b379",
+      "qmp.full": "5ce05d68f3357028a932f3aa09defba0d64146293e20e1454aec54c955694cb0"
+    },
+    "stalled": 1
+  }
+}

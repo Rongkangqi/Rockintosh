@@ -27,6 +27,7 @@ import check_cores
 import check_disk
 import check_sched
 import check_panel
+import check_panel_rx
 
 def check(ok, msg):
     if not ok:
@@ -170,3 +171,4 @@ if __name__=="__main__":
     check_disk.verify(args.build)
     check_sched.verify(args.build,args.inputs)
     check_panel.verify(args.build)
+    check_panel_rx.verify()

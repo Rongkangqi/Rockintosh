@@ -126,7 +126,7 @@ def verify_control(r):
           'other tag control')
 
 
-def verify_boot(r,mode,*,allow_irq_during_wait=False):
+def verify_boot(r,mode,*,allow_irq_during_wait=False,min_followup_ms=60000):
     verify_entries(r)
     stats,wait,irq,boot=r['stats'],r['wait'],r['irq'],r['boot']
     md=mode=='md'
@@ -156,7 +156,7 @@ def verify_boot(r,mode,*,allow_irq_during_wait=False):
     entries=r['entries']
     check(abs(entries[0][0]-boot['search_ms'])<=100 and
           abs(entries[1][0]-boot['attr_ms'])<=100 and
-          boot['last_ms']-entries[-1][0]>=60000,'cross-observer timing')
+          boot['last_ms']-entries[-1][0]>=min_followup_ms,'cross-observer timing')
     check(all(e[1]==2 or (e[1]==1 and e[2]=='call' and e[3] in ('spec_ioctl','thread_wakeup_prim'))
               for e in entries[2:]) and r['counters']['spec_ioctl'][0]>0,'attribute phase')
     tail=[('return',1)]

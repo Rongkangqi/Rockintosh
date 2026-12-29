@@ -61,8 +61,11 @@ def receive(data,peer,trace):
     return sent,len(seen),lengths
 
 
-def network(api):
-    ordered(api,['A1NET begin 42 7','A1API init api=7 x0=1 points=19','A1NET done '])
+def network(api,*,paired=True):
+    markers=['A1NET begin 42 7','A1NET done ']
+    if paired:
+        markers.insert(1,'A1API init api=7 x0=1 points=19')
+    ordered(api,markers)
     check(api.count('A1NET begin ')==api.count('A1NET done ')==1,'observer lifecycle')
     entries=re.findall(r'^A1NET count (\w+) (\d+) (\d+) (\d+)$',api,re.M)
     check(len(entries)==len(LABELS) and set(a for a,*_ in entries)==LABELS,'missing or duplicate counters')
