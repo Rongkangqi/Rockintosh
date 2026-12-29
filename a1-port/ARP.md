@@ -1,5 +1,7 @@
 # XNU 的 en0 与板载千兆网口
 
+[后续 USB ECM 测试](ECM.md)移除 PCI VirtIO 网卡后，使用同一套 Windows 对端与封装，另完成两轮各 320 次回显。下文仅统计 VirtIO 网卡实验。
+
 **两次独立启动，各完成 320 次 IPv4 回显。** Windows 与 A1 用一根千兆网线直连。板上的 Buildroot 负责实体 eth0，XNU 通过虚拟 VirtIO 网卡收发内层以太网帧。每次均在网络根卷挂载报错 45 后开始 Windows 测试。此时启动主流程停住，网络协议栈仍能回应。没有进入 macOS 用户空间，没有对外联网。
 
 [五组实验](arp.log) · [第二轮直连](arp-repeat.log) · [核验程序](check_arp.py) · [板端启动脚本](run-arp.sh)

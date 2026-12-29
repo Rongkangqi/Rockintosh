@@ -17,6 +17,7 @@ import check_hidpath
 import check_volume
 import check_network
 import check_arp
+import check_ecm
 import check_local
 import check_wire
 import check_loop
@@ -202,3 +203,4 @@ if __name__=="__main__":
     check_walk.verify(args.build)
     check_cycle.verify(args.build)
     check_arp.verify(args.build,args.inputs)
+    check_ecm.verify()

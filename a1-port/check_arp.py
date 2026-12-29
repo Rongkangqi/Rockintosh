@@ -17,6 +17,8 @@ import volume
 
 BASE=Path(__file__).resolve().parent
 MODES=('disk','bare','quiet','echo','wire')
+USB_MODES={'usb-echo':'echo','usb-disk':'disk','usb-single':'disk',
+           'usb-wire':'wire','usb-hid':'wire'}
 GUEST=bytes.fromhex('023576000001')
 OTHER=bytes.fromhex('023576000002')
 A=bytes([192,0,2,1])
@@ -125,12 +127,17 @@ def queue_counts(text,mode):
     return reads
 
 
-def collect(path):
+def collect(path,*,usb=False):
     def read(name):
         return (path/name).read_text(encoding='utf-8-sig',errors='replace')
-    mode,utc=read('control').split()
+    profile,utc=read('control').split()
+    if usb:
+        check(profile in USB_MODES,'expected USB profile')
+    mode=USB_MODES[profile] if usb else profile
     check(mode in MODES and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d',utc),'run mode')
-    check(read('rc').strip()=='124' and not read('err') and not read('stdout'),'expected timeout')
+    qmp=profile in ('usb-single','usb-hid')
+    check(read('rc').strip()=='124' and not read('err') and bool(read('stdout'))==qmp,
+          'expected timeout')
     serial=read('serial')
     check('Darwin Kernel Version 27.2.0' in serial and 'RELEASE_ARM64_VMAPPLE' in serial
           and not re.search(r'panic\(|^Linux version ',serial,re.M),'kernel')
@@ -161,11 +168,13 @@ def collect(path):
     check(read('peer').splitlines()==peer,'peer messages')
     pair=capture((path/'frames').read_bytes(),mode)
     api=read('net')
-    reads=queue_counts(api,mode)
+    # With USB Ethernet only the disk is allowed to use virtqueues.
+    reads=queue_counts(api,'disk' if usb else mode)
     check(api.splitlines()[-1]==f'reads {reads} writes 0 el0 0 back 0','disk and EL0')
     hits,elapsed=network(api,paired=False,capped=True)
     totals={k:int(n) for k,n in re.findall(r'^A1NET count (\w+) (\d+) ',api,re.M)}
-    check(all(hits.get(k) for k in ('ctrl_start','ctrl_attach','root_search','published')) and
+    required=('root_search',) if profile=='usb-disk' else ('ctrl_start','ctrl_attach','root_search','published')
+    check(all(hits.get(k) for k in required) and
           all(ts==sorted(ts) and ts[-1]<=elapsed for ts in hits.values()),'device and timing')
     if not is_disk:
         ordered(api,['A1NET hit '+k+' 1 ' for k in ['published','register','attach_bsd','eth_dl',
@@ -180,19 +189,22 @@ def collect(path):
         row['link']=dict(requests=pair[0],responses=pair[1],physical_packets=phys,
                          replies=loop.COUNT,bytes_each=loop.TOTAL,rejected=1,
                          errors=0,addresses_after=0,routes_after=0)
-    validate(mode,row)
-    return mode,row
+    validate(profile,row)
+    return profile,row
 
 
-def validate(mode,row):
+def validate(profile,row):
+    mode=USB_MODES.get(profile,profile)
     check(mode in MODES,'profile')
     rx,tx,error=PROFILES[mode]
     disk=mode=='disk'
     expected=dict.fromkeys(HOOKS,0 if disk else 1)
-    expected['published']=1 if disk else 2
+    expected['published']=0 if profile=='usb-disk' else (1 if disk else 2)
     for k in ('packet_in','mbuf_rcvif','if_input_ext','eth_demux'):
         expected[k]=rx
     expected.update(arp_in=int(rx>0),if_output_raw=min(2,tx))
+    check(isinstance(row,dict) and 'ms' in row and ('link' in row)==(mode=='wire'),
+          'trial fields or link profile')
     ms=row['ms']
     check(type(ms) is int and 101000<=ms<=109000,'duration')
     result=dict(reads=65 if disk else 37,writes=0,el0=0,apfs=disk,error=error,
