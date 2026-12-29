@@ -109,7 +109,7 @@ build/loop.cpio: loop-init.c | build
 build/loop-peer.elf: wire_peer.c loop-peer.h | build
 	$(CC) -DA1_LOOP -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
 
-build/hdmi-input.elf: hdmi-input.c | build
+build/hdmi-input.elf: hdmi-input.c rx-common.h | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
 
 build/model.elf: virt.S a1vm.h | build
@@ -151,6 +151,22 @@ build/local.elf: VIEW_FLAGS=-DA1_FOCUS -DA1_LOCAL
 build/local.elf: focus.h
 MALI_LIB ?= $(SDK)/external/libmali/lib/aarch64-linux-gnu/libmali-bifrost-g52-g13p0-wayland-gbm.so
 GL_HEADERS ?= /usr/include
+RGA_DIR ?= $(SDK)/external/linux-rga
+RGA_LIB ?= ./librga.so.2
+RGA_FLAGS := -I$(RGA_DIR)/im2d_api -I$(RGA_DIR)/include -Ibuild/rga -Wall -Wextra -Werror -O2 -Wl,--allow-shlib-undefined
+build/rga/linux/dma-heap.h: $(SDK)/kernel/include/uapi/linux/dma-heap.h | build
+	mkdir -p build/rga/linux
+	cp $< $@
+
+build/raster-test.elf: raster-test.c raster-bars.h raster.h $(RGA_LIB) build/rga/linux/dma-heap.h
+	$(CC) $(RGA_FLAGS) -o $@ $< $(RGA_LIB)
+
+build/rx-view.elf: screen.c rx-view.h rx-common.h raster.h raster-bars.h $(RGA_LIB) $(WL_LIB) build/rga/linux/dma-heap.h build/screen/.generated
+	$(CC) $(RGA_FLAGS) -DA1_RX -Ibuild/screen -Wno-unused-parameter -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(RGA_LIB)
+
+build/raster-panel.elf: screen.c raster.h raster-panel.h screen_io.h focus.h $(RGA_LIB) $(WL_LIB) build/rga/linux/dma-heap.h build/screen/.generated
+	$(CC) $(RGA_FLAGS) -DA1_RGA -DA1_LOCAL -DA1_FOCUS -DA1_USB_WAIT -DA1_KEYS -DA1_QUAD -Ibuild/screen -Wno-unused-parameter -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(RGA_LIB)
+
 build/usb-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT
 build/key-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS
 build/quad-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS -DA1_QUAD

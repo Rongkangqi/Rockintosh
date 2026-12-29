@@ -49,6 +49,8 @@ HDMI 显示器接入并被 Weston 枚举后可试 `sh run-screen.sh probe HDMI-A
 
 ## HDMI 输入的无信号检查
 
+后续新增[基于 RGA 的预览](RASTER.md)，在 DSI-1 上实测两种 NV12 测试图以及无信号时禁止启动采集的行为。有线输入尚未验证。
+
 [板端程序](hdmi-input.c)针对本机的 v4l-subdev2 与 video0，运行前核对 RK628 和 RKCIF 的名称。它使用 V4L2 的 [VIDIOC_TRY_FMT](https://www.kernel.org/doc/html/latest/userspace-api/media/v4l/vidioc-g-fmt.html) 试探 NV12 格式，并比较前后的活动格式。不设置 EDID、不设置采集格式、不开始视频流。设备名或编号有变动时退出。
 
 [两次实测](hdmi-input.log)中，接收端在没有 5V 时返回了两个校验通过的 EDID 块。首个详细时序为 1920×1080、148.5 MHz，CTA 扩展有 7 个视频描述和 1 个音频描述，含 VIC 4 和 VIC 16。这里只读取接收芯片向信号源声明的能力。SDK 的 rk628_csi_g_edid 在读期间临时切换 EDID 访问通道，程序在检测到输入端有 5V 时跳过读取。

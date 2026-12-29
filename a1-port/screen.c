@@ -18,7 +18,7 @@
 #include "xdg.h"
 #include "present.h"
 #include "output.h"
-#ifndef A1_MENU
+#if !defined(A1_MENU) && !defined(A1_RX)
 #include "screen_io.h"
 #endif
 
@@ -38,7 +38,7 @@ static struct xdg_wm_base *wm;
 static struct zxdg_output_manager_v1 *manager;
 static struct wp_presentation *present;
 static struct wl_surface *surface;
-#ifndef A1_MENU
+#if !defined(A1_MENU) && !defined(A1_RX)
 static struct wl_touch *touch;
 static struct area box;
 static int live,probe,configured,pending,matched_this,attached,enabled,drag;
@@ -59,7 +59,9 @@ static int64_t ms(void) {
     clock_gettime(CLOCK_MONOTONIC,&t);
     return t.tv_sec*1000LL+t.tv_nsec/1000000;
 }
-#ifdef A1_MENU
+#ifdef A1_RX
+static void caps(void *d,struct wl_seat *seat,uint32_t flags) {}
+#elif defined(A1_MENU)
 static void caps(void *d,struct wl_seat *seat,uint32_t flags);
 #else
 static void end_drag(void) {
@@ -176,7 +178,9 @@ static void dropped(void *d,struct wp_presentation_feedback *f) {
     pending=0; ++discarded; wp_presentation_feedback_destroy(f);
 }
 static const struct wp_presentation_feedback_listener feedback={sync_out,on_screen,dropped};
-#ifdef A1_MENU
+#ifdef A1_RX
+#include "rx-view.h"
+#elif defined(A1_MENU)
 #include "menu.h"
 #else
 static int hid_ready(const char *path) {
@@ -210,6 +214,8 @@ static int hid_ready(const char *path) {
 }
 #ifdef A1_GPU
 #include "mali.h"
+#elif defined(A1_RGA)
+#include "raster-panel.h"
 #else
 static void draw(uint32_t *dest,const uint32_t *src,int sw,int sh) {
     if (sw==target->w && sh==target->h) {
@@ -260,6 +266,8 @@ int main(int argc,char **argv) {
     int sw=wide?1280:480,sh=wide?720:800;
 #ifdef A1_GPU
     check(!strcmp(argv[2],"DSI-1") || !strcmp(argv[2],"HDMI-A-1"),"output");
+#elif defined(A1_RGA)
+    check(!strcmp(argv[2],"DSI-1"),"RGA onboard panel");
 #elif defined(A1_LOCAL)
     check(!wide && !strcmp(argv[2],"DSI-1"),"onboard panel");
 #endif
@@ -423,14 +431,18 @@ int main(int argc,char **argv) {
         check(n>=0 && !(p.revents&(POLLERR|POLLHUP|POLLNVAL)),"Weston link");
         if (n>0 && wl_display_dispatch(disp)<0) { if (!done) check(0,"dispatch"); }
     }
-#ifdef A1_GPU
+#if defined(A1_GPU) || defined(A1_RGA)
     for (int i=0;pending && i<12;i++) {
         if (wl_display_dispatch_pending(disp)<0) break;
         if (!pending) break;
         wl_display_flush(disp);
         if (poll(&p,1,25)>0 && wl_display_dispatch(disp)<0) break;
     }
+#ifdef A1_GPU
     gpu_close();
+#else
+    raster_finish();
+#endif
 #endif
     end_drag();
 #ifdef A1_FOCUS

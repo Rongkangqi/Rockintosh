@@ -4,6 +4,7 @@
 
 | 路径 | 实机进度 |
 |---|---|
+| RGA 与 HDMI 输入预览 | RGA 处理两轮 XNU 启动画面，板载屏确认呈现 153 帧。另测 720p 和 1080p NV12 测试图，HDMI 输入未接线 |
 | 4 GiB 显示和输入 | 单核下已验证 eMMC、DSI 双画幅和合成键鼠。四核 4 GiB 启动至 APFS 挂载，USB 输入就绪超时 |
 | 高地址内存与磁盘 | XNU 识别 4 GiB。另一次把全部 1 GiB 主内存移到 4 GiB 地址以上，经高地址 VirtIO 队列完成 65 次读取，成功挂载恢复卷 |
 | DSI 启动菜单 | 通过程序模拟板载键选择自检，两轮 XNU 均挂载 APFS，共呈现 156 帧，10 个合成事件进入内核分发。真人按键待测 |
@@ -37,6 +38,7 @@
 ## 从源码开始
 
 * [硬件测试、源码构建与恢复](a1-port/README.md)
+* [RGA 缩放、色彩转换与 HDMI-IN 预览](a1-port/RASTER.md)
 * [4 GiB 板载屏菜单与四核对照](a1-port/QUAD.md)
 * [双核、四核 XNU 的启动计时与 APFS 挂载](a1-port/TIMING.md)
 * [XNU 内存容量与 64 位磁盘队列地址](a1-port/HIGHMEM.md)

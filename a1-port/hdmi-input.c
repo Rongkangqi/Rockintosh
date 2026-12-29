@@ -12,27 +12,7 @@
 #include <linux/videodev2.h>
 #include <linux/v4l2-subdev.h>
 
-static int ctl(int fd,unsigned long op,void *arg) {
-    int rc;
-    do rc=ioctl(fd,op,arg); while (rc<0 && errno==EINTR);
-    return rc;
-}
-static void require(int value,const char *name) {
-    if (!value) { fprintf(stderr,"failed=%s\n",name); exit(2); }
-}
-static int power(int fd) {
-    struct v4l2_control c={.id=V4L2_CID_DV_RX_POWER_PRESENT};
-    require(!ctl(fd,VIDIOC_G_CTRL,&c),"rx-power");
-    return !!(c.value&1);
-}
-static int identity(const char *path,const char *expected) {
-    FILE *f=fopen(path,"r");
-    char name[96];
-    if (!f) return 0;
-    int same=fgets(name,sizeof name,f) && !strcmp(name,expected);
-    fclose(f);
-    return same;
-}
+#include "rx-common.h"
 static void caps(int sub) {
     unsigned char buf[256]={0};
     struct v4l2_edid ed={.pad=0,.blocks=2,.edid=buf};
@@ -64,20 +44,6 @@ static void caps(int sub) {
     printf("edid_blocks=2 checksums=2 first_dtd=%ux%u pixel_khz=%u cta_video=%d cta_audio=%d\n",
            w,h,(buf[54]+256*buf[55])*10u,vics,audio);
     printf("cta_vic4=%d cta_vic16=%d\n",v4,v16);
-}
-static struct v4l2_dv_timings timings(int sub) {
-    struct v4l2_dv_timings t={0};
-    if (ctl(sub,VIDIOC_SUBDEV_QUERY_DV_TIMINGS,&t)<0) {
-        require(errno==ENOLINK || errno==ENOLCK || errno==ERANGE || errno==ENODATA,"query");
-        memset(&t,0,sizeof t);
-    }
-    require(t.type==V4L2_DV_BT_656_1120,"standard");
-    return t;
-}
-static void active(int video,struct v4l2_format *f) {
-    memset(f,0,sizeof *f);
-    f->type=V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE;
-    require(!ctl(video,VIDIOC_G_FMT,f),"active-format");
 }
 static int trial(int video,unsigned width,unsigned height) {
     struct v4l2_format f={.type=V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE};

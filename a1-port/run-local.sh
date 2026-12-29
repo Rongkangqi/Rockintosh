@@ -21,6 +21,8 @@ case "$1" in
     quad-focus) runs=focus; gpu=3 ;;
     large) runs='scripted plain'; gpu=4 ;;
     large-focus) runs=focus; gpu=4 ;;
+    raster) runs='scripted plain'; gpu=5 ;;
+    raster-focus) runs=focus; gpu=5 ;;
     once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
     gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
@@ -63,12 +65,19 @@ elif [ "$gpu" = 2 ]; then
         files="$files usb-panel.elf panel-test.args usb-wide.args usb-panel.sha"
     fi
 elif [ "$gpu" -ge 3 ]; then
-    test -c /dev/mali0
+    if [ "$gpu" = 5 ]; then
+        test -c /dev/rga && test -c /dev/dma_heap/system || exit 3
+        test "$(sha256sum /usr/lib/librga.so.2 | cut -d' ' -f1)" = 8b8e08c123accbeaf0039d716e903e4cd70398a309d1263261fa19d4a2b7ff7f
+    else
+        test -c /dev/mali0
+    fi
     test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
     if pidof input-qemu index-qemu >/dev/null; then exit 3; fi
     if [ "$gpu" = 3 ]; then
         files="$files quad-panel.elf index-qemu smp/smp4.bin quad.adt quad.args quad-wide.args quad.sha"
         if [ "$runs" != focus ]; then files="$files quad-hid.so core-watch.so"; fi
+    elif [ "$gpu" = 5 ]; then
+        files="$files raster-panel.elf high.adt large.args large-wide.args raster.sha"
     else
         files="$files quad-panel.elf high.adt large.args large-wide.args large.sha"
     fi
@@ -104,6 +113,7 @@ if [ "$gpu" = 3 ]; then
     else cat "$scratch/quad.sha" >>"$scratch/local.sha"; fi
 fi
 if [ "$gpu" = 4 ]; then cat "$scratch/large.sha" >>"$scratch/local.sha"; fi
+if [ "$gpu" = 5 ]; then cat "$scratch/raster.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 2 ]; then
     if [ "$keys" = 1 ]; then cat "$scratch/key-panel.sha" >>"$scratch/local.sha"
@@ -122,7 +132,8 @@ sync "$scratch/root.img"
     if [ "$gpu" = 1 ]; then chmod 500 gpu.elf; ./gpu.elf check; fi
     if [ "$gpu" = 2 ]; then chmod 500 usb-panel.elf; ./usb-panel.elf check; fi
     if [ "$gpu" = 3 ]; then chmod 500 index-qemu; fi
-    if [ "$gpu" -ge 3 ]; then chmod 500 quad-panel.elf; ./quad-panel.elf check; fi
+    if [ "$gpu" = 5 ]; then chmod 500 raster-panel.elf; ./raster-panel.elf check
+    elif [ "$gpu" -ge 3 ]; then chmod 500 quad-panel.elf; ./quad-panel.elf check; fi
 )
 if [ "$1" = once ]; then
     # Transfer cleanup ownership only once the init script has been installed.

@@ -48,9 +48,10 @@ case "$gpu:$display:$profile" in
         if [ "$mode" = scripted ]; then
             set -- "$@" -plugin ./quad-hid.so -plugin ./core-watch.so
         fi ;;
-    4:DSI-1:*)
+    4:DSI-1:*|5:DSI-1:*)
         test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
         viewer=./quad-panel.elf; args=large.args; tree=high.adt; ram=4672
+        if [ "$gpu" = 5 ]; then viewer=./raster-panel.elf; fi
         layout=highmem=on,highmem-mmio=off,highmem-ecam=off,highmem-redists=off
         if [ "$profile" = plain ]; then shape=wide; args=large-wide.args; set -- -plugin ./hid.so; fi ;;
     *) exit 2 ;;

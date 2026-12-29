@@ -1,0 +1,60 @@
+trial=1
+input=xrgb size=480x800 stride=480 output=480x800 frames=8 pixels=2747520 peak=0 bad=0
+input=xrgb size=1280x720 stride=1280 output=480x270 frames=8 pixels=915840 peak=0 bad=0
+input=nv12 size=1280x720 stride=1344 output=480x270 frames=8 pixels=915840 peak=2 bad=0
+input=nv12 size=1920x1080 stride=1920 output=480x270 frames=8 pixels=915840 peak=2 bad=0
+rga_sync=32 query=2 errors=0
+trial=2
+input=xrgb size=480x800 stride=480 output=480x800 frames=8 pixels=2747520 peak=0 bad=0
+input=xrgb size=1280x720 stride=1280 output=480x270 frames=8 pixels=915840 peak=0 bad=0
+input=nv12 size=1280x720 stride=1344 output=480x270 frames=8 pixels=915840 peak=2 bad=0
+input=nv12 size=1920x1080 stride=1920 output=480x270 frames=8 pixels=915840 peak=2 bad=0
+rga_sync=32 query=2 errors=0
+layout=7 payload=8 stream=0
+input=absent power=0 stream=0
+probe_exit=3
+rga_api version 1.10.1_[0]
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+source=pattern size=1280x720 stride=1344 submitted=8 presented=8 matched=8 discarded=0 pending=0
+rga_api version 1.10.1_[0]
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+source=pattern size=1920x1080 stride=1920 submitted=8 presented=8 matched=8 discarded=0 pending=0
+tainted=0
+---
+offline ok
+geometry ok
+geometry ok
+launch=scripted
+offline=lo stdin=null no_new_privs=1 offset=5
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1
+rga_api version 1.10.1_[0]
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, USB HID opened=2, monitor connected
+device=rga heap=system blits=76 verified=76 flat=29184000 edges=0 margins=0 lit=106704
+keyboard mode=scripted acknowledged=2 active=0
+submitted=76 presented=76 matched=76 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=4324 user=0 back=0 svc=0 plugin=1 reports=702
+key=2 pointer=3 driver=5 service=5 finished=1
+pages16k=262144
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=66
+volatile=removed
+launch=plain
+offline=lo stdin=null no_new_privs=1 offset=71
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=1280x720 area=0,265,480,270 mode=scripted seat_touch=1
+rga_api version 1.10.1_[0]
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, USB HID opened=2, monitor connected
+device=rga heap=system blits=77 verified=77 flat=9944550 edges=34650 margins=19588800 lit=13552
+keyboard mode=scripted acknowledged=2 active=0
+submitted=77 presented=77 matched=77 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=4558 user=0 back=0 svc=0 plugin=1 reports=752
+key=2 pointer=3 driver=5 service=5 finished=1
+pages16k=262144
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=68
+volatile=removed
+integrity=verified
+cleanup=verified

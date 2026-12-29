@@ -37,6 +37,7 @@ import check_menu
 import check_highmem
 import check_timing
 import check_quad
+import check_raster
 
 def check(ok, msg):
     if not ok:
@@ -190,3 +191,4 @@ if __name__=="__main__":
     check_highmem.verify(args.build,args.inputs)
     check_timing.verify()
     check_quad.verify(args.build,args.inputs)
+    check_raster.verify(args.build)
