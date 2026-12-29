@@ -10,6 +10,12 @@
 
 保留原始内核，启动参数只有 `-v serial=3 rd=disk1s1` 或 `-v serial=3 rd=en0`。后者触发网络根设备流程。原设备树的 `/chosen/bootp-response` 是 300 个零字节。测试版填入同长度的合成 BOOTP 应答，客体使用 192.0.2.1/24，测试端为 192.0.2.2。地址仅在测试帧中使用。没有 DHCP 租约、可用网关或网络根镜像。
 
+## 为什么磁盘启动还缺一步
+
+Apple 公开的 [IONetworkStack::interfacePublished](https://github.com/apple-oss-distributions/IONetworkingFamily/blob/main/IONetworkStack.cpp#L405-L427) 把新接口放入等待命名的集合。常规用户态路径可见 configd 的 [InterfaceNamer 选择单元号](https://github.com/apple-oss-distributions/configd/blob/main/Plugins/InterfaceNamer/ifnamer.c#L2542-L2552) 和 [提交注册请求](https://github.com/apple-oss-distributions/configd/blob/main/Plugins/InterfaceNamer/ifnamer.c#L1164-L1186)。网络根设备分支则会在内核内主动注册接口，同时把该设备标为网络根。当前没有看到这条分支能继续选择本地磁盘根卷。
+
+本轮磁盘启动没有进入 EL0。[恢复盘清单](inventory.log)显示有 SystemConfiguration 框架，但没有发现独立的 configd、启动配置或 InterfaceNamer 同名文件。目录检查无法排除功能被静态编入其他组件，也不能据此判断内核在进入用户态之前停下的原因。下一步要单独验证磁盘启动的用户进程和接口命名服务。
+
 ## 同盘对照
 
 DshanPi A1 运行原 Buildroot 6.1.75、QEMU 11.1.4、单核 TCG、1792 MiB 内存。六次都挂接同一只读 GPT 恢复盘，PCI 插槽 1 为 xHCI，2 为网卡，3 为 VMApple 块设备。每轮上限 105 秒。表中的 RX 和 TX 以客体为准，包含 ARP。

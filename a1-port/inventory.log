@@ -3,6 +3,13 @@ listed /sbin/launchd bytes=1319360
 listed /usr/lib/dyld bytes=2965824
 listed /bin/sh bytes=133808
 listed /usr/local/bin/restored_external bytes=5500032
+listed /System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration bytes=2040160
 no exact basename WindowServer
 no exact basename loginwindow
 no exact basename Finder
+no exact basename configd
+no exact basename com.apple.configd.plist
+no exact basename InterfaceNamer.bundle
+no exact basename InterfaceNamer
+no exact basename ifconfig
+no exact basename ipconfig

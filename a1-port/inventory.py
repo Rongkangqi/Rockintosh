@@ -9,8 +9,10 @@ from handoff import check
 import recovery
 
 PRESENT = {'sbin/launchd':1319360, 'usr/lib/dyld':2965824,
-           'bin/sh':133808, 'usr/local/bin/restored_external':5500032}
-ABSENT = ('WindowServer','loginwindow','Finder')
+           'bin/sh':133808, 'usr/local/bin/restored_external':5500032,
+           'System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration':2040160}
+ABSENT = ('WindowServer','loginwindow','Finder','configd','com.apple.configd.plist',
+          'InterfaceNamer.bundle','InterfaceNamer','ifconfig','ipconfig')
 
 
 def directory(image,tool):

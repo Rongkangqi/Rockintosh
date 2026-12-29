@@ -3,9 +3,11 @@ from copy import deepcopy
 import json
 import struct
 import unittest
+from unittest.mock import patch
 
 import check_arp as a
 import check_loop as loop
+import inventory
 
 HEADER=bytes.fromhex('d4c3b2a10200040000000000000000000000010001000000')
 
@@ -23,6 +25,17 @@ class Arp(unittest.TestCase):
     def setUp(self):
         self.first=HEADER+record(a.ANNOUNCE)
         self.pair=self.first+record(a.ASK)+record(a.REPLY)
+
+    def test_network_userspace_names(self):
+        entries={k:dict(Size=str(v),Mode='-rwxr-xr-x') for k,v in inventory.PRESENT.items()}
+        entries['usr/local/bin/configdarwinbootargs']={}
+        with patch.object(inventory,'directory',return_value=('test',entries)):
+            self.assertIn('no exact basename configd',inventory.inventory(None,None))
+            for name in ('usr/libexec/CONFIGD','System/Library/SystemConfiguration/InterfaceNamer.bundle',
+                         'System/Library/LaunchDaemons/com.apple.configd.plist','sbin/ifconfig'):
+                entries[name]={}
+                self.assertRaises(ValueError,inventory.inventory,None,None)
+                del entries[name]
 
     def test_empty_and_announce(self):
         for mode in ('disk','bare'):

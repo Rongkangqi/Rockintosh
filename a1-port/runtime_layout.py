@@ -234,7 +234,7 @@ def collect(image,tool):
             auto.append(resolve(entries,program))
     check(sorted(auto)==list(ROOTS[2:]),'RunAtLoad inventory changed')
     check(not {p.rsplit('/',1)[-1].lower() for p in entries} &
-          {s.lower() for s in inventory.ABSENT},'desktop inventory changed')
+          {s.lower() for s in inventory.ABSENT},'restore inventory changed')
     cache={}
     def lookup(name):
         if name not in cache:
