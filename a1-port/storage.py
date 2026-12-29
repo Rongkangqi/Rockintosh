@@ -33,6 +33,18 @@ usb_xhci_queue_event
 usb_xhci_port_reset
 """
 
+INPUT_EVENTS = EVENTS + """usb_set_addr
+usb_set_config
+usb_set_interface
+usb_desc_config
+usb_desc_device
+usb_desc_string
+input_event_key_qcode
+input_event_abs
+input_event_sync
+usb_xhci_xfer_nak
+"""
+
 SECTOR = 512
 COUNT = 65536
 FIRST, LENGTH = 2048, 61440
@@ -121,6 +133,14 @@ def root_args(size):
     return bytes(args)
 
 
+def input_args(size):
+    # Single-user boot on the empty HFS+ test disk starts deferred matching.
+    args = bytearray(virt_tree.args_for_panel(size))
+    command = b'-v -s serial=3 rd=disk0s1\0'
+    args[0x6c:0x6c+len(command)] = command
+    return bytes(args)
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('inputs', type=Path)
@@ -138,6 +158,8 @@ if __name__ == '__main__':
     (args.out / 'pci.adt').write_bytes(tree)
     (args.out / 'pci.args').write_bytes(virt_tree.args_for_panel(len(tree)))
     (args.out / 'hfs.args').write_bytes(root_args(len(tree)))
+    (args.out / 'io.args').write_bytes(input_args(len(tree)))
+    (args.out / 'events.ctl').write_bytes(INPUT_EVENTS.encode('ascii'))
     (args.out / 'events').write_bytes(EVENTS.encode('ascii'))
     name = 'empty' if args.empty_hfs else 'probe'
     (args.out / (name+'.img')).write_bytes(disk)

@@ -1,6 +1,6 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
-测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。A53 原生路径停在首次指针认证请求。板上 QEMU 路径已由 XNU 选定 disk0s1 并挂载空的 HFS+ 测试卷。尚无 macOS 用户空间、桌面或可刷机镜像。详见 [XNU 启动与显示](BOOT.md) 和 [PCIe、USB 与根卷实测](STORAGE.md)。下文为独立的基础实验和离线结构检查。
+测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。A53 原生路径停在首次指针认证请求。板上 QEMU 路径分别挂载了空的 HFS+ 测试卷和 Apple 的 APFS 恢复内存盘。尚未启动 macOS 用户空间或桌面，没有可刷机镜像。详见 [XNU 启动与显示](BOOT.md)、[PCIe 与根卷](STORAGE.md)、[恢复盘、USB 输入与板载无线实测](DEVICES.md)。下文为独立的基础实验和离线结构检查。
 
 ## 实机结果
 

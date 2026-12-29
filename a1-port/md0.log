@@ -1,0 +1,26 @@
+# DshanPi A1, Buildroot 6.1.75, QEMU 11.1.4, 26B131 restore disk loaded in guest memory
+# Excerpts in stream order. HID identifiers and pointers omitted.
+# Original SHA256 8b036f950d1f598ef42c91f23f6267670b56551fd25948ec731633d6e834a87e  guest.serial
+3d401fb2363abf6c44b0cbc00be3f2fcd7dde23ac249d3418df6696e9facba50  recovery/md.adt
+11213a6c359f65b525dc35eb38c4cc7c002b5c2aec079e7db52433248842cacd  recovery/md.args
+884bddbca14204ffdae145af2628dafdeb727f825c1e08baca1fba3e1e89c5cf  recovery/restore.img
+[guest]
+[VIRT] EL1 entry 65ed0480
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+no external trust caches found (segment length is zero)
+Added memory device md0/rmd0 (03000000/15000000) at <ptr> for 0000000016400000
+BSD root: md0, major 3, minor 0
+container_rootmount:2626: boot from ramdisk /dev/md0
+dev_init:299: md0 device_handle block size 512 block count 729088 features 0 internal
+nx_mount:1181: md0 initializing cache w/hash_size 1024 and cache size 4096
+nx_mount:1506: md0 checkpoint search: largest xid 8, best xid 8 @ 3
+nx_mount:1533: md0 stable checkpoint indices: desc 2 data 3
+fs_lookup_root_snapshot_name:375: md0s1 failed to get root-snapshot-name from DT
+apfs_find_named_root_snapshot_xid:2153: md0s1 failed to retrieve default root snapshot xid: No such file or directory (2)
+apfs_find_named_root_snapshot_xid:2191: md0s1 The global payload bytes pointer is NULL
+apfs_vfsop_mount:2914: md0s1 failed to find named root snapshot: Need authenticator (81)
+apfs_log_op_with_proc:3290: md0s1 mounting volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+apfs_vfsop_mount:3017: md0s1 fs iokit node was not found
+nx_volume_group_update:706: md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+apfs_log_op_with_proc:3290: md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+"AppleVPKeyStore":pid:0,:32: safe xART is supported

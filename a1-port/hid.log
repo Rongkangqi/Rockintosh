@@ -1,0 +1,71 @@
+# DshanPi A1, Buildroot 6.1.75, QEMU 11.1.4, empty HFS+ and isolated USB network
+# Excerpts in stream order. HID identifiers and pointers omitted.
+# Original SHA256 f23192e1896f086684ff9b49d69c2755c9430f8cb6e3be0c55e292a322cc0658  guest.serial
+# Original SHA256 c95aa37c5b210db6a1fcd84de2ba3e4052c14ecdf59a860fe4ff26b376b484c6  device.trace
+# Original SHA256 1f182d464d578f031eceb3c9c16955ecde8eb50d6ca3c852528a1705561a5954  input.qmp
+# Original SHA256 653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc  local.pcap
+# Isolated packet capture size in bytes 24
+[guest]
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+RNDIS/QEMU USB Network Device(<id>): matching deferred by AppleUSBCDCCompositeDevice
+IOUSBHostInterface(<id>): matching deferred by IOUSBHostHIDDevice
+IOUSBHostInterface(<id>): matching deferred by IOUSBHostHIDDevice
+deferred rematching count 3
+hfs: mounted A1EMPTY on device b(1, 1)
+000114.197419 AppleUSBECMControl::allocateResources: returning 1, INT EP 0x81
+IOUSBHostHIDDevice:<id> open by IOHIDEventDriver:<id> (0x0)
+IOUSBHostHIDDevice:<id> open by IOHIDEventDriver:<id> (0x0)
+[QEMU trace]
+usb_xhci_slot_address slotid 1, port 1
+usb_xhci_ep_enable slotid 1, epid 1
+usb_xhci_slot_address slotid 2, port 4
+usb_xhci_ep_enable slotid 2, epid 1
+usb_xhci_slot_address slotid 3, port 2
+usb_xhci_ep_enable slotid 3, epid 1
+usb_xhci_slot_address slotid 4, port 3
+usb_xhci_ep_enable slotid 4, epid 1
+usb_set_config dev 1, config 1, ret 0
+usb_set_config dev 4, config 1, ret 0
+usb_set_config dev 3, config 1, ret 0
+usb_xhci_ep_enable slotid 1, epid 3
+usb_xhci_ep_enable slotid 1, epid 4
+usb_set_config dev 2, config 1, ret 0
+usb_xhci_ep_enable slotid 4, epid 3
+usb_xhci_ep_enable slotid 3, epid 3
+usb_xhci_ep_enable slotid 2, epid 3
+input_event_key_qcode con -1, key qcode shift, down 1
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 926, ER_TRANSFER, CC_SUCCESS, p <ptr>, s 0x01000000, c 0x03038000
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 927, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000008, c 0x02038000
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 928, ER_TRANSFER, CC_SUCCESS, p <ptr>, s 0x01000000, c 0x03038000
+input_event_key_qcode con -1, key qcode shift, down 0
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 999, ER_TRANSFER, CC_SUCCESS, p <ptr>, s 0x01000000, c 0x03038000
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 1000, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000008, c 0x02038000
+input_event_abs con -1, axis x, value 0x1450
+input_event_abs con -1, axis y, value 0x170c
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 6
+usb_xhci_queue_event v 0, idx 50, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000002, c 0x04038001
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 51, ER_TRANSFER, CC_SUCCESS, p <ptr>, s 0x01000000, c 0x03038001
+input_event_abs con -1, axis x, value 0x4a38
+input_event_abs con -1, axis y, value 0x5208
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 6
+usb_xhci_queue_event v 0, idx 198, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000002, c 0x04038001
+usb_xhci_xfer_success <ptr>: len 8
+usb_xhci_queue_event v 0, idx 199, ER_TRANSFER, CC_SUCCESS, p <ptr>, s 0x01000000, c 0x03038001
+[QMP]
+{"return": {}, "id": "ready"}
+{"return": [{"index": 2, "name": "QEMU HID Tablet", "current": true, "absolute": true}], "id": "check"}
+{"return": {}, "id": "shift_down"}
+{"return": {}, "id": "shift_up"}
+{"return": {}, "id": "pos1"}
+{"return": {}, "id": "pos2"}
+{"return": {}, "id": "quit"}

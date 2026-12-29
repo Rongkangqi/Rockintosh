@@ -10,6 +10,14 @@ usb-test.*/
 usb-run/
 trial.*/
 *.hfs
+*.ko
+*.pcap
+*.qmp
+*.config.gz
+radio-build/
+recovery/
+RestoreRamDisk
+RestoreTrustCache
 work/
 storage/
 *.dmg

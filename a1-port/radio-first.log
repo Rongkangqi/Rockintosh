@@ -1,0 +1,19 @@
+# Buildroot Linux, temporary MT7921E modules, passive scan.
+WIFI_MT7961_patch_mcu_1_2_hdr.bin: OK
+WIFI_RAM_CODE_MT7961_1.bin: OK
+mt76-connac-lib.ko: OK
+mt76.ko: OK
+mt7921-common.ko: OK
+mt7921e.ko: OK
+loaded mt76
+loaded mt76-connac-lib
+loaded mt7921-common
+loaded mt7921e
+driver=mt7921e interface=wlp1s0
+	type managed
+	wiphy 0
+	txpower 3.00 dBm
+Not connected.
+passive scan completed, BSS=16 2GHz=10 5GHz=6
+Not connected.
+cleanup rc=0 tainted=0
