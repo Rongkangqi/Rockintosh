@@ -27,8 +27,26 @@ case "$gpu:$display:$profile" in
     0:DSI-1:*) ;;
     1:DSI-1:scripted|1:DSI-1:focus) viewer=./gpu.elf ;;
     1:DSI-1:plain|1:HDMI-A-1:focus) viewer=./gpu.elf; shape=wide; args=wide-msi.args ;;
+    2:DSI-1:scripted|2:DSI-1:focus) viewer=./usb-panel.elf; args=panel-test.args ;;
+    2:DSI-1:plain)
+        # Second USB diagnostic uses a wide guest. Observe both synthetic sessions.
+        viewer=./usb-panel.elf; shape=wide; args=usb-wide.args
+        set -- -plugin ./hid.so ;;
     *) exit 2 ;;
 esac
+if [ "$gpu" = 2 ]; then
+    slot=2
+    set -- "$@" -device usb-kbd,bus=xhci.0,port=2 -device usb-tablet,bus=xhci.0,port=3
+else
+    slot=3
+    set -- "$@" -netdev hubport,id=a1nic,hubid=51 \
+        -device virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01,x-a1-order=on
+fi
+set -- "$@" -device "vmapple-virtio-blk-pci,bus=pcie.0,addr=$slot,drive=apfs,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on"
+if [ "$gpu" != 2 ]; then
+    set -- "$@" -device virtio-keyboard-pci,bus=pcie.0,addr=4,x-a1-order=on \
+        -device virtio-tablet-pci,bus=pcie.0,addr=5,x-a1-order=on
+fi
 now=$(cut -d. -f1 /proc/uptime)
 test "$now" -ge "$start"
 utc=$(date -u -d "@$((base+now-start))" +%Y-%m-%dT%H:%M:%S)
@@ -54,12 +72,17 @@ truncate -s 1879048192 "$tmp/ram"
 ulimit -f 32000
 printf '%s\n' virtio_blk_handle_read virtio_blk_handle_write virtio_blk_req_complete >"$tmp/events"
 mkfifo "$tmp/trace"
-awk '
+awk -v usb="$gpu" '
 /^virtio_blk_handle_read / {reads++; bytes+=512*$NF}
 /^virtio_blk_handle_write / {writes++}
 /^virtio_blk_req_complete / {completed++; if ($NF!=0) errors++}
 /^A1HID init / {plugin++}
 /^A1HID [0-9]+ report$/ {reports++}
+/^A1HID [0-9]+ send_key_full$/ {key++}
+/^A1HID [0-9]+ send_absolute$/ {pointer++}
+/^A1HID [0-9]+ dispatch_driver$/ {driver++}
+/^A1HID [0-9]+ dispatch_service$/ {service++}
+/^A1HID done count=/ {finished++}
 /^Exception return from AArch64 EL2 to AArch64 EL1 PC / {boot++}
 /^Exception return from AArch64 EL1 to AArch64 EL1 PC / {kernel++}
 /^Exception return from AArch64 EL1 to AArch64 EL0 PC / {user++}
@@ -68,6 +91,7 @@ awk '
 END {
     printf "reads=%d bytes=%d completed=%d errors=%d writes=%d\n",reads,bytes,completed,errors,writes
     printf "boot=%d kernel=%d user=%d back=%d svc=%d plugin=%d reports=%d\n",boot,kernel,user,back,svc,plugin,reports
+    if (usb==2 && plugin) printf "key=%d pointer=%d driver=%d service=%d finished=%d\n",key,pointer,driver,service,finished
 }' <"$tmp/trace" >"$tmp/counts" &
 counter=$!
 export HOME="$tmp" TMPDIR="$tmp"
@@ -85,12 +109,8 @@ LD_LIBRARY_PATH="$here" ./input-qemu \
     -rtc "base=$utc,clock=vm" -global arm-gicv2m.x-apple-frame=on \
     -drive "if=none,id=apfs,file=$here/root.img,format=raw,readonly=on,cache=none" \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
-    -netdev hubport,id=a1nic,hubid=51 \
-    -device virtio-net-pci-non-transitional,netdev=a1nic,bus=pcie.0,addr=2,romfile=,mac=02:35:76:00:00:01,x-a1-order=on \
-    -device vmapple-virtio-blk-pci,bus=pcie.0,addr=3,drive=apfs,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on \
-    -device virtio-keyboard-pci,bus=pcie.0,addr=4,x-a1-order=on \
-    -device virtio-tablet-pci,bus=pcie.0,addr=5,x-a1-order=on \
-    -d int -trace "events=$tmp/events" "$@" </dev/null >/dev/null 2>"$tmp/trace" &
+    "$@" \
+    -d int -trace "events=$tmp/events" </dev/null >/dev/null 2>"$tmp/trace" &
 vm=$!
 i=0
 until [ -S "$tmp/control" ] && [ -s "$tmp/pid" ] && [ -e "$tmp/serial" ]; do
@@ -126,6 +146,10 @@ vm=
 wait "$counter"
 counter=
 cat "$tmp/counts"
+if [ "$gpu" = 2 ] && [ "$mode" = scripted ]; then
+    test "$(grep -c 'IOUSBHostHIDDevice.*open by IOHIDEventDriver:' "$tmp/serial")" = 2
+    grep -qx 'key=2 pointer=3 driver=5 service=5 finished=1' "$tmp/counts"
+fi
 grep -q 'Darwin Kernel Version 27.2.0:' "$tmp/serial"
 grep -q 'BSD root: disk1s1' "$tmp/serial"
 grep -q 'disk1s1 mount-complete volume ramdisk' "$tmp/serial"

@@ -126,7 +126,7 @@ def verify_control(r):
           'other tag control')
 
 
-def verify_boot(r,mode):
+def verify_boot(r,mode,*,allow_irq_during_wait=False):
     verify_entries(r)
     stats,wait,irq,boot=r['stats'],r['wait'],r['irq'],r['boot']
     md=mode=='md'
@@ -139,9 +139,11 @@ def verify_boot(r,mode):
           wait['wakes']<=sum(r['counters'][n][2] for n in NAMES[59:]),'wait record')
     enter=next((t for t,phase,op,k in r['entries'] if k=='IOLockSleep' and op=='call'),None)
     # Interrupt counting starts on return from attribute init, before the sleep.
+    # A sampled interrupt is distinct from a matching wake or a return.
+    limit=stats['end_ms'] if allow_irq_during_wait else enter
     check(enter and irq['other']>500 and
           ((irq['same']==irq['last_ms']==0) or
-           (irq['same']>0 and boot['attr_ms']<=irq['last_ms']<=enter)) and
+           (irq['same']>0 and boot['attr_ms']<=irq['last_ms']<=limit)) and
           irq['other']+irq['same']<boot['irq_samples']<boot['samples'],'interrupt evidence')
     end=stats['end_ms']
     check((178000<=end<=183000 if md else 119900<=end<=124000) and

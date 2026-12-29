@@ -29,6 +29,9 @@ test "$(df -k . | awk 'END {print $4}')" -gt 1048576
 test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 3145728
 sha256sum -c disk.sha >/dev/null
 unset A1_LAB_DEVICE
+panel=${A1_PANEL:-off}
+backend=
+viewer=
 observe=()
 case ${A1_SCHED:-0} in
     0) ;;
@@ -52,7 +55,11 @@ cleanup() {
         wait "$vm" || :
     fi
     if [ -n "$counter" ]; then wait "$counter" || :; fi
-    rm -f "$img" "$out/cmd" "$out/trace" "$out/pid"
+    if [ -n "$viewer" ]; then
+        kill -TERM "$viewer" 2>/dev/null || :
+        wait "$viewer" || :
+    fi
+    rm -f "$img" "$out/cmd" "$out/trace" "$out/pid" "$out/ram" "$out/control"
 }
 trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
@@ -65,11 +72,37 @@ test "$(stat -c %u:%h:%s:%F "$img")" = "0:1:$size:regular file"
 test "$(sha256sum "$img" | cut -d' ' -f1)" = "$expected"
 echo "fs=$fs mode=$mode size=$size" >"$out/report"
 printf '%s\n' virtio_blk_handle_read virtio_blk_handle_write virtio_blk_req_complete >"$out/events"
+case "$panel" in
+    off) ;;
+    normal|early|ready)
+        test "$fs:$mode:${A1_SCHED:-0}" = apfs:ro:1
+        test "$(df -k . | awk 'END {print $4}')" -gt 2031616
+        test -S /var/run/wayland-0
+        test "$(cat /sys/class/drm/card*-DSI-1/status)" = connected
+        sha256sum -c panel-test.sha >/dev/null
+        display=./gpu.elf
+        if [ "$panel" != normal ]; then args=panel-test.args; fi
+        if [ "$panel" = ready ]; then display=./usb-panel.elf; fi
+        test -x "$display"
+        sha256sum "$args" >"$out/args.sha"
+        sha256sum "$display" >"$out/viewer.sha"
+        printf '%s\n' "$panel" >"$out/panel-mode"
+        truncate -s 1879048192 "$out/ram"
+        backend=,memory-backend=ram0
+        observe+=(-object "memory-backend-file,id=ram0,size=1792M,mem-path=$out/ram,share=on"
+                  -qmp "unix:$out/control,server=on,wait=off" -plugin ./touch/hid.so
+                  -device usb-kbd,bus=xhci.0,port=2 -device usb-tablet,bus=xhci.0,port=3)
+        printf '%s\n' input_event_key_qcode input_event_btn input_event_abs input_event_rel \
+            input_event_sync usb_xhci_slot_address usb_xhci_ep_enable usb_xhci_xfer_success \
+            usb_xhci_queue_event pl031_read >>"$out/events" ;;
+    *) exit 2 ;;
+esac
 mkfifo "$out/cmd" "$out/trace"
 ulimit -f 524288
 LC_ALL=C awk -v api="$out/api" -v io="$out/io" -v sched="$out/sched" '
 /^A1ROOT / {print $0 >api; fflush(api)}
 /^A1SCHED / {print $0 >sched; fflush(sched)}
+/^(A1HID |input_event_|usb_xhci_|pl031_read )/ {print $0 > (api ".hid"); fflush(api ".hid")}
 /^virtio_blk_handle_(read|write) / {
     if ($6!="sector" || $8!="nsectors") bad++
     print ($1=="virtio_blk_handle_read"?"R":"W"),$7,$9 >io
@@ -89,7 +122,7 @@ counter=$!
 exec 3<>"$out/cmd"
 export HOME="$out" TMPDIR="$out"
 LD_LIBRARY_PATH=./usb-run timeout -k 3 155 ./volume/input-qemu \
-    -machine virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m \
+    -machine "virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m$backend" \
     -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
     -accel tcg,thread=single -m 1792M -smp 1 -nodefaults -nographic -no-reboot \
     -S -nic none -monitor none -qmp stdio -pidfile "$out/pid" -serial "file:$out/serial" \
@@ -142,6 +175,12 @@ done
 test "$fdcount" = 1
 q go cont
 q live query-status
+if [ "$panel" != off ]; then
+    XDG_RUNTIME_DIR=/var/run WAYLAND_DISPLAY=wayland-0 timeout -k 3 110 \
+        "$display" scripted DSI-1 "$out/ram" "$out/control" "$out/serial" portrait \
+        3>&- </dev/null >"$out/panel" 2>&1 &
+    viewer=$!
+fi
 sleep 120
 q pause stop
 q stopped query-status
@@ -153,6 +192,15 @@ wait "$vm"
 vm=
 wait "$counter"
 counter=
+if [ -n "$viewer" ]; then
+    rc=0
+    wait "$viewer" || rc=$?
+    viewer=
+    echo "$rc" >"$out/view-status"
+    sha256sum -c panel-test.sha >/dev/null
+    rm -f "$out/ram" "$out/control"
+    test "$rc" = 0
+fi
 after=$(sha256sum "$img" | cut -d' ' -f1)
 if [ "$expected" = "$after" ]; then changed=0; else changed=1; fi
 test "$(stat -c %u:%h:%s "$img")" = "0:1:$size"

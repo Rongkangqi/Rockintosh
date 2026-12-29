@@ -170,7 +170,18 @@ static int hid_ready(const char *path) {
     if (!fp) return 0;
     char line[1024];
     int n=0;
-#ifdef A1_LOCAL
+#ifdef A1_USB_WAIT
+    int mounted=0;
+    while (fgets(line,sizeof line,fp)) {
+        // Ignore an incomplete line at the end of the growing serial log.
+        if (!strchr(line,'\n')) continue;
+        if (strstr(line,"disk1s1 mount-complete volume ramdisk")) mounted=1;
+        if (strstr(line,"IOUSBHostHIDDevice") &&
+            strstr(line,"open by IOHIDEventDriver:")) n++;
+    }
+    fclose(fp);
+    return mounted && n==2;
+#elif defined(A1_LOCAL)
     // This gates the monitor connection only. APFS mount does not prove HID
     // dispatch. Count delivery separately, with synthetic input only.
     while (fgets(line,sizeof line,fp))
@@ -354,7 +365,9 @@ int main(int argc,char **argv) {
             if (!enabled && hid_ready(argv[5])) {
                 check(connect_monitor(argv[4]),"private QMP");
                 enabled=1;
-#ifdef A1_LOCAL
+#ifdef A1_USB_WAIT
+                puts("root mounted, USB HID opened=2, monitor connected");
+#elif defined(A1_LOCAL)
                 puts("root mounted, monitor connected");
 #else
                 puts("tablet ready");

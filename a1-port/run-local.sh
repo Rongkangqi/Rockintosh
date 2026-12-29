@@ -12,6 +12,8 @@ case "$1" in
     repeat) runs='scripted plain' ;;
     focus) runs=focus ;;
     gpu) runs='scripted plain'; gpu=1 ;;
+    usb-panel) runs='scripted plain'; gpu=2 ;;
+    usb-panel-focus) runs=focus; gpu=2 ;;
     once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
     gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
@@ -46,6 +48,9 @@ if [ "$runs" != focus ]; then files="$files touch/hid.so"; fi
 if [ "$gpu" = 1 ]; then
     test -c /dev/mali0
     files="$files gpu.elf volume/wide-msi.args gpu.sha"
+elif [ "$gpu" = 2 ]; then
+    test -c /dev/mali0
+    files="$files usb-panel.elf panel-test.args usb-wide.args usb-panel.sha"
 fi
 for f in $files volume/front-512 recovery/restore.img volume/back-512 local.sha; do
     test -f "$f" && test ! -L "$f" || exit 2
@@ -69,6 +74,7 @@ if [ "$runs" = focus ]; then
     grep -v '  hid.so$' local.sha >"$scratch/local.sha"
 fi
 if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
+if [ "$gpu" = 2 ]; then cat "$scratch/usb-panel.sha" >>"$scratch/local.sha"; fi
 cat volume/front-512 recovery/restore.img volume/back-512 >"$scratch/root.img"
 echo "$base $start $gpu $outname" >"$scratch/anchor"
 sync "$scratch/root.img"
@@ -80,6 +86,7 @@ sync "$scratch/root.img"
     ./offline.elf check
     ./local.elf check
     if [ "$gpu" = 1 ]; then chmod 500 gpu.elf; ./gpu.elf check; fi
+    if [ "$gpu" = 2 ]; then chmod 500 usb-panel.elf; ./usb-panel.elf check; fi
 )
 if [ "$1" = once ]; then
     # Transfer cleanup ownership only once the init script has been installed.

@@ -12,17 +12,23 @@ BASE=Path(__file__).resolve().parent
 
 
 def figures(block,sw,sh):
-    check(block[4]=='arm_release_ver: g13p0-01eac0, rk_so_ver: 10','board driver release')
-    check(block[5]=='renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2','host GPU')
-    check(block[6]=='offscreen_rgb=exact','channel calibration')
+    duration=re.fullmatch(r'darwin=27\.2\.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=(\d+)',block[15])
+    check(duration,'GPU duration')
+    return panel_figures(block[3:13],sw,sh,int(duration[1]))
+
+
+def panel_figures(block,sw,sh,duration):
+    check(len(block)==10,'panel record length')
+    check(block[1]=='arm_release_ver: g13p0-01eac0, rk_so_ver: 10','board driver release')
+    check(block[2]=='renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2','host GPU')
+    check(block[3]=='offscreen_rgb=exact','channel calibration')
     def fields(n,fmt):
         m=re.fullmatch(fmt,block[n])
         check(m,'GPU totals or pixel comparison')
         return tuple(map(int,m.groups()))
-    a,b,actual,equiv,span=fields(9,r'full=(\d+) partial=(\d+) uploaded=(\d+) full_equivalent=(\d+) span_ms=(\d+)')
-    screened,visible,pixels=fields(10,r'verified_frames=(\d+) nonblack=(\d+) verified_pixels=(\d+) mismatches=0')
-    sent,shown,matched=fields(12,r'submitted=(\d+) presented=(\d+) matched=(\d+) discarded=0 contacts=1 acknowledged=3')
-    duration,=fields(15,r'darwin=27\.2\.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=(\d+)')
+    a,b,actual,equiv,span=fields(6,r'full=(\d+) partial=(\d+) uploaded=(\d+) full_equivalent=(\d+) span_ms=(\d+)')
+    screened,visible,pixels=fields(7,r'verified_frames=(\d+) nonblack=(\d+) verified_pixels=(\d+) mismatches=0')
+    sent,shown,matched=fields(9,r'submitted=(\d+) presented=(\d+) matched=(\d+) discarded=0 contacts=1 acknowledged=3')
     check(0<span<=(duration+1)*1000 and a>0 and b>0,'partial frames or time')
     check(a+b==sent==screened==shown==matched and 2<=visible<=screened and
           pixels==480*800*sent,'all frames verified')

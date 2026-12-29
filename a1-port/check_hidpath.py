@@ -82,7 +82,7 @@ def branches(name,index):
     return prefix+['dispatch_driver','dispatch_service']
 
 
-def summarize_trace(text,name):
+def summarize_trace(text,name,*,expected_ports='123'):
     check('A1HID init api=7 points=20' in text and 'scsi_disk_dma_command_WRITE' not in text,'trace')
     labels = {v for by_class in APIS.values() for v in by_class.values()}
     methods = API.findall(text)
@@ -93,7 +93,8 @@ def summarize_trace(text,name):
           sum([branches(name,i) for i in range(5)],[]),'extra or missing dispatches')
     ports = re.findall(r'^usb_xhci_slot_address slotid (\d+), port (\d+)$',text,re.M)
     slots = {port:int(slot) for slot,port in ports}
-    check(len(ports)==3 and set(slots)==set('123'),'USB enumeration')
+    check(len(ports)==len(expected_ports) and set(slots)==set(expected_ports) and
+          sorted(slots.values())==list(range(1,len(expected_ports)+1)),'USB enumeration')
     sync = list(re.finditer(r'^input_event_sync *$',text,re.M))
     check(len(sync)==5,'sync count')
     starts = [text.index('input_event_',0 if i==0 else sync[i-1].end()) for i in range(5)]
@@ -162,6 +163,11 @@ def validate(data,name):
         check(m and int(m[1])==int(m[2])+int(m[4]) and int(m[2])==int(m[3])>1,'presentation')
     else:
         check(data['acks']==['ready']+STEPS+['quit'],'QMP acknowledgements')
+    validate_events(data,name)
+
+
+def validate_events(data,name):
+    slots=data['slots']
     check(len(data['events'])==5,'event count')
     last=-1
     for i,event in enumerate(data['events']):

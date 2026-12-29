@@ -12,7 +12,7 @@ HEADER=['offline ok','geometry ok']
 FOOTER=['integrity=verified','cleanup=verified']
 
 
-def validate(text,*,second_wide=False):
+def validate(text,*,second_wide=False,usb=False):
     rows=text.splitlines()
     check(len(rows)==28 and rows[:2]==HEADER and rows[-2:]==FOOTER,'complete two-start record')
     last=0
@@ -31,13 +31,17 @@ def validate(text,*,second_wide=False):
         fields(3,r'output=DSI-1 size=480x800 guest='+geometry+r' mode=scripted seat_touch=[01]')
         refresh,=fields(4,r'displayed=DSI-1 refresh_ns=(\d+) flags=\d+ matched=1')
         check(16_000_000<refresh<17_500_000,'panel refresh')
-        check(block[5:7]==['root mounted, monitor connected','keyboard mode=scripted acknowledged=2 active=0'],
+        ready='root mounted, USB HID opened=2, monitor connected' if usb else 'root mounted, monitor connected'
+        check(block[5:7]==[ready,'keyboard mode=scripted acknowledged=2 active=0'],
               'monitor and keyboard')
         a,b,c,d=fields(7,r'submitted=(\d+) presented=(\d+) matched=(\d+) discarded=(\d+) contacts=1 acknowledged=3')
         check(a==b+d and b==c and b>0,'presentation feedback')
         check(block[8]=='reads=65 bytes=257024 completed=65 errors=0 writes=0','disk activity')
         kernel,plugin,reports=fields(9,r'boot=11 kernel=(\d+) user=0 back=0 svc=0 plugin=(\d+) reports=(\d+)')
-        check(kernel>0 and (plugin,reports)==((1,5) if i==0 else (0,0)),'probe and control')
+        if usb:
+            check(kernel>0 and plugin==1 and reports>=5,'USB observer')
+        else:
+            check(kernel>0 and (plugin,reports)==((1,5) if i==0 else (0,0)),'probe and control')
         duration,=fields(10,r'darwin=27\.2\.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=(\d+)')
         check(0<duration<165,'bounded run')
         last=offset+duration
