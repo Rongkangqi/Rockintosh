@@ -1,5 +1,7 @@
 # 在 DshanPi A1 板载屏上选择启动实验
 
+[开机倒计时菜单](CYCLE.md)可在一次准备后连续两次从 eMMC 进入菜单，使用专用的 cycle.elf。本文的手动菜单不改启动项。
+
 增加磁盘时可选择[按卷 UUID 选择启动盘](SELECT.md)的 `demo-select` 或 `interactive-select`。前者测试单盘和双盘两种枚举顺序，后者为手动入口，原有启动选项保持不变。
 
 需要更大内存时，可选择 [4 GiB 版本](QUAD.md)。额外准备 high.adt、large.args、large-wide.args、quad-panel.elf 和 large.sha，把命令中的 `demo` 或 `interactive` 换为 `demo-large` 或 `interactive-large`。普通模式仍为单核 1 GiB。四核诊断仅从独立脚本运行。

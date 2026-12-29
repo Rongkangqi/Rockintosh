@@ -115,11 +115,40 @@ def collect(paths):
     return json.dumps(data,separators=(',',':'))+'\n'
 
 
+def validate_session(r,i,end=0):
+    import check_mali
+    import check_panel
+    check(i in (0,1) and len(r)==21,'session index or length')
+    mode,w,h,area=[('scripted',480,800,'0,0,480,800'),
+                   ('plain',1280,720,'0,265,480,270')][i]
+    offset=re.fullmatch(r'offline=lo stdin=null no_new_privs=1 offset=(\d+)',r[1])
+    check(r[0]=='launch='+mode and offset and int(offset[1])>=end and
+          r[2]=='part=179:8 fs=ext4 exe=local libs=local flags=02600000','session source')
+    check(re.fullmatch(f'output=DSI-1 size=480x800 guest={w}x{h} area={area} mode=scripted seat_touch=[01]',r[3])
+          and r[8]==check_panel.READY and r[11]=='keyboard mode=scripted acknowledged=2 active=0',
+          'display and input readiness')
+    first=re.fullmatch(r'displayed=DSI-1 refresh_ns=(\d+) flags=7 matched=1',r[7])
+    check(first and 16000000<int(first[1])<17500000,'target')
+    drives=fields(r[13],'drives read_completions')
+    io=fields(r[14],'reads bytes completed errors writes')
+    check(drives['drives']==1+i and drives['read_completions']==io['reads']==65+7*i
+          and io['bytes']==257024+4608*i and io['completed']==io['reads']+i and
+          io['errors']==io['writes']==0,'local media')
+    events=fields(r[15],'boot kernel user back svc plugin reports')
+    check(events['boot']==11 and events['kernel'] and events['plugin']==1 and
+          events['reports']>=5 and events['user']==events['back']==events['svc']==0,
+          'EL0 or USB changed')
+    check(r[16:19]==[check_panel.DISPATCH,'pages16k=262144',f'property=UUID extra={i}'],
+          'dispatch and selection')
+    stop=re.fullmatch(rf'darwin=27\.2\.0 root=disk{i+1}s1 mounted=ramdisk panic=0 elapsed=(\d+)',r[19])
+    check(stop and 0<int(stop[1])<=215 and r[20]=='volatile=removed','root number')
+    end=int(offset[1])+int(stop[1])
+    return check_mali.panel_figures(r[3:13],w,h,int(stop[1]))['submitted'],end
+
+
 def validate_menu(text):
     import check_local
-    import check_mali
     import check_menu
-    import check_panel
     ui,boot=text.split('\n---\n')
     check_menu.validate_ui(ui,large=True,by_volume=True)
     rows=boot.splitlines()
@@ -127,32 +156,9 @@ def validate_menu(text):
           rows[-2:]==check_local.FOOTER,'menu sessions')
     total=0
     end=0
-    for i,(mode,w,h,area) in enumerate([('scripted',480,800,'0,0,480,800'),
-                                        ('plain',1280,720,'0,265,480,270')]):
-        r=rows[3+21*i:24+21*i]
-        offset=re.fullmatch(r'offline=lo stdin=null no_new_privs=1 offset=(\d+)',r[1])
-        check(r[0]=='launch='+mode and offset and int(offset[1])>=end and
-              r[2]=='part=179:8 fs=ext4 exe=local libs=local flags=02600000','session source')
-        check(re.fullmatch(f'output=DSI-1 size=480x800 guest={w}x{h} area={area} mode=scripted seat_touch=[01]',r[3])
-              and r[8]==check_panel.READY and r[11]=='keyboard mode=scripted acknowledged=2 active=0',
-              'display and input readiness')
-        first=re.fullmatch(r'displayed=DSI-1 refresh_ns=(\d+) flags=7 matched=1',r[7])
-        check(first and 16000000<int(first[1])<17500000,'target')
-        drives=fields(r[13],'drives read_completions')
-        io=fields(r[14],'reads bytes completed errors writes')
-        check(drives['drives']==1+i and drives['read_completions']==io['reads']==65+7*i
-              and io['bytes']==257024+4608*i and io['completed']==io['reads']+i and
-              io['errors']==io['writes']==0,'local media')
-        events=fields(r[15],'boot kernel user back svc plugin reports')
-        check(events['boot']==11 and events['kernel'] and events['plugin']==1 and
-              events['reports']>=5 and events['user']==events['back']==events['svc']==0,
-              'EL0 or USB changed')
-        check(r[16:19]==[check_panel.DISPATCH,'pages16k=262144',f'property=UUID extra={i}'],
-              'dispatch and selection')
-        stop=re.fullmatch(rf'darwin=27\.2\.0 root=disk{i+1}s1 mounted=ramdisk panic=0 elapsed=(\d+)',r[19])
-        check(stop and 0<int(stop[1])<=215 and r[20]=='volatile=removed','root number')
-        end=int(offset[1])+int(stop[1])
-        total+=check_mali.panel_figures(r[3:13],w,h,int(stop[1]))['submitted']
+    for i in range(2):
+        frames,end=validate_session(rows[3+21*i:24+21*i],i,end)
+        total+=frames
     return total
 
 

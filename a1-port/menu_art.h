@@ -104,15 +104,26 @@ static int hit_row(int x,int y) {
     if (x<26 || x>=454 || y<337 || y>=637 || (y-337)%104>=92) return -1;
     return (y-337)/104;
 }
+#ifdef A1_CYCLE
+static int auto_action=-1,seconds_left=12,manual;
+#endif
 static void menu_art(cairo_surface_t *s,int view,int index) {
     cairo_t *c=cairo_create(s);
     landscape(c);
+#ifdef A1_CYCLE
+    label(c,28,284,24,PALE,3,"板载启动菜单");
+#else
     label(c,28,284,24,PALE,3,"内核启动实验");
+#endif
     label(c,-1,283,16,MINT,2,"XNU / ARM64");
     label(c,29,314,16,SOFT,0,"APFS 恢复卷只读加载，尚未进入桌面。");
     if (view==SELECT) {
         static const char *const names[]={"启动 XNU","键鼠与显示自检","返回 Buildroot"};
+#ifdef A1_CYCLE
+        static const char *const sub[]={"竖屏交互   ·   返回键或 F12 退出","自动检查启动画面和输入   ·   约 1 分钟","退出本轮及后续的开机实验"};
+#else
         static const char *const sub[]={"竖屏交互   ·   返回键或 F12 退出","自动测试竖屏与横屏   ·   约 3 分钟","关闭菜单，保留当前系统"};
+#endif
         for (int i=0;i<3;i++) {
             int y=337+i*104,sel=i==index,col=sel?INK:PALE;
             round_box(c,26,y,428,92,18,sel?MINT:SLATE);
@@ -122,8 +133,13 @@ static void menu_art(cairo_surface_t *s,int view,int index) {
             if (sel) POLY(c,INK,419,y+39,427,y+46,419,y+53);
         }
     } else {
+#ifdef A1_CYCLE
+        static const char *const titles[]={"","正在准备启动","本次自检通过","内核会话已结束","实验未完成"};
+        static const char *const line1[]={"","正在校验本地启动文件","恢复卷已挂载，键鼠事件已分发","已返回板载系统","请检查本次运行记录"};
+#else
         static const char *const titles[]={"","正在准备启动","双画幅自检通过","内核会话已结束","实验未完成"};
         static const char *const line1[]={"","正在校验启动文件与恢复卷","两次挂载成功，键鼠事件均已分发","本次启动的临时文件已清理","请检查本次运行记录"};
+#endif
         static const char *const line2[]={"","稍后将显示客体启动日志","未观察到 macOS 用户态运行","已退出本次虚拟机","请在重试前核实临时文件状态"};
         round_box(c,26,337,428,300,18,SLATE);
         int color=view==SESSION_ERROR?ORANGE:MINT;
@@ -136,7 +152,18 @@ static void menu_art(cairo_surface_t *s,int view,int index) {
         label(c,52,555,18,SOFT,0,line2[view]);
         label(c,52,607,16,MINT,2,"DSI-1   /   480 x 800");
     }
+#ifdef A1_CYCLE
+    if (view==SELECT && auto_action>=0) {
+        char msg[128];
+        snprintf(msg,sizeof msg,"%d 秒后%s",seconds_left,
+                 manual || auto_action==2?"返回 Buildroot":"开始键鼠与显示自检");
+        label(c,29,677,17,PALE,3,msg);
+        round_box(c,29,693,422,4,2,SLATE);
+        round_box(c,29,693,422.0*seconds_left/(manual?45:12),4,2,MINT);
+    } else label(c,29,682,16,SOFT,0,"板载 eMMC   ·   单核模拟   ·   4 GiB 内存");
+#else
     label(c,29,682,16,SOFT,0,"启动与自检会在 eMMC 创建临时文件。");
+#endif
     round_box(c,29,704,422,1,0,0x3B5D55);
     label(c,29,745,18,PALE,3,view==SELECT?"音量键选择      菜单键确认      返回键退出":
           view==PREPARE?"正在启动，请勿断电":"即将返回原系统");

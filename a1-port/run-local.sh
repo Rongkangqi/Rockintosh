@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# Stage one private test set on the A1. Only "once" adds a one-shot init script.
+# Stage one private test set. Only explicit once or cycle modes add init hooks.
 set -eu
 umask 077
 ulimit -c 0
@@ -24,6 +24,7 @@ case "$1" in
     raster) runs='scripted plain'; gpu=5 ;;
     raster-focus) runs=focus; gpu=5 ;;
     select) runs='scripted plain'; gpu=6 ;;
+    cycle-test|cycle-menu) runs='scripted plain'; gpu=6 ;;
     select-focus) runs=focus; gpu=6 ;;
     once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
@@ -34,6 +35,7 @@ echo "$2" | grep -Eq '^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-
 base=$(date -u -d "$2Z" +%s)
 start=$(cut -d. -f1 /proc/uptime)
 test "$(id -u)" = 0
+test ! -e /etc/init.d/S99rockintosh-cycle && test ! -L /etc/init.d/S99rockintosh-cycle || exit 2
 test "$(uname -rm)" = '6.1.75 aarch64'
 test "$(tr -d '\000' </proc/device-tree/model)" = 'Rockchip RK3576 DshanPi A1 Board'
 test "$(stat -f -c %T .)" = tmpfs
@@ -86,6 +88,12 @@ elif [ "$gpu" -ge 3 ]; then
         files="$files quad-panel.elf high.adt large.args large-wide.args large.sha"
     fi
 fi
+case "$1" in
+    cycle-*)
+        test ! -e /etc/init.d/S99rockintosh-once && test ! -L /etc/init.d/S99rockintosh-once || exit 2
+        sha256sum -c cycle.sha >/dev/null
+        files="$files cycle-init.sh cycle-control.sh cycle.elf cycle.sha" ;;
+esac
 for f in $files volume/front-512 recovery/restore.img volume/back-512 local.sha; do
     test -f "$f" && test ! -L "$f" || exit 2
     test "$(readlink -f "$f")" = "$PWD/$f"
@@ -119,6 +127,7 @@ fi
 if [ "$gpu" = 4 ]; then cat "$scratch/large.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 5 ]; then cat "$scratch/raster.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 6 ]; then cat "$scratch/select-panel.sha" >>"$scratch/local.sha"; fi
+case "$1" in cycle-*) cat "$scratch/cycle.sha" >>"$scratch/local.sha" ;; esac
 if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 2 ]; then
     if [ "$keys" = 1 ]; then cat "$scratch/key-panel.sha" >>"$scratch/local.sha"
@@ -141,6 +150,14 @@ sync "$scratch/root.img"
     elif [ "$gpu" = 5 ]; then chmod 500 raster-panel.elf; ./raster-panel.elf check
     elif [ "$gpu" -ge 3 ]; then chmod 500 quad-panel.elf; ./quad-panel.elf check; fi
 )
+case "$1" in
+    cycle-*)
+        trap '' HUP INT TERM
+        (cd "$scratch" && chmod 500 cycle.elf &&
+            sh cycle-control.sh install "$1" "$base" "$start")
+        trap - EXIT
+        exit 0 ;;
+esac
 if [ "$1" = once ]; then
     # Transfer cleanup ownership only once the init script has been installed.
     trap '' HUP INT TERM

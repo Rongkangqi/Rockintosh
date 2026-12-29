@@ -180,8 +180,9 @@ build/gpu.elf build/usb-panel.elf build/key-panel.elf build/quad-panel.elf build
 	cp $(WL_HEADERS)/wayland-egl*.h build/gles/
 	$(CC) -DA1_GPU -DA1_LOCAL -DA1_FOCUS $(PANEL_FLAGS) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Ibuild/gles -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(MALI_LIB)
 CAIRO_LIB ?= ./libcairo.so.2
-build/menu.elf: screen.c menu.h menu_art.h $(WL_LIB) $(CAIRO_LIB) build/screen/.generated | build
-	$(CC) -DA1_MENU -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -I/usr/include/cairo -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(CAIRO_LIB)
+build/cycle.elf: MENU_EXTRA=-DA1_CYCLE
+build/menu.elf build/cycle.elf: screen.c menu.h menu_art.h $(WL_LIB) $(CAIRO_LIB) build/screen/.generated | build
+	$(CC) -DA1_MENU $(MENU_EXTRA) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -I/usr/include/cairo -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(CAIRO_LIB)
 
 build/residency.elf: residency.c | build
 	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<

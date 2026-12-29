@@ -1,0 +1,99 @@
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+countdown=12 touched=0 expired=1 elapsed_ms=12006
+menu mode=fallback shown=12 matched=12 dropped=0 action=2
+---
+reboot: Restarting system
+U-Boot 2017.09
+Starting kernel
+Linux version 6.1.75
+starting weston
+A1-CYCLE-DISARMED 1
+A1-CYCLE-PASS 1
+slot=1 route=selftest entry=4 boot=changed board=same hook=removed
+offline ok
+geometry ok
+menu_at=19
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+countdown=12 touched=0 expired=1 elapsed_ms=12023
+menu mode=selftest shown=12 matched=12 dropped=0 action=1
+launch=scripted
+offline=lo stdin=null no_new_privs=1 offset=34
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1
+arm_release_ver: g13p0-01eac0, rk_so_ver: 10
+renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2
+offscreen_rgb=exact
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, USB HID opened=2, monitor connected
+full=1 partial=77 uploaded=1537848 full_equivalent=119808000 span_ms=33411
+verified_frames=78 nonblack=78 verified_pixels=29952000 mismatches=0
+keyboard mode=scripted acknowledged=2 active=0
+submitted=78 presented=78 matched=78 discarded=0 contacts=1 acknowledged=3
+drives=1 read_completions=65
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=4457 user=0 back=0 svc=0 plugin=1 reports=695
+key=2 pointer=3 driver=5 service=5 finished=1
+pages16k=262144
+property=UUID extra=0
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=66
+volatile=removed
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=prepare shown=1 matched=1 dropped=0 action=-1
+integrity=verified
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=passed shown=1 matched=1 dropped=0 action=-1
+stage=retained next=2
+exit=0 end=105
+step=105
+same_board=1 distinct=1 base_init=1 idle=1 dsi=1 next=2
+---
+reboot: Restarting system
+U-Boot 2017.09
+Starting kernel
+Linux version 6.1.75
+starting weston
+A1-CYCLE-DISARMED 2
+A1-CYCLE-PASS 2
+slot=2 route=selftest entry=4 boot=changed board=same hook=removed
+offline ok
+geometry ok
+menu_at=19
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+countdown=12 touched=0 expired=1 elapsed_ms=12006
+menu mode=selftest shown=12 matched=12 dropped=0 action=1
+launch=plain
+offline=lo stdin=null no_new_privs=1 offset=34
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=1280x720 area=0,265,480,270 mode=scripted seat_touch=1
+arm_release_ver: g13p0-01eac0, rk_so_ver: 10
+renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2
+offscreen_rgb=exact
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, USB HID opened=2, monitor connected
+full=1 partial=77 uploaded=3688248 full_equivalent=287539200 span_ms=36165
+verified_frames=78 nonblack=78 verified_pixels=29952000 mismatches=0
+keyboard mode=scripted acknowledged=2 active=0
+submitted=78 presented=78 matched=78 discarded=0 contacts=1 acknowledged=3
+drives=2 read_completions=72
+reads=72 bytes=261632 completed=73 errors=0 writes=0
+boot=11 kernel=4527 user=0 back=0 svc=0 plugin=1 reports=675
+key=2 pointer=3 driver=5 service=5 finished=1
+pages16k=262144
+property=UUID extra=1
+darwin=27.2.0 root=disk2s1 mounted=ramdisk panic=0 elapsed=68
+volatile=removed
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=prepare shown=1 matched=1 dropped=0 action=-1
+integrity=verified
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=passed shown=1 matched=1 dropped=0 action=-1
+stage=removed
+exit=0 end=108
+same_board=1 distinct=1 base_init=1 idle=1 dsi=1 next=0
+---
+reboot: Restarting system
+U-Boot 2017.09
+Starting kernel
+Linux version 6.1.75
+starting weston
+same_board=1 distinct=1 base_init=1 idle=1 dsi=1 next=0
