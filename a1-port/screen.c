@@ -18,7 +18,9 @@
 #include "xdg.h"
 #include "present.h"
 #include "output.h"
+#ifndef A1_MENU
 #include "screen_io.h"
+#endif
 
 enum { OFF=0x11000000, MAX_OUTPUTS=8 };
 struct head {
@@ -36,12 +38,17 @@ static struct xdg_wm_base *wm;
 static struct zxdg_output_manager_v1 *manager;
 static struct wp_presentation *present;
 static struct wl_surface *surface;
+#ifndef A1_MENU
 static struct wl_touch *touch;
 static struct area box;
 static int live,probe,configured,pending,matched_this,attached,enabled,drag;
 static int32_t finger;
 static int px,py;
 static unsigned shown,matched,discarded,changes,contacts;
+#else
+static int configured,pending,matched_this,attached;
+static unsigned shown,matched,discarded;
+#endif
 static volatile sig_atomic_t done;
 static void stop(int sig) { done=1; }
 static void check(int ok,const char *why) {
@@ -52,6 +59,9 @@ static int64_t ms(void) {
     clock_gettime(CLOCK_MONOTONIC,&t);
     return t.tv_sec*1000LL+t.tv_nsec/1000000;
 }
+#ifdef A1_MENU
+static void caps(void *d,struct wl_seat *seat,uint32_t flags);
+#else
 static void end_drag(void) {
     if (drag) { drag=0; check(pointer_event(px,py,0),"release"); }
 }
@@ -97,6 +107,7 @@ static void caps(void *d,struct wl_seat *seat,uint32_t flags) {
         wl_touch_release(touch); touch=NULL;
     }
 }
+#endif
 static void seat_name(void *d,struct wl_seat *s,const char *name) {}
 static const struct wl_seat_listener seat_cb={caps,seat_name};
 static void ping(void *d,struct xdg_wm_base *m,uint32_t sn) { xdg_wm_base_pong(m,sn); }
@@ -165,6 +176,9 @@ static void dropped(void *d,struct wp_presentation_feedback *f) {
     pending=0; ++discarded; wp_presentation_feedback_destroy(f);
 }
 static const struct wp_presentation_feedback_listener feedback={sync_out,on_screen,dropped};
+#ifdef A1_MENU
+#include "menu.h"
+#else
 static int hid_ready(const char *path) {
     FILE *fp=fopen(path,"r");
     if (!fp) return 0;
@@ -421,3 +435,4 @@ int main(int argc,char **argv) {
     if (qfd>=0) close(qfd);
     return !(shown && shown==matched && (!probe || acked==3));
 }
+#endif

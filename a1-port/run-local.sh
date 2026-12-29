@@ -7,6 +7,7 @@ ulimit -c 0
 cd "$(dirname "$0")"
 test "$#" = 2
 gpu=0
+keys=0
 outname=DSI-1
 case "$1" in
     repeat) runs='scripted plain' ;;
@@ -14,6 +15,8 @@ case "$1" in
     gpu) runs='scripted plain'; gpu=1 ;;
     usb-panel) runs='scripted plain'; gpu=2 ;;
     usb-panel-focus) runs=focus; gpu=2 ;;
+    key-test) runs='scripted plain'; gpu=2; keys=1 ;;
+    key-focus) runs=focus; gpu=2; keys=1 ;;
     once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
     gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
@@ -50,7 +53,11 @@ if [ "$gpu" = 1 ]; then
     files="$files gpu.elf volume/wide-msi.args gpu.sha"
 elif [ "$gpu" = 2 ]; then
     test -c /dev/mali0
-    files="$files usb-panel.elf panel-test.args usb-wide.args usb-panel.sha"
+    if [ "$keys" = 1 ]; then
+        files="$files key-panel.elf panel-test.args usb-wide.args key-panel.sha"
+    else
+        files="$files usb-panel.elf panel-test.args usb-wide.args usb-panel.sha"
+    fi
 fi
 for f in $files volume/front-512 recovery/restore.img volume/back-512 local.sha; do
     test -f "$f" && test ! -L "$f" || exit 2
@@ -59,6 +66,7 @@ done
 scratch=$(mktemp -d /userdata/.a1-local.XXXXXX)
 cleanup() {
     for f in $files; do rm -f "$scratch/${f##*/}"; done
+    if [ "$keys" = 1 ]; then rm -f "$scratch/usb-panel.elf"; fi
     rm -f "$scratch/root.img" "$scratch/anchor" "$scratch/local.sha"
     rmdir "$scratch"
     test ! -e "$scratch"
@@ -68,13 +76,19 @@ trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
 test "$(readlink -f "$scratch")" = "$scratch"
 test "$(stat -c %u:%a:%F "$scratch")" = 0:700:directory
-for f in $files; do cp "$f" "$scratch/"; done
+for f in $files; do
+    if [ "$f" = key-panel.elf ]; then cp "$f" "$scratch/usb-panel.elf"
+    else cp "$f" "$scratch/"; fi
+done
 cp local.sha "$scratch/"
 if [ "$runs" = focus ]; then
     grep -v '  hid.so$' local.sha >"$scratch/local.sha"
 fi
 if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
-if [ "$gpu" = 2 ]; then cat "$scratch/usb-panel.sha" >>"$scratch/local.sha"; fi
+if [ "$gpu" = 2 ]; then
+    if [ "$keys" = 1 ]; then cat "$scratch/key-panel.sha" >>"$scratch/local.sha"
+    else cat "$scratch/usb-panel.sha" >>"$scratch/local.sha"; fi
+fi
 cat volume/front-512 recovery/restore.img volume/back-512 >"$scratch/root.img"
 echo "$base $start $gpu $outname" >"$scratch/anchor"
 sync "$scratch/root.img"

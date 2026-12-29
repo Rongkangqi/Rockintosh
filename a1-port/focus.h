@@ -49,6 +49,13 @@ static void key_leave(void *d,struct wl_keyboard *k,uint32_t sn,struct wl_surfac
     stop_keys();
 }
 static void key_event(void *d,struct wl_keyboard *k,uint32_t sn,uint32_t time,uint32_t code,uint32_t state) {
+#ifdef A1_KEYS
+    // Only in the explicitly launched A1 panel session. No global input grab.
+    if (code==158) code=88;
+    else if (code==139) code=28;
+    else if (code==114) code=108;
+    else if (code==115) code=103;
+#endif
 #ifdef A1_LOCAL
     // Reserve F12 on this surface even while the guest is starting.
     if (focus_mode && key_focus && code==88) {
@@ -127,20 +134,31 @@ static void keyboard_caps(struct wl_seat *seat,uint32_t flags) {
 // The synthetic test does not acquire a physical keyboard. Drive the exact
 // callbacks, including no focus, wrong surface, duplicate, and key-up on leave.
 static int scripted_input(int step) {
+#ifdef A1_KEYS
+    const unsigned test_key=115;
+#else
+    const unsigned test_key=42;
+#endif
     switch (step) {
     case 0:
-        key_event(NULL,NULL,0,0,42,1);
+        key_event(NULL,NULL,0,0,test_key,1);
         key_enter(NULL,NULL,0,NULL,NULL);
-        key_event(NULL,NULL,0,0,42,1);
+        key_event(NULL,NULL,0,0,test_key,1);
         check(!key_acks,"unfocused");
         key_enter(NULL,NULL,0,surface,NULL);
-        key_event(NULL,NULL,0,0,42,1);
-        key_event(NULL,NULL,0,0,42,1);
+        key_event(NULL,NULL,0,0,test_key,1);
+        key_event(NULL,NULL,0,0,test_key,1);
+#ifdef A1_KEYS
+        check(held[103] && !held[42],"board key mapping");
+#endif
         check(key_acks==1,"repeat");
         break;
     case 1:
         key_leave(NULL,NULL,0,surface);
-        key_event(NULL,NULL,0,0,42,0);
+        key_event(NULL,NULL,0,0,test_key,0);
+#ifdef A1_KEYS
+        check(!held[103],"release board key");
+#endif
         check(key_acks==2 && !held[42],"release on leave");
         break;
     case 2:

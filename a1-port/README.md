@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[板载屏启动菜单](MENU.md)可选择 XNU、双画幅自检或返回原系统。实机通过程序模拟选择自检，两轮挂载 APFS，共呈现 156 帧，10 个合成事件进入 XNU 分发。真人操作和 macOS 桌面仍未验证。
+
 [Wi-Fi 与蓝牙同时运行](COMBO.md)在原 Buildroot 上验证两种加载顺序。四次双频被动扫描期间，24 次蓝牙控制器本机查询均成功。
 
 [根卷与平台等待](WAIT.md)把根卷线程发出的唤醒关联到 AppleVirtualPlatform 的服务等待。两组都在等 IOAESAccelerator，未见返回。音频组的两次文件查找来自另外的线程标记。

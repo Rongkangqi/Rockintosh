@@ -1,0 +1,8 @@
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=tour shown=3 matched=3 dropped=0 action=2
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=demo shown=2 matched=2 dropped=0 action=1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=prepare shown=1 matched=1 dropped=0 action=-1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=passed shown=1 matched=1 dropped=0 action=-1
