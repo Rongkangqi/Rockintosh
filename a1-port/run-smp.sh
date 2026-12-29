@@ -18,6 +18,16 @@ esac
 gic=${A1_SMP_GIC:-0}
 case "$gic" in 0|1) ;; *) exit 2 ;; esac
 watch=${A1_CORE_WATCH:-0}
+timing=${A1_CPU_TIME:-default}
+case "$timing" in
+    default) ;;
+    wall|ic0|ic2|ic5)
+        case "$count:$tcg:$watch" in
+            1:single:2|2:single:2|4:single:2|timers:single:2) ;;
+            *) exit 2 ;;
+        esac ;;
+    *) exit 2 ;;
+esac
 runtime=./volume/input-qemu
 case "$watch" in
     0) ;;
@@ -61,14 +71,23 @@ set -- -machine virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m \
     -cpu "$cpu" -accel "tcg,thread=$tcg" -m 1792M -smp "$n" -nodefaults -nographic \
     -no-reboot -nic none -monitor none -serial "file:$out/serial" -d int \
     -device "loader,file=$stem.bin,addr=0x40200000,cpu-num=0,force-raw=on"
+if [ "$timing" != default ]; then
+    echo "time=$timing" >"$out/time-mode"
+    if [ "$timing" != wall ]; then
+        set -- "$@" -icount "shift=${timing#ic},sleep=off"
+    fi
+fi
 if [ "$count" = control ] || [ "$count" = timers ]; then
     limit=5
+    if [ "$timing" = ic2 ]; then limit=45; fi
+    if [ "$timing" = ic5 ]; then limit=10; fi
     image=smp/smp-probe.bin
     if [ "$count" = timers ]; then image=smp/smp-timers.bin; fi
     set -- "$@" -device "loader,file=$image,addr=0x63004000,force-raw=on"
     : >"$out/events"
 else
     limit=135
+    if [ "$timing" != default ]; then limit=210; fi
     cat volume/front-512 recovery/restore.img volume/back-512 >"$out/root.img"
     trap 'rm -f "$out/root.img"' EXIT
     chmod 400 "$out/root.img"
@@ -101,7 +120,8 @@ ulimit -f 32000
     rc=0
     LD_LIBRARY_PATH=./usb-run timeout -k 2 "$limit" "$runtime" "$@" </dev/null || rc=$?
     echo "$rc" >"$out/status"
-) 2>&1 | LC_ALL=C awk -v n="$n" -v gic="$gic" -v board="$out/gic" -v watch="$watch" -v cores="$out/cores" '
+) 2>&1 | LC_ALL=C awk -v n="$n" -v gic="$gic" -v board="$out/gic" -v watch="$watch" -v cores="$out/cores" \
+    -v timing="$timing" -v exc="$out/exceptions" '
 function sample() {
     printf "sec=%d el2=%d el1=%d el0=%d svc=%d reads=%d bytes=%d done=%d errors=%d writes=%d\n",
         systime()-start,el2,el1,el0,svc,reads,bytes,done,errors,writes
@@ -120,6 +140,10 @@ function sample() {
 BEGIN {start=systime(); nextrow=30}
 /^Taking exception .* on CPU [0-9]+$/ {
     if ($NF>=n) exit 2
+    if (timing!="default") {
+        if ($3 !~ /^[0-9]+$/ || $3>=128) badex++
+        else { nr[$NF,$3]++; last[$NF,$3]=systime()-start }
+    }
     if (/\[IRQ\]/) irq[$NF]++
     if (/\[FIQ\]/) fiq[$NF]++
     if (/\[Hypervisor Call\]/) hvc[$NF]++
@@ -155,6 +179,11 @@ BEGIN {start=systime(); nextrow=30}
 systime()-start>=nextrow {sample(); nextrow+=30}
 END {
     sample()
+    if (timing!="default") {
+        for (i=0;i<n;i++) for (j=0;j<128;j++) if (nr[i,j]>0)
+            printf "cpu=%d exception=%d count=%d last=%d\n",i,j,nr[i,j],last[i,j] >exc
+        printf "unparsed=%d\n",badex >exc
+    }
     if (watch) for (i=0;i<n;i++) {
         id=sprintf("0x%x",i)
         printf "GIC cpu=%d rd=%d wr=%d wake=%d enable=%d group=%d pmr=%d ppi27=%d ppi30=%d others=%d\n",i,rd[id],wr[id],wake[id],enable[id],group[id],pmr[id],vt[id],pt[id],other[id] >cores

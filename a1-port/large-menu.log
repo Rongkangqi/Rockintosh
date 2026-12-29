@@ -1,0 +1,51 @@
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=demo shown=2 matched=2 dropped=0 action=1
+profile=large
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=prepare shown=1 matched=1 dropped=0 action=-1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+menu mode=passed shown=1 matched=1 dropped=0 action=-1
+---
+offline ok
+geometry ok
+geometry ok
+launch=scripted
+offline=lo stdin=null no_new_privs=1 offset=5
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1
+arm_release_ver: g13p0-01eac0, rk_so_ver: 10
+renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2
+offscreen_rgb=exact
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, USB HID opened=2, monitor connected
+full=1 partial=77 uploaded=1537848 full_equivalent=119808000 span_ms=32816
+verified_frames=78 nonblack=78 verified_pixels=29952000 mismatches=0
+keyboard mode=scripted acknowledged=2 active=0
+submitted=78 presented=78 matched=78 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=4335 user=0 back=0 svc=0 plugin=1 reports=699
+key=2 pointer=3 driver=5 service=5 finished=1
+pages16k=262144
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=66
+volatile=removed
+launch=plain
+offline=lo stdin=null no_new_privs=1 offset=72
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=1280x720 area=0,265,480,270 mode=scripted seat_touch=1
+arm_release_ver: g13p0-01eac0, rk_so_ver: 10
+renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2
+offscreen_rgb=exact
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, USB HID opened=2, monitor connected
+full=1 partial=77 uploaded=3688248 full_equivalent=287539200 span_ms=33911
+verified_frames=78 nonblack=78 verified_pixels=29952000 mismatches=0
+keyboard mode=scripted acknowledged=2 active=0
+submitted=78 presented=78 matched=78 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=4488 user=0 back=0 svc=0 plugin=1 reports=683
+key=2 pointer=3 driver=5 service=5 finished=1
+pages16k=262144
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=67
+volatile=removed
+integrity=verified
+cleanup=verified

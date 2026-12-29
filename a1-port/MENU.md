@@ -1,5 +1,7 @@
 # 在 DshanPi A1 板载屏上选择启动实验
 
+需要更大内存时，可选择 [4 GiB 版本](QUAD.md)。额外准备 high.adt、large.args、large-wide.args、quad-panel.elf 和 large.sha，把命令中的 `demo` 或 `interactive` 换为 `demo-large` 或 `interactive-large`。普通模式仍为单核 1 GiB。四核诊断仅从独立脚本运行。
+
 原 Buildroot 运行 Weston，菜单由宿主绘制。实测选择自检后，板端 QEMU 依次启动两次 XNU，完成自检后显示结果，随后关闭窗口。**两轮都停留在内核阶段**，没有观察到 EL0、launchd 或桌面。当前工作目录在 tmpfs 中，重启后需要重新准备。启动脚本没有安装常驻服务。
 
 ![板端菜单首帧](Launcher.png)

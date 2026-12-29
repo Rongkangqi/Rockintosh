@@ -17,6 +17,10 @@ case "$1" in
     usb-panel-focus) runs=focus; gpu=2 ;;
     key-test) runs='scripted plain'; gpu=2; keys=1 ;;
     key-focus) runs=focus; gpu=2; keys=1 ;;
+    quad) runs='scripted plain'; gpu=3 ;;
+    quad-focus) runs=focus; gpu=3 ;;
+    large) runs='scripted plain'; gpu=4 ;;
+    large-focus) runs=focus; gpu=4 ;;
     once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
     gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
@@ -47,7 +51,7 @@ test "$(cat /sys/class/drm/card*-"$outname"/status)" = connected || {
 test "$(cat /sys/class/drm/card*-"$outname"/enabled)" = enabled
 files='volume/input-qemu volume/msi.adt volume/msi.args volume/msi.bin guest/KernelCache.raw
 usb-run/libfdt.so.1 usb-run/libnettle.so.8 local.elf offline.elf local-session.sh'
-if [ "$runs" != focus ]; then files="$files touch/hid.so"; fi
+if [ "$runs" != focus ] && [ "$gpu" != 3 ]; then files="$files touch/hid.so"; fi
 if [ "$gpu" = 1 ]; then
     test -c /dev/mali0
     files="$files gpu.elf volume/wide-msi.args gpu.sha"
@@ -57,6 +61,16 @@ elif [ "$gpu" = 2 ]; then
         files="$files key-panel.elf panel-test.args usb-wide.args key-panel.sha"
     else
         files="$files usb-panel.elf panel-test.args usb-wide.args usb-panel.sha"
+    fi
+elif [ "$gpu" -ge 3 ]; then
+    test -c /dev/mali0
+    test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
+    if pidof input-qemu index-qemu >/dev/null; then exit 3; fi
+    if [ "$gpu" = 3 ]; then
+        files="$files quad-panel.elf index-qemu smp/smp4.bin quad.adt quad.args quad-wide.args quad.sha"
+        if [ "$runs" != focus ]; then files="$files quad-hid.so core-watch.so"; fi
+    else
+        files="$files quad-panel.elf high.adt large.args large-wide.args large.sha"
     fi
 fi
 for f in $files volume/front-512 recovery/restore.img volume/back-512 local.sha; do
@@ -81,9 +95,15 @@ for f in $files; do
     else cp "$f" "$scratch/"; fi
 done
 cp local.sha "$scratch/"
-if [ "$runs" = focus ]; then
+if [ "$runs" = focus ] || [ "$gpu" = 3 ]; then
     grep -v '  hid.so$' local.sha >"$scratch/local.sha"
 fi
+if [ "$gpu" = 3 ]; then
+    if [ "$runs" = focus ]; then
+        grep -Ev '  (quad-hid|core-watch)\.so$' "$scratch/quad.sha" >>"$scratch/local.sha"
+    else cat "$scratch/quad.sha" >>"$scratch/local.sha"; fi
+fi
+if [ "$gpu" = 4 ]; then cat "$scratch/large.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
 if [ "$gpu" = 2 ]; then
     if [ "$keys" = 1 ]; then cat "$scratch/key-panel.sha" >>"$scratch/local.sha"
@@ -101,6 +121,8 @@ sync "$scratch/root.img"
     ./local.elf check
     if [ "$gpu" = 1 ]; then chmod 500 gpu.elf; ./gpu.elf check; fi
     if [ "$gpu" = 2 ]; then chmod 500 usb-panel.elf; ./usb-panel.elf check; fi
+    if [ "$gpu" = 3 ]; then chmod 500 index-qemu; fi
+    if [ "$gpu" -ge 3 ]; then chmod 500 quad-panel.elf; ./quad-panel.elf check; fi
 )
 if [ "$1" = once ]; then
     # Transfer cleanup ownership only once the init script has been installed.

@@ -1,0 +1,603 @@
+cpus=timers tcg=single
+time=ic2
+index=2 timeout=124
+A1TIMER el1=4 cntv=32 cntp=32 fiq=64 sgi=6 early=0 pass
+sec=45 el2=12 el1=70 el0=0 svc=0 reads=0 bytes=0 done=0 errors=0 writes=0
+cpu=0 irq=3 hvc=8 smc=3
+cpu=1 irq=1 hvc=0 smc=0
+cpu=2 irq=1 hvc=0 smc=0
+cpu=3 irq=1 hvc=0 smc=0
+errors=0
+cpu=0 generated=3 pending=3 raised=16 ack=19 eoi=19 spurious=0 fiq=16
+cpu=1 generated=1 pending=1 raised=16 ack=17 eoi=17 spurious=0 fiq=16
+cpu=2 generated=1 pending=1 raised=16 ack=17 eoi=17 spurious=0 fiq=16
+cpu=3 generated=1 pending=1 raised=16 ack=17 eoi=17 spurious=0 fiq=16
+cpu=0 exception=5 count=3 last=9
+cpu=0 exception=6 count=16 last=5
+cpu=0 exception=11 count=8 last=9
+cpu=0 exception=13 count=3 last=8
+cpu=1 exception=5 count=1 last=6
+cpu=1 exception=6 count=16 last=6
+cpu=2 exception=5 count=1 last=8
+cpu=2 exception=6 count=16 last=8
+cpu=3 exception=5 count=1 last=9
+cpu=3 exception=6 count=16 last=9
+unparsed=0
+A1CORE 0 low 10000598 52 52
+A1CORE 0 high 0 0 0
+A1CORE 0 sctlr 0 0 0
+A1CORE 0 ttbr1 0 0 0
+A1CORE 0 vbar 1 52 52
+A1CORE 0 unmask 1 53 53
+A1CORE 0 vctl 16 53 4951
+A1CORE 0 pctl 16 380 5278
+A1CORE 0 vcval 8 53 4625
+A1CORE 0 pcval 8 380 4951
+A1CORE 0 wfe 0 0 0
+A1CORE 0 wfi 1 9372 9372
+A1CORE 0 sev 0 0 0
+A1CORE 0 idle 0 0 0
+A1CORE 0 resume 0 0 0
+A1CORE 0 clock_get_uptime 0 0 0
+A1CORE 0 processor_start 0 0 0
+A1CORE 0 thread_wakeup_prim 0 0 0
+A1CORE 0 thread_block 0 0 0
+A1CORE 0 kernel_thread_start 0 0 0
+A1CORE 0 ml_set_interrupts_enabled 0 0 0
+A1CORE 0 ml_at_interrupt_context 0 0 0
+A1CORE 0 ml_get_interrupts_enabled 0 0 0
+A1CORE 0 ml_cpu_init_completed 0 0 0
+A1CORE 0 ml_processor_register 0 0 0
+A1CORE 0 vfs_init_io_attributes 0 0 0
+A1CORE 0 IOKitBSDInit 0 0 0
+A1CORE 0 IOFindBSDRoot 0 0 0
+A1CORE 0 PE_cpu_machine_init 0 0 0
+A1CORE 0 PE_cpu_signal 0 0 0
+A1CORE 0 ml_cpu_signal 0 0 0
+A1CORE 0 PE_cpu_start 0 0 0
+A1CORE 1 low 2925060 5281 5281
+A1CORE 1 high 0 0 0
+A1CORE 1 sctlr 0 0 0
+A1CORE 1 ttbr1 0 0 0
+A1CORE 1 vbar 1 5281 5281
+A1CORE 1 unmask 1 5281 5281
+A1CORE 1 vctl 16 5281 6555
+A1CORE 1 pctl 16 5366 6639
+A1CORE 1 vcval 8 5281 6469
+A1CORE 1 pcval 8 5366 6555
+A1CORE 1 wfe 0 0 0
+A1CORE 1 wfi 1 6664 6664
+A1CORE 1 sev 0 0 0
+A1CORE 1 idle 0 0 0
+A1CORE 1 resume 0 0 0
+A1CORE 1 clock_get_uptime 0 0 0
+A1CORE 1 processor_start 0 0 0
+A1CORE 1 thread_wakeup_prim 0 0 0
+A1CORE 1 thread_block 0 0 0
+A1CORE 1 kernel_thread_start 0 0 0
+A1CORE 1 ml_set_interrupts_enabled 0 0 0
+A1CORE 1 ml_at_interrupt_context 0 0 0
+A1CORE 1 ml_get_interrupts_enabled 0 0 0
+A1CORE 1 ml_cpu_init_completed 0 0 0
+A1CORE 1 ml_processor_register 0 0 0
+A1CORE 1 vfs_init_io_attributes 0 0 0
+A1CORE 1 IOKitBSDInit 0 0 0
+A1CORE 1 IOFindBSDRoot 0 0 0
+A1CORE 1 PE_cpu_machine_init 0 0 0
+A1CORE 1 PE_cpu_signal 0 0 0
+A1CORE 1 ml_cpu_signal 0 0 0
+A1CORE 1 PE_cpu_start 0 0 0
+A1CORE 2 low 1893787 6664 6664
+A1CORE 2 high 0 0 0
+A1CORE 2 sctlr 0 0 0
+A1CORE 2 ttbr1 0 0 0
+A1CORE 2 vbar 1 6664 6664
+A1CORE 2 unmask 1 6665 6665
+A1CORE 2 vctl 16 6665 7922
+A1CORE 2 pctl 16 6748 8005
+A1CORE 2 vcval 8 6665 7838
+A1CORE 2 pcval 8 6748 7922
+A1CORE 2 wfe 0 0 0
+A1CORE 2 wfi 1 8017 8017
+A1CORE 2 sev 0 0 0
+A1CORE 2 idle 0 0 0
+A1CORE 2 resume 0 0 0
+A1CORE 2 clock_get_uptime 0 0 0
+A1CORE 2 processor_start 0 0 0
+A1CORE 2 thread_wakeup_prim 0 0 0
+A1CORE 2 thread_block 0 0 0
+A1CORE 2 kernel_thread_start 0 0 0
+A1CORE 2 ml_set_interrupts_enabled 0 0 0
+A1CORE 2 ml_at_interrupt_context 0 0 0
+A1CORE 2 ml_get_interrupts_enabled 0 0 0
+A1CORE 2 ml_cpu_init_completed 0 0 0
+A1CORE 2 ml_processor_register 0 0 0
+A1CORE 2 vfs_init_io_attributes 0 0 0
+A1CORE 2 IOKitBSDInit 0 0 0
+A1CORE 2 IOFindBSDRoot 0 0 0
+A1CORE 2 PE_cpu_machine_init 0 0 0
+A1CORE 2 PE_cpu_signal 0 0 0
+A1CORE 2 ml_cpu_signal 0 0 0
+A1CORE 2 PE_cpu_start 0 0 0
+A1CORE 3 low 1120332 8018 8018
+A1CORE 3 high 0 0 0
+A1CORE 3 sctlr 0 0 0
+A1CORE 3 ttbr1 0 0 0
+A1CORE 3 vbar 1 8018 8018
+A1CORE 3 unmask 1 8018 8018
+A1CORE 3 vctl 16 8018 9284
+A1CORE 3 pctl 16 8103 9368
+A1CORE 3 vcval 8 8018 9200
+A1CORE 3 pcval 8 8103 9284
+A1CORE 3 wfe 0 0 0
+A1CORE 3 wfi 1 9372 9372
+A1CORE 3 sev 0 0 0
+A1CORE 3 idle 0 0 0
+A1CORE 3 resume 0 0 0
+A1CORE 3 clock_get_uptime 0 0 0
+A1CORE 3 processor_start 0 0 0
+A1CORE 3 thread_wakeup_prim 0 0 0
+A1CORE 3 thread_block 0 0 0
+A1CORE 3 kernel_thread_start 0 0 0
+A1CORE 3 ml_set_interrupts_enabled 0 0 0
+A1CORE 3 ml_at_interrupt_context 0 0 0
+A1CORE 3 ml_get_interrupts_enabled 0 0 0
+A1CORE 3 ml_cpu_init_completed 0 0 0
+A1CORE 3 ml_processor_register 0 0 0
+A1CORE 3 vfs_init_io_attributes 0 0 0
+A1CORE 3 IOKitBSDInit 0 0 0
+A1CORE 3 IOFindBSDRoot 0 0 0
+A1CORE 3 PE_cpu_machine_init 0 0 0
+A1CORE 3 PE_cpu_signal 0 0 0
+A1CORE 3 ml_cpu_signal 0 0 0
+A1CORE 3 PE_cpu_start 0 0 0
+A1CORE end 4 32 44966
+GIC cpu=0 rd=1 wr=6 wake=1 enable=1 group=2 pmr=1 ppi27=8 ppi30=8 others=0
+GIC cpu=1 rd=1 wr=6 wake=1 enable=1 group=2 pmr=1 ppi27=8 ppi30=8 others=0
+GIC cpu=2 rd=1 wr=6 wake=1 enable=1 group=2 pmr=1 ppi27=8 ppi30=8 others=0
+GIC cpu=3 rd=1 wr=6 wake=1 enable=1 group=2 pmr=1 ppi27=8 ppi30=8 others=0
+end
+cpus=2 tcg=single
+time=wall
+index=2 timeout=124
+Darwin Kernel Version 27.2.0
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+PCI configuration end
+sec=210 el2=14 el1=870 el0=0 svc=0 reads=0 bytes=0 done=0 errors=0 writes=0
+cpu=0 irq=1 hvc=11 smc=2
+cpu=1 irq=0 hvc=1 smc=0
+errors=0
+cpu=0 generated=1 pending=1 raised=735 ack=716 eoi=716 spurious=0 fiq=715
+cpu=1 generated=0 pending=0 raised=1 ack=0 eoi=0 spurious=0 fiq=0
+cpu=0 exception=1 count=1 last=41
+cpu=0 exception=4 count=155 last=41
+cpu=0 exception=5 count=1 last=38
+cpu=0 exception=6 count=715 last=41
+cpu=0 exception=11 count=11 last=38
+cpu=0 exception=13 count=2 last=38
+cpu=1 exception=1 count=24 last=39
+cpu=1 exception=4 count=2 last=39
+cpu=1 exception=11 count=1 last=38
+unparsed=0
+A1CORE 0 low 8291 180 180
+A1CORE 0 high 183160381 198 198
+A1CORE 0 sctlr 1 196 196
+A1CORE 0 ttbr1 2 188 1030
+A1CORE 0 vbar 2 182 189
+A1CORE 0 unmask 3081 32591 41045
+A1CORE 0 vctl 1 1077 1077
+A1CORE 0 pctl 1 1077 1077
+A1CORE 0 vcval 0 0 0
+A1CORE 0 pcval 0 0 0
+A1CORE 0 wfe 9954323 37742 209979
+A1CORE 0 wfi 0 0 0
+A1CORE 0 sev 0 0 0
+A1CORE 0 idle 0 0 0
+A1CORE 0 resume 0 0 0
+A1CORE 0 clock_get_uptime 0 0 0
+A1CORE 0 processor_start 0 0 0
+A1CORE 0 thread_wakeup_prim 72 3073 39593
+A1CORE 0 thread_block 0 0 0
+A1CORE 0 kernel_thread_start 0 0 0
+A1CORE 0 ml_set_interrupts_enabled 243 33364 35449
+A1CORE 0 ml_at_interrupt_context 0 0 0
+A1CORE 0 ml_get_interrupts_enabled 2 36376 36382
+A1CORE 0 ml_cpu_init_completed 0 0 0
+A1CORE 0 ml_processor_register 2 37638 37673
+A1CORE 0 vfs_init_io_attributes 0 0 0
+A1CORE 0 IOKitBSDInit 0 0 0
+A1CORE 0 IOFindBSDRoot 0 0 0
+A1CORE 0 PE_cpu_machine_init 1 37681 37681
+A1CORE 0 PE_cpu_signal 0 0 0
+A1CORE 0 ml_cpu_signal 0 0 0
+A1CORE 0 PE_cpu_start 0 0 0
+A1CORE 1 low 45 37696 37696
+A1CORE 1 high 615934020 37698 37698
+A1CORE 1 sctlr 1 37697 37697
+A1CORE 1 ttbr1 2 37697 37697
+A1CORE 1 vbar 2 37697 37697
+A1CORE 1 unmask 0 0 0
+A1CORE 1 vctl 1 37711 37711
+A1CORE 1 pctl 1 37711 37711
+A1CORE 1 vcval 0 0 0
+A1CORE 1 pcval 0 0 0
+A1CORE 1 wfe 307870731 37712 209979
+A1CORE 1 wfi 0 0 0
+A1CORE 1 sev 0 0 0
+A1CORE 1 idle 0 0 0
+A1CORE 1 resume 0 0 0
+A1CORE 1 clock_get_uptime 0 0 0
+A1CORE 1 processor_start 0 0 0
+A1CORE 1 thread_wakeup_prim 0 0 0
+A1CORE 1 thread_block 0 0 0
+A1CORE 1 kernel_thread_start 0 0 0
+A1CORE 1 ml_set_interrupts_enabled 0 0 0
+A1CORE 1 ml_at_interrupt_context 0 0 0
+A1CORE 1 ml_get_interrupts_enabled 0 0 0
+A1CORE 1 ml_cpu_init_completed 0 0 0
+A1CORE 1 ml_processor_register 0 0 0
+A1CORE 1 vfs_init_io_attributes 0 0 0
+A1CORE 1 IOKitBSDInit 0 0 0
+A1CORE 1 IOFindBSDRoot 0 0 0
+A1CORE 1 PE_cpu_machine_init 0 0 0
+A1CORE 1 PE_cpu_signal 0 0 0
+A1CORE 1 ml_cpu_signal 0 0 0
+A1CORE 1 PE_cpu_start 0 0 0
+A1CORE end 2 32 209980
+GIC cpu=0 rd=6 wr=22 wake=1 enable=19 group=3 pmr=2 ppi27=735 ppi30=0 others=0
+GIC cpu=1 rd=4 wr=3 wake=1 enable=1 group=1 pmr=1 ppi27=1 ppi30=0 others=0
+end
+cpus=2 tcg=single
+time=ic5
+index=2 timeout=124
+Darwin Kernel Version 27.2.0
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+PCI configuration end
+sec=210 el2=14 el1=1139 el0=0 svc=0 reads=11 bytes=38400 done=11 errors=0 writes=0
+cpu=0 irq=15 hvc=11 smc=2
+cpu=1 irq=0 hvc=1 smc=0
+errors=0
+cpu=0 generated=1 pending=1 raised=968 ack=973 eoi=973 spurious=0 fiq=958
+cpu=1 generated=0 pending=0 raised=1 ack=0 eoi=0 spurious=0 fiq=0
+cpu=0 exception=1 count=1 last=57
+cpu=0 exception=4 count=166 last=54
+cpu=0 exception=5 count=15 last=57
+cpu=0 exception=6 count=958 last=57
+cpu=0 exception=11 count=11 last=38
+cpu=0 exception=13 count=2 last=38
+cpu=1 exception=1 count=24 last=41
+cpu=1 exception=4 count=2 last=41
+cpu=1 exception=11 count=1 last=38
+unparsed=0
+A1CORE 0 low 8291 184 184
+A1CORE 0 high 171613319 202 202
+A1CORE 0 sctlr 1 201 201
+A1CORE 0 ttbr1 2 192 1046
+A1CORE 0 vbar 2 185 193
+A1CORE 0 unmask 6958 33054 51989
+A1CORE 0 vctl 1 1094 1094
+A1CORE 0 pctl 1 1095 1095
+A1CORE 0 vcval 0 0 0
+A1CORE 0 pcval 0 0 0
+A1CORE 0 wfe 18948 36867 204302
+A1CORE 0 wfi 0 0 0
+A1CORE 0 sev 0 0 0
+A1CORE 0 idle 0 0 0
+A1CORE 0 resume 0 0 0
+A1CORE 0 clock_get_uptime 52 40918 51781
+A1CORE 0 processor_start 0 0 0
+A1CORE 0 thread_wakeup_prim 204 3233 44115
+A1CORE 0 thread_block 13 40933 57095
+A1CORE 0 kernel_thread_start 2 41030 41198
+A1CORE 0 ml_set_interrupts_enabled 429 33832 36539
+A1CORE 0 ml_at_interrupt_context 4 47824 57140
+A1CORE 0 ml_get_interrupts_enabled 2 36616 36646
+A1CORE 0 ml_cpu_init_completed 0 0 0
+A1CORE 0 ml_processor_register 2 38363 38392
+A1CORE 0 vfs_init_io_attributes 0 0 0
+A1CORE 0 IOKitBSDInit 0 0 0
+A1CORE 0 IOFindBSDRoot 0 0 0
+A1CORE 0 PE_cpu_machine_init 1 38398 38398
+A1CORE 0 PE_cpu_signal 0 0 0
+A1CORE 0 ml_cpu_signal 0 0 0
+A1CORE 0 PE_cpu_start 0 0 0
+A1CORE 1 low 45 38407 38407
+A1CORE 1 high 1679491950 38408 38408
+A1CORE 1 sctlr 1 38408 38408
+A1CORE 1 ttbr1 2 38408 38408
+A1CORE 1 vbar 2 38408 38408
+A1CORE 1 unmask 0 0 0
+A1CORE 1 vctl 1 38413 38413
+A1CORE 1 pctl 1 38413 38413
+A1CORE 1 vcval 0 0 0
+A1CORE 1 pcval 0 0 0
+A1CORE 1 wfe 839740510 41242 209979
+A1CORE 1 wfi 0 0 0
+A1CORE 1 sev 0 0 0
+A1CORE 1 idle 0 0 0
+A1CORE 1 resume 0 0 0
+A1CORE 1 clock_get_uptime 0 0 0
+A1CORE 1 processor_start 0 0 0
+A1CORE 1 thread_wakeup_prim 0 0 0
+A1CORE 1 thread_block 0 0 0
+A1CORE 1 kernel_thread_start 0 0 0
+A1CORE 1 ml_set_interrupts_enabled 0 0 0
+A1CORE 1 ml_at_interrupt_context 0 0 0
+A1CORE 1 ml_get_interrupts_enabled 0 0 0
+A1CORE 1 ml_cpu_init_completed 0 0 0
+A1CORE 1 ml_processor_register 0 0 0
+A1CORE 1 vfs_init_io_attributes 0 0 0
+A1CORE 1 IOKitBSDInit 0 0 0
+A1CORE 1 IOFindBSDRoot 0 0 0
+A1CORE 1 PE_cpu_machine_init 0 0 0
+A1CORE 1 PE_cpu_signal 0 0 0
+A1CORE 1 ml_cpu_signal 0 0 0
+A1CORE 1 PE_cpu_start 0 0 0
+A1CORE end 2 32 209980
+GIC cpu=0 rd=6 wr=22 wake=1 enable=19 group=3 pmr=2 ppi27=968 ppi30=0 others=0
+GIC cpu=1 rd=4 wr=3 wake=1 enable=1 group=1 pmr=1 ppi27=1 ppi30=0 others=0
+end
+cpus=2 tcg=single
+time=ic2
+index=2 timeout=124
+Darwin Kernel Version 27.2.0
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+PCI configuration end
+BSD root: disk1s1
+disk1s1 mount-complete volume ramdisk
+sec=210 el2=14 el1=769 el0=0 svc=0 reads=65 bytes=257024 done=65 errors=0 writes=0
+cpu=0 irq=68 hvc=11 smc=2
+cpu=1 irq=0 hvc=1 smc=0
+errors=0
+cpu=0 generated=1 pending=1 raised=500 ack=565 eoi=565 spurious=0 fiq=497
+cpu=1 generated=0 pending=0 raised=0 ack=0 eoi=0 spurious=0 fiq=0
+cpu=0 exception=1 count=1 last=108
+cpu=0 exception=4 count=203 last=80
+cpu=0 exception=5 count=68 last=77
+cpu=0 exception=6 count=497 last=107
+cpu=0 exception=11 count=11 last=39
+cpu=0 exception=13 count=2 last=39
+cpu=1 exception=1 count=24 last=46
+cpu=1 exception=4 count=2 last=46
+cpu=1 exception=11 count=1 last=39
+unparsed=0
+A1CORE 0 low 8291 250 250
+A1CORE 0 high 180886818 280 280
+A1CORE 0 sctlr 1 278 278
+A1CORE 0 ttbr1 2 265 1103
+A1CORE 0 vbar 2 253 266
+A1CORE 0 unmask 8756 32515 80700
+A1CORE 0 vctl 1 1151 1151
+A1CORE 0 pctl 1 1151 1151
+A1CORE 0 vcval 0 0 0
+A1CORE 0 pcval 0 0 0
+A1CORE 0 wfe 3797 34373 182341
+A1CORE 0 wfi 30 45787 57235
+A1CORE 0 sev 0 0 0
+A1CORE 0 idle 0 0 0
+A1CORE 0 resume 0 0 0
+A1CORE 0 clock_get_uptime 214 38023 44663
+A1CORE 0 processor_start 0 0 0
+A1CORE 0 thread_wakeup_prim 208 3173 42574
+A1CORE 0 thread_block 46 40184 44879
+A1CORE 0 kernel_thread_start 11 37780 44615
+A1CORE 0 ml_set_interrupts_enabled 548 33257 37416
+A1CORE 0 ml_at_interrupt_context 3 41577 76728
+A1CORE 0 ml_get_interrupts_enabled 2 38659 38662
+A1CORE 0 ml_cpu_init_completed 0 0 0
+A1CORE 0 ml_processor_register 2 38953 38960
+A1CORE 0 vfs_init_io_attributes 1 45629 45629
+A1CORE 0 IOKitBSDInit 0 0 0
+A1CORE 0 IOFindBSDRoot 1 40859 40859
+A1CORE 0 PE_cpu_machine_init 1 38967 38967
+A1CORE 0 PE_cpu_signal 0 0 0
+A1CORE 0 ml_cpu_signal 0 0 0
+A1CORE 0 PE_cpu_start 0 0 0
+A1CORE 1 low 45 38977 38977
+A1CORE 1 high 2457097100 38978 38978
+A1CORE 1 sctlr 1 38978 38978
+A1CORE 1 ttbr1 2 38977 38978
+A1CORE 1 vbar 2 38977 38978
+A1CORE 1 unmask 0 0 0
+A1CORE 1 vctl 1 38983 38983
+A1CORE 1 pctl 1 38983 38983
+A1CORE 1 vcval 0 0 0
+A1CORE 1 pcval 0 0 0
+A1CORE 1 wfe 1228543073 45808 209965
+A1CORE 1 wfi 0 0 0
+A1CORE 1 sev 0 0 0
+A1CORE 1 idle 0 0 0
+A1CORE 1 resume 0 0 0
+A1CORE 1 clock_get_uptime 0 0 0
+A1CORE 1 processor_start 0 0 0
+A1CORE 1 thread_wakeup_prim 0 0 0
+A1CORE 1 thread_block 0 0 0
+A1CORE 1 kernel_thread_start 0 0 0
+A1CORE 1 ml_set_interrupts_enabled 0 0 0
+A1CORE 1 ml_at_interrupt_context 0 0 0
+A1CORE 1 ml_get_interrupts_enabled 0 0 0
+A1CORE 1 ml_cpu_init_completed 0 0 0
+A1CORE 1 ml_processor_register 0 0 0
+A1CORE 1 vfs_init_io_attributes 0 0 0
+A1CORE 1 IOKitBSDInit 0 0 0
+A1CORE 1 IOFindBSDRoot 0 0 0
+A1CORE 1 PE_cpu_machine_init 0 0 0
+A1CORE 1 PE_cpu_signal 0 0 0
+A1CORE 1 ml_cpu_signal 0 0 0
+A1CORE 1 PE_cpu_start 0 0 0
+A1CORE end 2 32 209967
+GIC cpu=0 rd=6 wr=22 wake=1 enable=19 group=3 pmr=2 ppi27=500 ppi30=0 others=0
+GIC cpu=1 rd=4 wr=3 wake=1 enable=1 group=1 pmr=1 ppi27=0 ppi30=0 others=0
+end
+cpus=4 tcg=single
+time=ic2
+index=2 timeout=124
+Darwin Kernel Version 27.2.0
+PCI configuration end
+ApplePSCI - PSCI version 1.1
+ApplePSCI - started
+BSD root: disk1s1
+disk1s1 mount-complete volume ramdisk
+sec=210 el2=20 el1=800 el0=0 svc=0 reads=65 bytes=257024 done=65 errors=0 writes=0
+cpu=0 irq=71 hvc=13 smc=4
+cpu=1 irq=0 hvc=1 smc=0
+cpu=2 irq=0 hvc=1 smc=0
+cpu=3 irq=0 hvc=1 smc=0
+errors=0
+cpu=0 generated=1 pending=1 raised=531 ack=596 eoi=596 spurious=0 fiq=525
+cpu=1 generated=0 pending=0 raised=0 ack=0 eoi=0 spurious=0 fiq=0
+cpu=2 generated=0 pending=0 raised=0 ack=0 eoi=0 spurious=0 fiq=0
+cpu=3 generated=0 pending=0 raised=0 ack=0 eoi=0 spurious=0 fiq=0
+cpu=0 exception=1 count=1 last=196
+cpu=0 exception=4 count=203 last=83
+cpu=0 exception=5 count=71 last=181
+cpu=0 exception=6 count=525 last=195
+cpu=0 exception=11 count=13 last=39
+cpu=0 exception=13 count=4 last=39
+cpu=1 exception=1 count=24 last=49
+cpu=1 exception=4 count=2 last=49
+cpu=1 exception=11 count=1 last=39
+cpu=2 exception=1 count=24 last=47
+cpu=2 exception=4 count=2 last=47
+cpu=2 exception=11 count=1 last=39
+cpu=3 exception=1 count=24 last=47
+cpu=3 exception=4 count=2 last=47
+cpu=3 exception=11 count=1 last=39
+unparsed=0
+A1CORE 0 low 8291 260 260
+A1CORE 0 high 180474751 286 286
+A1CORE 0 sctlr 1 285 285
+A1CORE 0 ttbr1 2 280 1150
+A1CORE 0 vbar 2 265 281
+A1CORE 0 unmask 9602 32991 161852
+A1CORE 0 vctl 1 1203 1203
+A1CORE 0 pctl 1 1203 1203
+A1CORE 0 vcval 0 0 0
+A1CORE 0 pcval 0 0 0
+A1CORE 0 wfe 1319 35075 195832
+A1CORE 0 wfi 23 47274 58589
+A1CORE 0 sev 0 0 0
+A1CORE 0 idle 0 0 0
+A1CORE 0 resume 0 0 0
+A1CORE 0 clock_get_uptime 214 40658 46228
+A1CORE 0 processor_start 0 0 0
+A1CORE 0 thread_wakeup_prim 242 3333 44425
+A1CORE 0 thread_block 46 41722 46408
+A1CORE 0 kernel_thread_start 11 40424 46174
+A1CORE 0 ml_set_interrupts_enabled 629 33802 38370
+A1CORE 0 ml_at_interrupt_context 6 44012 181406
+A1CORE 0 ml_get_interrupts_enabled 2 39606 39610
+A1CORE 0 ml_cpu_init_completed 0 0 0
+A1CORE 0 ml_processor_register 4 39627 39645
+A1CORE 0 vfs_init_io_attributes 1 47180 47180
+A1CORE 0 IOKitBSDInit 0 0 0
+A1CORE 0 IOFindBSDRoot 1 42487 42487
+A1CORE 0 PE_cpu_machine_init 1 39652 39652
+A1CORE 0 PE_cpu_signal 0 0 0
+A1CORE 0 ml_cpu_signal 0 0 0
+A1CORE 0 PE_cpu_start 0 0 0
+A1CORE 1 low 45 39662 39662
+A1CORE 1 high 581588609 39664 39664
+A1CORE 1 sctlr 1 39663 39663
+A1CORE 1 ttbr1 2 39663 39663
+A1CORE 1 vbar 2 39663 39663
+A1CORE 1 unmask 0 0 0
+A1CORE 1 vctl 1 39669 39669
+A1CORE 1 pctl 1 39669 39669
+A1CORE 1 vcval 0 0 0
+A1CORE 1 pcval 0 0 0
+A1CORE 1 wfe 290788833 48841 209986
+A1CORE 1 wfi 0 0 0
+A1CORE 1 sev 0 0 0
+A1CORE 1 idle 0 0 0
+A1CORE 1 resume 0 0 0
+A1CORE 1 clock_get_uptime 0 0 0
+A1CORE 1 processor_start 0 0 0
+A1CORE 1 thread_wakeup_prim 0 0 0
+A1CORE 1 thread_block 0 0 0
+A1CORE 1 kernel_thread_start 0 0 0
+A1CORE 1 ml_set_interrupts_enabled 0 0 0
+A1CORE 1 ml_at_interrupt_context 0 0 0
+A1CORE 1 ml_get_interrupts_enabled 0 0 0
+A1CORE 1 ml_cpu_init_completed 0 0 0
+A1CORE 1 ml_processor_register 0 0 0
+A1CORE 1 vfs_init_io_attributes 0 0 0
+A1CORE 1 IOKitBSDInit 0 0 0
+A1CORE 1 IOFindBSDRoot 0 0 0
+A1CORE 1 PE_cpu_machine_init 0 0 0
+A1CORE 1 PE_cpu_signal 0 0 0
+A1CORE 1 ml_cpu_signal 0 0 0
+A1CORE 1 PE_cpu_start 0 0 0
+A1CORE 2 low 49 39676 39676
+A1CORE 2 high 1023684138 39677 39677
+A1CORE 2 sctlr 1 39677 39677
+A1CORE 2 ttbr1 2 39676 39676
+A1CORE 2 vbar 2 39676 39676
+A1CORE 2 unmask 0 0 0
+A1CORE 2 vctl 1 39682 39682
+A1CORE 2 pctl 1 39682 39682
+A1CORE 2 vcval 0 0 0
+A1CORE 2 pcval 0 0 0
+A1CORE 2 wfe 511836610 47298 209521
+A1CORE 2 wfi 0 0 0
+A1CORE 2 sev 0 0 0
+A1CORE 2 idle 0 0 0
+A1CORE 2 resume 0 0 0
+A1CORE 2 clock_get_uptime 0 0 0
+A1CORE 2 processor_start 0 0 0
+A1CORE 2 thread_wakeup_prim 0 0 0
+A1CORE 2 thread_block 0 0 0
+A1CORE 2 kernel_thread_start 0 0 0
+A1CORE 2 ml_set_interrupts_enabled 0 0 0
+A1CORE 2 ml_at_interrupt_context 0 0 0
+A1CORE 2 ml_get_interrupts_enabled 0 0 0
+A1CORE 2 ml_cpu_init_completed 0 0 0
+A1CORE 2 ml_processor_register 0 0 0
+A1CORE 2 vfs_init_io_attributes 0 0 0
+A1CORE 2 IOKitBSDInit 0 0 0
+A1CORE 2 IOFindBSDRoot 0 0 0
+A1CORE 2 PE_cpu_machine_init 0 0 0
+A1CORE 2 PE_cpu_signal 0 0 0
+A1CORE 2 ml_cpu_signal 0 0 0
+A1CORE 2 PE_cpu_start 0 0 0
+A1CORE 3 low 53 39683 39683
+A1CORE 3 high 829516094 39684 39684
+A1CORE 3 sctlr 1 39684 39684
+A1CORE 3 ttbr1 2 39683 39683
+A1CORE 3 vbar 2 39683 39683
+A1CORE 3 unmask 0 0 0
+A1CORE 3 vctl 1 39687 39687
+A1CORE 3 pctl 1 39687 39687
+A1CORE 3 vcval 0 0 0
+A1CORE 3 pcval 0 0 0
+A1CORE 3 wfe 414752592 47499 209833
+A1CORE 3 wfi 0 0 0
+A1CORE 3 sev 0 0 0
+A1CORE 3 idle 0 0 0
+A1CORE 3 resume 0 0 0
+A1CORE 3 clock_get_uptime 0 0 0
+A1CORE 3 processor_start 0 0 0
+A1CORE 3 thread_wakeup_prim 0 0 0
+A1CORE 3 thread_block 0 0 0
+A1CORE 3 kernel_thread_start 0 0 0
+A1CORE 3 ml_set_interrupts_enabled 0 0 0
+A1CORE 3 ml_at_interrupt_context 0 0 0
+A1CORE 3 ml_get_interrupts_enabled 0 0 0
+A1CORE 3 ml_cpu_init_completed 0 0 0
+A1CORE 3 ml_processor_register 0 0 0
+A1CORE 3 vfs_init_io_attributes 0 0 0
+A1CORE 3 IOKitBSDInit 0 0 0
+A1CORE 3 IOFindBSDRoot 0 0 0
+A1CORE 3 PE_cpu_machine_init 0 0 0
+A1CORE 3 PE_cpu_signal 0 0 0
+A1CORE 3 ml_cpu_signal 0 0 0
+A1CORE 3 PE_cpu_start 0 0 0
+A1CORE end 4 32 209987
+GIC cpu=0 rd=8 wr=22 wake=1 enable=19 group=3 pmr=2 ppi27=531 ppi30=0 others=0
+GIC cpu=1 rd=6 wr=3 wake=1 enable=1 group=1 pmr=1 ppi27=0 ppi30=0 others=0
+GIC cpu=2 rd=5 wr=3 wake=1 enable=1 group=1 pmr=1 ppi27=0 ppi30=0 others=0
+GIC cpu=3 rd=4 wr=3 wake=1 enable=1 group=1 pmr=1 ppi27=0 ppi30=0 others=0
+end

@@ -17,15 +17,23 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def validate(ui,boot):
+def validate_ui(ui,*,large=False):
     rows=ui.splitlines()
     steps=[('tour',3,2),('demo',2,1),('prepare',1,-1),('passed',1,-1)]
+    if large:
+        check(len(rows)==7 and rows[2]=='profile=large','explicit 4 GiB selection')
+        del rows[2]
+        steps=steps[1:]
     check(len(rows)==2*len(steps),'menu steps')
     for i,(mode,n,act) in enumerate(steps):
         m=re.fullmatch(r'displayed=DSI-1 refresh_ns=(\d+) flags=7 matched=1',rows[i*2])
         check(m and 16000000<int(m[1])<17500000,'menu presentation')
         check(rows[i*2+1]==f'menu mode={mode} shown={n} matched={n} dropped=0 action={act}',
               'menu order, presentation or outcome')
+
+
+def validate(ui,boot):
+    validate_ui(ui)
     check(boot.splitlines()!=(BASE/'panel-local.log').read_text().splitlines(),'old session')
     return check_panel.validate_local(boot)
 

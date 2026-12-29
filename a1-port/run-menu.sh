@@ -6,8 +6,11 @@ umask 077
 ulimit -c 0
 cd "$(dirname "$0")"
 test "$#" = 2
+large=0
 case "$1" in
     interactive) mode=choose ;;
+    interactive-large) mode=choose; large=1 ;;
+    demo-large) mode=demo; large=1 ;;
     demo|tour) mode=$1 ;;
     *) exit 2 ;;
 esac
@@ -37,7 +40,14 @@ finish() {
 }
 trap finish EXIT
 trap 'exit 130' HUP INT TERM
-if pidof input-qemu menu.elf >/dev/null; then exit 3; fi
+if pidof input-qemu index-qemu menu.elf >/dev/null; then exit 3; fi
+if [ "$large" = 1 ]; then
+    for f in high.adt large.args large-wide.args quad-panel.elf large.sha; do
+        test -f "$f" && test ! -L "$f" || exit 2
+    done
+    sha256sum -c large.sha >/dev/null
+    test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
+fi
 out=$(mktemp -d ./menu.XXXXXX)
 echo "out=$out"
 export XDG_RUNTIME_DIR=/var/run WAYLAND_DISPLAY=wayland-0
@@ -50,6 +60,10 @@ case "$mode:$choose" in
     choose:11|demo:11) run=key-test; status=passed ;;
     *) exit 4 ;;
 esac
+if [ "$large" = 1 ]; then
+    if [ "$run" = key-test ]; then run=large; else run=large-focus; fi
+    echo "profile=$run" >>"$out/ui"
+fi
 (cd "$out" && exec ../menu.elf prepare) >>"$out/progress" 2>>"$out/ui.err" &
 spin=$!
 i=0
@@ -70,15 +84,16 @@ cat "$out/progress" >>"$out/ui"
 if ! test "$rc" = 0 || test -s "$out/err" || test -s "$out/ui.err" ||
    ! grep -qx 'integrity=verified' "$out/log" || ! grep -qx 'cleanup=verified' "$out/log"; then
     rc=5
-elif test "$run" = key-test; then
-    awk '
+elif test "$run" = key-test || test "$run" = large; then
+    awk -v large="$large" '
+      /^pages16k=262144$/ {pages++}
       /^darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=/ {mounts++}
       /^boot=[0-9]+ kernel=[0-9]+ user=0 back=0 svc=0 plugin=1 reports=[1-9][0-9]*$/ {boots++}
       /^key=2 pointer=3 driver=5 service=5 finished=1$/ {hid++}
       /^submitted=/ && $1~/^submitted=[1-9]/ && $4=="discarded=0" &&
               substr($1,11)==substr($2,11) && substr($2,11)==substr($3,9) {dsi++}
       /^verified_frames=/ && $4=="mismatches=0" {exact++}
-      END {exit !(mounts==2 && boots==2 && hid==2 && dsi==2 && exact==2)}
+      END {exit !(mounts==2 && boots==2 && hid==2 && dsi==2 && exact==2 && pages+0==large*2)}
     ' "$out/log" || rc=6
 fi
 if test "$rc" != 0; then status=failed; fi

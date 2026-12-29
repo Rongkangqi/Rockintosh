@@ -129,9 +129,10 @@ build/net.so: net_trace.c build/net_labels.h build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' 'b9e7fafd2d101153f8a5ba5d29b7f779e933abd2b91f2d56bbff8051ef7cb765  build/net_labels.h' | sha256sum -c -
 	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ net_trace.c
 
-build/hid.so: hid_trace.c build/hid_labels.h build/qemu-plugin.h | build
+build/quad-hid.so: HID_FLAGS=-DA1_QUAD
+build/hid.so build/quad-hid.so: hid_trace.c build/hid_labels.h build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' | sha256sum -c -
-	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ hid_trace.c
+	$(CC) $(HID_FLAGS) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ hid_trace.c
 
 build/paired.so: PROFILE_CFLAGS=-DA1_PAIR
 build/paired.so: startup_pair.h
@@ -152,7 +153,8 @@ MALI_LIB ?= $(SDK)/external/libmali/lib/aarch64-linux-gnu/libmali-bifrost-g52-g1
 GL_HEADERS ?= /usr/include
 build/usb-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT
 build/key-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS
-build/gpu.elf build/usb-panel.elf build/key-panel.elf: screen.c screen_io.h focus.h mali.h $(MALI_LIB) $(WL_LIB) build/screen/.generated | build
+build/quad-panel.elf: PANEL_FLAGS=-DA1_USB_WAIT -DA1_KEYS -DA1_QUAD
+build/gpu.elf build/usb-panel.elf build/key-panel.elf build/quad-panel.elf: screen.c screen_io.h focus.h mali.h $(MALI_LIB) $(WL_LIB) build/screen/.generated | build
 	mkdir -p build/gles
 	cp -R $(GL_HEADERS)/EGL $(GL_HEADERS)/GLES3 $(GL_HEADERS)/KHR build/gles/
 	cp $(WL_HEADERS)/wayland-egl*.h build/gles/

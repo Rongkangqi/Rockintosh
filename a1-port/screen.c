@@ -267,8 +267,17 @@ int main(int argc,char **argv) {
     setvbuf(stdout,NULL,_IOLBF,0);
     struct sigaction sa={.sa_handler=stop};
     sigaction(SIGTERM,&sa,NULL); sigaction(SIGINT,&sa,NULL);
-    int fd=open(argv[3],O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
     struct stat st;
+#ifdef A1_QUAD
+    // The launcher passes a read-only duplicate of this VM's sealed memfd.
+    int fd=7;
+    int seals=fcntl(fd,F_GET_SEALS);
+    check(!strcmp(argv[3],"fd7") && seals>=0 && (seals&F_SEAL_GROW) &&
+          (seals&F_SEAL_SHRINK) && (fcntl(fd,F_GETFL)&O_ACCMODE)==O_RDONLY &&
+          !fstat(fd,&st) && S_ISREG(st.st_mode) && !st.st_uid && !st.st_nlink &&
+          st.st_size==4672LL*1024*1024,"sealed VM RAM");
+#else
+    int fd=open(argv[3],O_RDONLY|O_CLOEXEC|O_NOFOLLOW);
 #ifdef A1_BOOTVIEW
     check(!strcmp(argv[1],"view") && !wide && !strcmp(argv[2],"DSI-1"),"view only");
     check(fd>=0 && !fstat(fd,&st) && S_ISREG(st.st_mode) &&
@@ -276,6 +285,7 @@ int main(int argc,char **argv) {
 #else
     check(fd>=0 && !fstat(fd,&st) && S_ISREG(st.st_mode) &&
           st.st_size==(live||probe?1792LL:2304LL)*1024*1024,"private RAM");
+#endif
 #endif
     const uint32_t *fb=mmap(NULL,bytes,PROT_READ,MAP_SHARED,fd,OFF);
     check(fb!=MAP_FAILED,"map"); close(fd);
