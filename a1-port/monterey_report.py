@@ -20,13 +20,17 @@ EVENTS = {
     'tmpfs_failed': 'failed to mount tmpfs',
     'system_mount': 'mounting volume Macintosh HD',
     'no_group': 'Volume Macintosh HD is not in a volume group',
+    'missing_snapshot_data': 'The global payload bytes pointer is NULL',
+    'base_name': 'for volume macOS Base System',
+    'nx_check': 'sanity checking all recently-changed container state',
+    'base_mount': 'mounting volume macOS Base System',
     'no_blob': 'could not retrieve system-volume-auth-blob',
     'root_rejected': 'rootvp not authenticated',
     'panic': 'panic(cpu',
     'context_ok': '[A1CTX] B restore, EL1 restore, EL0 SVC and user A round trip OK',
 }
 MODES = ('context-check','empty','ram','usb','ram-observe','vm-ram','ctx-ram',
-         'recovery','large','os','volume','object')
+         'recovery','large','os','volume','object','base','mapped','panel')
 
 
 def summarize(path, mode):
@@ -58,6 +62,13 @@ def summarize(path, mode):
         r'^A1PAIR (\d+) \d+ IOAESAccelerator (wait_match|returned) (?:unbounded|object)$',
         counts,re.M)]
     check(('first-user' in counts)==(out['user']!=0),'transition record')
+    if mode=='panel':
+        view=(path/'view').read_text(encoding='ascii')
+        check('output=DSI-1 ' in view and 'guest=480x800 ' in view and 'mode=view ' in view,'panel')
+        seconds,=re.findall(r'^user_seen_s=(\d+)$',view,re.M)
+        line,=re.findall(r'^submitted=\d+ presented=\d+ matched=\d+ discarded=\d+ contacts=\d+ acknowledged=\d+$',view,re.M)
+        out['view_after_s']=int(seconds)
+        out.update({k:int(v) for k,v in re.findall(r'([a-z]+)=(\d+)',line)})
     return out
 
 

@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[恢复环境与板载屏联测](MONTEREY.md#补充实测)中，实机返回用户态后，480×800 DSI 屏呈现了 25 帧客体画面，零丢弃。该轮 launchd 成功启动恢复服务。
+
 **[macOS 12.6 恢复用户态实测](MONTEREY.md)**　板端 QEMU TCG 在 1 GiB、2 GiB 两种配置下均运行到 launchd 启动 restored_external。2 GiB 组进入 enable_usb。完整 APFS 系统卷仍未通过根卷认证，尚无可交互桌面。下方 26B131 路径的观测结论仅适用于对应试验。
 
 [USB ECM 与键鼠联测](ECM.md)移除 VirtIO 网卡后，通过虚拟 USB 网卡和板载 eth0 完成两次直连测试。每次 320 条回显均返回，其中一轮还在收发期间分发了 5 个合成键鼠动作。APFS 单用户组有键鼠分发，没有网卡数据传输。

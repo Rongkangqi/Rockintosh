@@ -172,6 +172,7 @@ OUTPUT_XML ?= /usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstab
 build/focus.elf: VIEW_FLAGS=-DA1_FOCUS
 build/focus.elf: focus.h
 build/bootview.elf: VIEW_FLAGS=-DA1_BOOTVIEW
+build/monterey-view.elf: VIEW_FLAGS=-DA1_BOOTVIEW -DA1_MONTEREY_VIEW
 build/local.elf: VIEW_FLAGS=-DA1_FOCUS -DA1_LOCAL
 build/local.elf: focus.h
 MALI_LIB ?= $(SDK)/external/libmali/lib/aarch64-linux-gnu/libmali-bifrost-g52-g13p0-wayland-gbm.so
@@ -210,7 +211,7 @@ build/residency.elf: residency.c | build
 	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<
 build/offline.elf: offline.c | build
 	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<
-build/screen.elf build/focus.elf build/bootview.elf build/local.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
+build/screen.elf build/focus.elf build/bootview.elf build/local.elf build/monterey-view.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build
 	$(CC) $(VIEW_FLAGS) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB)
 
 build/screen/.generated: $(WL_PROTO)/xdg-shell/xdg-shell.xml $(WL_PROTO)/presentation-time/presentation-time.xml $(OUTPUT_XML) | build

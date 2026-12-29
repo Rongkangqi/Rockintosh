@@ -1,10 +1,11 @@
 # Rockintosh
 
-百问网 DshanPi A1（RK3576，8 GiB）已在板载 Buildroot 上用 QEMU TCG 两次启动 macOS 12.6 的恢复用户态，实测 launchd 启动 restored_external。**完整系统盘未通过根卷认证，尚无 macOS 桌面或可刷写系统镜像。**
+百问网 DshanPi A1（RK3576，8 GiB）已在板载 Buildroot 上用 QEMU TCG 三次启动 macOS 12.6 的恢复用户态，实测 launchd 启动 restored_external。**完整系统盘未通过根卷认证，尚无 macOS 桌面或可刷写系统镜像。**
 
 | 路径 | 实机进度 |
 |---|---|
-| [Monterey 用户态与系统卷](a1-port/MONTEREY.md) | 1 GiB 和 2 GiB 客体分别观测到 11,815 和 12,634 次用户态 SVC。2 GiB 组通过临时盘创建检查点并开始执行 enable_usb。完整系统卷三次被选中，均未通过认证 |
+| [恢复用户态与板载屏](a1-port/MONTEREY.md#补充实测) | 第三次运行在 EL0 出现后接入 DSI-1，25 帧全部呈现。该轮 5,585 次用户态 SVC。另测 BaseSystem，根快照认证失败 |
+| [Monterey 用户态与系统卷](a1-port/MONTEREY.md) | 1 GiB 和 2 GiB 客体分别观测到 11,815 和 12,634 次用户态 SVC。2 GiB 组通过临时盘创建检查点并开始执行 enable_usb。完整系统卷四次被选中，均未通过认证 |
 | [USB 以太网与键鼠并发](a1-port/ECM.md) | 只接虚拟 USB 网卡时，XNU 经板载 eth0 完成两轮各 320 次 IPv4 回显。其中一轮在收发期间分发 5 个合成键鼠动作。磁盘启动仍未实现网卡收发 |
 | [XNU 有线双向收发](a1-port/ARP.md) | Windows 经千兆直连、受限 UDP 封装和 VirtIO，与 XNU 的 en0 完成两轮共 640 次 IPv4 回显。网络根卷报错 45，未与 APFS 启动同时跑通 |
 | [板载开机菜单](a1-port/CYCLE.md) | 一次准备，两次热重启后自行加载 XNU，合计呈现 156 帧、分发 10 个合成输入。第三次正常启动原 Buildroot |

@@ -93,13 +93,21 @@ class MontereyTests(TestCase):
         with self.assertRaises(ValueError):
             m.validate_tree(bytes(165788),{m.CHOSEN+'/random-seed':(3272,64)})
 
+    def test_dmg_bounds(self):
+        import monterey_base as base
+        with self.assertRaises(ValueError):
+            base.expand(BytesIO(bytes(512)),BytesIO())
+        self.assertEqual(n.MEDIA[base.BASE_BYTES],base.BASE_RAW)
+
     def test_negative_records(self):
         import json
         rows=[json.loads(line) for line in (check.ROOT/'monterey.log').read_text().splitlines()]
         for mode,field,value in [('large','svc',0),('large','user',0),('large','launchd',0),
                                  ('large','mount_changes',1),('large','pages',65536),
                                  ('ram-observe','platform',[]),('recovery','root','disk0'),
-                                 ('os','wr',1),('volume','user',5),('ctx-ram','rc',124)]:
+                                 ('os','wr',1),('volume','user',5),('ctx-ram','rc',124),
+                                 ('panel','matched',0),('panel','contacts',1),
+                                 ('base','root','disk0'),('mapped','wr',1)]:
             bad=[dict(r,**{field:value}) if r['mode']==mode else r for r in rows]
             with self.assertRaises(ValueError):
                 check.observations('\\n'.join(json.dumps(r) for r in bad))

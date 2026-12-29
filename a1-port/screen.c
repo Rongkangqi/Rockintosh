@@ -304,7 +304,11 @@ int main(int argc,char **argv) {
 #ifdef A1_BOOTVIEW
     check(!strcmp(argv[1],"view") && !wide && !strcmp(argv[2],"DSI-1"),"view only");
     check(fd>=0 && !fstat(fd,&st) && S_ISREG(st.st_mode) &&
+#ifdef A1_MONTEREY_VIEW
+          st.st_size==2816LL*1024*1024,"private Monterey RAM");
+#else
           st.st_size==1792LL*1024*1024,"private RAM");
+#endif
 #else
     check(fd>=0 && !fstat(fd,&st) && S_ISREG(st.st_mode) &&
           st.st_size==(live||probe?1792LL:2304LL)*1024*1024,"private RAM");

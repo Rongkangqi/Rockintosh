@@ -4,7 +4,7 @@
 set -eu
 umask 077
 ulimit -c 0
-ulimit -f 16384
+if test "$1" != panel && test "$1" != scripted; then ulimit -f 16384; fi
 test "$(id -u)" = 0 && test "$(stat -c %u:%a .)" = 0:700 || exit 2
 test "$(stat -f -c %T .)" = tmpfs
 test "$(pwd -P)" = "$PWD"
@@ -15,7 +15,7 @@ filecheck() {
 }
 if test "$1" != scripted; then
     test "$#" = 2
-    case "$1" in empty|ram|ram-observe|usb|system|vm-ram|vm-system|ctx-ram|ctx-system|recovery|os|volume|object|large|context-check) ;; *) exit 2;; esac
+    case "$1" in empty|ram|ram-observe|usb|system|vm-ram|vm-system|ctx-ram|ctx-system|recovery|os|volume|object|large|panel|base|mapped|context-check) ;; *) exit 2;; esac
     echo "$2" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$'
     filecheck ../offline.elf f7b5d811428317278b4c25b0dbcfef7226db3749ea97ca04fbc5559e2134e4dc
     filecheck ../usb-run/SHA256SUMS 0681cfecb76a9c236b256b97c98fc82a4905e58b2bea44e61f88c9c36affcaf8
@@ -46,6 +46,8 @@ case "$mode" in
     system) seconds=210; tree=boot; args=boot;;
     context-check) seconds=12; tree=none; args=none; vm=2;;
     volume|object) seconds=280; tree=$mode; args=volume; vm=2;;
+    base|mapped) seconds=215; tree=$mode; args=$mode; vm=2; memory=2816M;;
+    panel) seconds=109; tree=large; args=large; vm=2; memory=2816M;;
     large) seconds=220; tree=large; args=large; vm=2; memory=2816M;;
     recovery) seconds=200; tree=recovery; args=vm-ram; vm=2;;
     os) seconds=280; tree=system; args=vm; vm=2;;
@@ -76,6 +78,7 @@ if test "$mode" = context-check; then
     out=$(mktemp -d ./test.XXXXXX)
     echo "$out"
     export HOME="$PWD/$out" TMPDIR="$PWD/$out"
+    ulimit -f 16384
     LD_LIBRARY_PATH=../usb-run timeout -k 3 "$seconds" "$exe" \
         -machine virt,virtualization=on,gic-version=3,highmem=off \
         -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
@@ -90,10 +93,10 @@ case "$mode" in volume|object) fw=os.bin;; esac
 for file in "$exe" "$fw" "$tree.adt" "$args.args" KernelCache.raw; do verify "$file"; done
 set --
 case "$mode" in
-    ram*|vm-ram|ctx-ram|recovery|large)
+    ram*|vm-ram|ctx-ram|recovery|large|panel)
         verify restore.img
         set -- -device loader,file=restore.img,addr=0x68400000,force-raw=on;;
-    usb|*system|os|volume|object)
+    usb|*system|os|volume|object|base|mapped)
         test -S os.sock
         test "$(stat -c %u:%a export)" = 0:600
         test "$(wc -c < export)" = 32
@@ -102,21 +105,56 @@ case "$mode" in
                -device usb-storage,bus=xhci.0,port=1,drive=media;;
 esac
 case "$mode" in
-    recovery|large)
+    recovery|large|panel)
         verify recovery.tc
         set -- "$@" -device loader,file=recovery.tc,addr=0x63000000,force-raw=on;;
+    base)
+        verify base.tc
+        verify base.payload
+        set -- "$@" -device loader,file=base.tc,addr=0x62ffc000,force-raw=on \
+                     -device loader,file=base.payload,addr=0x68044000,force-raw=on;;
+    mapped)
+        verify system.tc
+        verify mapped.payload
+        set -- "$@" -device loader,file=system.tc,addr=0x62fac000,force-raw=on \
+                     -device loader,file=mapped.payload,addr=0x68044000,force-raw=on;;
     os|volume|object)
         verify system.tc
         set -- "$@" -device loader,file=system.tc,addr=0x62fac000,force-raw=on;;
 esac
 case "$mode" in
-    ram-observe|vm-*|ctx-*|system|recovery|os|volume|object|large)
+    ram-observe|vm-*|ctx-*|system|recovery|os|volume|object|large|panel|base|mapped)
         verify paired.so
         set -- "$@" -plugin ./paired.so;;
 esac
 out=$(mktemp -d ./test.XXXXXX)
 echo "$out"
 export HOME="$PWD/$out" TMPDIR="$PWD/$out"
+memopt=
+if test "$mode" = panel; then
+    verify monterey-view.elf
+    test -S /var/run/wayland-0
+    test "$(df -k . | awk 'END {print $4}')" -gt 2883584
+    grep -qx connected /sys/class/drm/card*-DSI-1/status
+    # A sparse private RAM file, never copy the guest address space off-board.
+    truncate -s 2952790016 "$out/ram"
+    trap 'rm -f "$out/ram"' EXIT
+    memopt=,memory-backend=ram0
+    set -- "$@" -object "memory-backend-file,id=ram0,size=2816M,mem-path=$PWD/$out/ram,share=on"
+    (
+        for i in $(seq 1 88); do
+            if test -s "$out/counts" && grep -qx first-user "$out/counts"; then
+                echo "user_seen_s=$i"
+                timeout -k 2 19 ./monterey-view.elf view DSI-1 "$out/ram" - "$out/serial" portrait
+                exit $?
+            fi
+            sleep 1
+        done
+        exit 2
+    ) >"$out/view" 2>"$out/view-err" &
+    observer=$!
+fi
+ulimit -f 16384
 mkfifo "$out/io"
 awk '/^A1PAIR /{print;fflush()}
 /^A1API /{if($3=="root_search" || $3=="root_node" || $3=="mount_change" || $4=="/sbin/launchd" || $4=="/usr/lib/dyld"){print;fflush()}}
@@ -132,7 +170,7 @@ END {print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc
 reader=$!
 rc=0
 LD_LIBRARY_PATH=../usb-run timeout -k 3 "$seconds" "$exe" \
-    -machine virt,virtualization=on,gic-version=3,highmem=off \
+    -machine "virt,virtualization=on,gic-version=3,highmem=off$memopt" \
     -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
     -accel tcg,thread=single -m "$memory" -smp 1 -nodefaults -nographic -no-reboot -nic none -monitor none \
     -serial "file:$out/serial" \
@@ -145,6 +183,7 @@ LD_LIBRARY_PATH=../usb-run timeout -k 3 "$seconds" "$exe" \
     -trace enable=pl031_read -trace enable=scsi_disk_dma_command_READ -trace enable=scsi_disk_dma_command_WRITE \
     "$@" -d int </dev/null >"$out/stdout" 2>"$out/io" || rc=$?
 wait "$reader"
+if test "$mode" = panel; then wait "$observer"; fi
 rm "$out/io"
 echo "$rc" >"$out/rc"
 echo status="$rc"

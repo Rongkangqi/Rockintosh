@@ -9,7 +9,7 @@ import monterey as mt
 from monterey_report import MODES, EVENTS
 
 ROOT = Path(__file__).resolve().parent
-BUILDS = {'boot.bin':'monterey.bin','vm.bin':'monterey-vm.bin','ctx.bin':'monterey-ctx.bin',
+BUILDS = {'monterey-view.elf':'monterey-view.elf','boot.bin':'monterey.bin','vm.bin':'monterey-vm.bin','ctx.bin':'monterey-ctx.bin',
           'context-test.bin':'context-test.bin','os.bin':'monterey-os.bin'}
 
 
@@ -26,7 +26,7 @@ def observations(raw):
         check(row['boot']>=4 and row['kernel']>100 and row['clock']>0 and row['wr']==0,
               'init, timer or disk write')
         check(row['svc']<=row['back']<=row['user'],'EL0 counts')
-        apfs=mode in ('os','volume','object')
+        apfs=mode in ('os','volume','object','mapped','base')
         disk=apfs or mode=='usb'
         root='disk1s1' if apfs else 'disk0' if disk else '-' if mode=='empty' else 'md0'
         check(row['root']==root and ('hfs' in events)==(root in ('disk0','md0')),'root')
@@ -36,7 +36,7 @@ def observations(raw):
         check(('panic' in events)==(apfs or mode=='ctx-ram'),'guest panic')
         if mode=='ram-observe':
             check([p[1] for p in row['platform']]==['wait_match'],'baseline wait')
-        if mode in ('vm-ram','ctx-ram','recovery','large'):
+        if mode in ('vm-ram','ctx-ram','recovery','large','panel'):
             p=row['platform']
             check([v[1] for v in p]==['wait_match','returned'] and 0<p[0][0]<p[1][0],
                   'service return')
@@ -45,7 +45,13 @@ def observations(raw):
             check('hvc3' in events and 'init' not in events,'missing context control')
         if mode=='ctx-ram':
             check({'init','amfi','pid1_killed'}<=events,'missing cache control')
-        if mode in ('recovery','large'):
+        if mode=='panel':
+            check({'init','restore_running'}<=events and row['svc']>0 and row['launchd']>0,
+                  'booted panel')
+            check(row['pages']==131072 and 0<row['view_after_s']<=88 and
+                  row['submitted']>=row['presented']==row['matched']>0 and
+                  not row['contacts'] and not row['acknowledged'],'DSI presentation')
+        elif mode in ('recovery','large'):
             check({'init','restore_running'}<=events and not events & {'amfi','pid1_killed','hvc3'},
                   'launchd evidence')
             check('tmpfs_request' in events and ('tmpfs_failed' in events)==(mode=='recovery'),
@@ -55,7 +61,10 @@ def observations(raw):
             check(row['launchd']>0 and row['root_node']>0 and row['svc']>0,'user progress')
         else:
             check(row['user']==row['launchd']==0,'unexpected user run')
-        if apfs:
+        if mode=='base':
+            check({'base_name','nx_check','missing_snapshot_data'}<=events and
+                  row['pages']==131072,'base container check')
+        elif apfs:
             check({'root_rejected','system_mount','no_group'}<=events,'system volume result')
     return {r['mode']:r for r in rows}
 
@@ -73,7 +82,9 @@ def verify(build=None,inputs=None):
     if inputs:
         images=mt.prepare(inputs)
         for name in checks:
-            if not name.endswith(('.raw','.img','.tc','.adt','.args')):
+            if name.startswith(('base.','mapped.')) and not (inputs/'base.adt').exists():
+                continue
+            if not name.endswith(('.raw','.img','.tc','.adt','.args','.payload')):
                 continue
             file=inputs/name
             check(file.is_file() and not file.is_symlink(),'private file '+name)

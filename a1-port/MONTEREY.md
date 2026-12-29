@@ -1,6 +1,22 @@
 # DshanPi A1 上的 macOS 12.6 恢复用户态
 
-**两次冷启动新的虚拟机都实际运行到 Apple 的 launchd 和 restored_external。** 这是 DshanPi A1 上的单核 QEMU TCG 实验，物理宿主仍是 Buildroot。板子没有重启，没有刷写分区。完整系统卷还没有通过根卷认证，未进入登录界面或桌面。
+**三次新建的虚拟机都实际运行到 Apple 的 launchd 和 restored_external。** 这是 DshanPi A1 上的单核 QEMU TCG 实验，物理宿主仍是 Buildroot。板子没有重启，没有刷写分区。完整系统卷还没有通过根卷认证，未进入登录界面或桌面。
+
+## 补充实测
+
+**板载 DSI 与用户态同时运行。** panel 组用 2 GiB 客体，在观测到第一次返回 EL0 后才启动 16 秒只读查看器。第 43 次轮询确认用户态标记。输入像素来自虚拟机 480×800 的帧缓冲，Weston 报告已在 DSI-1 全屏呈现 25 帧，25 帧匹配目标屏、零丢弃、零触摸转发。这里的像素属于恢复环境，未证明有 WindowServer、桌面或真人交互。页数、应用日志和屏幕反馈来自同一次运行，见 [panel 记录](monterey.log)。
+
+* [附加介质程序](monterey_base.py)按固定清单重新核对 BaseSystem、原始模块和卷载荷。1822091027 字节的 UDIF 展开为 1891665408 字节的 GPT，六段 CRC 通过。7-Zip 22.01 无法打开这个 APFS 分区，因此未对其目录作可执行文件存在的断言。XNU 确认了 macOS Base System 卷和最近的有效检查点，但直接使用 disk1s1 时仍按普通系统卷索取认证数据，未取得所需的根快照载荷，随后 panic。服务端 5,661 次读，共 23,174,656 字节，SCSI 层 5,660 次共 23,174,144 字节。零写入。
+* mapped 组以 2 GiB 客体加载同一完整系统卷，在 /chosen/memory-map 传递原始 SystemVolume 载荷的地址和长度。仍未取得认证数据。服务端 270 次读取，共 1,093,120 字节，未收到写入。四轮完整系统盘测试均未通过根卷认证。
+
+在主文的准备基础上，编译面板查看器需要 [屏幕实验的 Wayland 依赖](SCREEN.md)。可先只做 panel，再单独构建附加介质。工作机命令如下。
+
+```sh
+make build/monterey-view.elf
+python3 -B monterey_base.py "$IPSW" "$private"
+```
+
+panel 需要板端原有 Weston、已连接的 DSI-1、可用 tmpfs 空间超过 2816 MiB。在 m12 放入额外的 monterey-view.elf 并设置 0700。执行 `sh local-session.sh panel "$utc"`，本轮查看器只读取指定像素区，退出时移除临时内存文件。除 serial、counts 和 rc 外另保留 view 用于生成报告。不要导出 ram。base、mapped 另需把新增的 .adt、.args、.payload 和 .tc 放入同一私有目录。分别为 base.raw 和 os.raw 启动一次工作机只读服务，按主文方式在板上运行 base 和 mapped。原始镜像仍保留在工作机。
 
 ## 从内核到进程
 
