@@ -38,7 +38,10 @@ build/msi.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -Wl,-Ttext=0x40200000 -o $@ $<
 
 .PHONY: smp
-smp: build/smp2.bin build/smp4.bin build/smp-test.bin build/smp-probe.bin
+smp: build/smp2.bin build/smp4.bin build/smp-test.bin build/smp-probe.bin build/smp-timers.bin
+
+build/smp-timers.elf: smp-probe.S a1vm.h | build
+	$(CC) $(FLAGS) -DA1_TIMER_PROBE -Wl,-Ttext=0x63004000 -o $@ $<
 
 build/smp2.elf: virt.S a1vm.h smp-psci.h | build
 	$(CC) $(FLAGS) -DA1_CPUS=2 -DVIRT_ADT_SIZE=167912 -Wl,-Ttext=0x40200000 -o $@ $<
@@ -69,6 +72,9 @@ build/model.elf: virt.S a1vm.h | build
 
 # Local-only observer. Generated labels are specific to a private kernel image.
 build/root.so: root_watch.c
+build/core-watch.so: core_watch.c build/core_labels.h build/qemu-plugin.h | build
+	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' 'fc6d25c3c7899d34fe059820c5e0defd7f4e25a3ac6105bb4890e60a71c206f9  build/core_labels.h' | sha256sum -c -
+	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ $<
 build/vfs-flow.so: vfs_flow.c
 build/root.so build/vfs-flow.so: build/root_labels.h build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' '76ee876718369d7c15ed89b4ebc008ff275f9962f0948612f38122011f922de5  build/root_labels.h' | sha256sum -c -

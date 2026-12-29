@@ -27,6 +27,7 @@
 * [硬件测试、源码构建与恢复](a1-port/README.md)
 * [根设备、BSD 根目录与首次用户进程检查](a1-port/ROOT.md)
 * [板端连续启动、DSI 画面和键鼠](a1-port/LOCAL.md)
+* [分核计数校准、四核定时器和 XNU 副核等待实测](a1-port/CORES.md)
 * [PSCI 副核启动、GICv3 中断和双核 XNU 对照](a1-port/SMP.md)
 * [整板热重启、一次性启动脚本和恢复方法](a1-port/RESTART.md)
 * [Mali-G52 显示加速与逐帧像素检查](a1-port/GPU.md)

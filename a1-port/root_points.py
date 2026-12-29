@@ -20,7 +20,7 @@ CALLS=(
 )
 
 
-def generate(kc):
+def select(kc,fields,calls):
     check(len(kc)==81674240 and sha256(kc).hexdigest()==DIGEST,'unknown kernel')
     inspect_kernel(kc)
     offset,=[struct.unpack_from('<Q',v,16)[0] for tag,v in commands(kc,0)
@@ -35,7 +35,7 @@ def generate(kc):
     (sy,count,st,size),=[struct.unpack_from('<4I',v,8) for tag,v in cmds if tag==2]
     check(sy+16*count<=len(kc) and st+size<=len(kc),'symbol bounds')
     strings=kc[st:st+size]
-    wanted=set(FIELDS)|{'_'+n for n in CALLS}
+    wanted=set(fields)|{'_'+n for n in calls}
     found={}
     for i,ty,sec,desc,va in struct.iter_unpack('<IBBHQ',kc[sy:sy+16*count]):
         if ty!=15: continue
@@ -45,13 +45,18 @@ def generate(kc):
         check(name not in found and 0<sec<=len(sections),'symbol collision')
         sect,seg,base,span=sections[sec-1]
         expected=(b'__text',b'__TEXT_EXEC')
-        if name in FIELDS:
+        if name in fields:
             expected=(b'__const',b'__DATA_CONST') if name=='_kernproc' else (b'__common',b'__DATA')
-        length=FIELDS.get(name,4)
+        length=fields.get(name,4)
         check((sect.rstrip(b'\0'),seg.rstrip(b'\0'))==expected and
               va%length==0 and base<=va<=base+span-length,'section mismatch')
         found[name]=va
     check(set(found)==wanted and len(set(found.values()))==len(wanted),'incomplete symbol set')
+    return found
+
+
+def generate(kc):
+    found=select(kc,FIELDS,CALLS)
     out='static const uint64_t fields[]={\n'
     out+=''.join(f'    0x{found[n]:x}ULL,\n' for n in FIELDS)
     out+='};\nstatic struct point points[]={\n'
