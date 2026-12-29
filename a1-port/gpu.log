@@ -1,0 +1,19 @@
+eth0 driver=rk_gmac-dwmac state=up carrier=1
+eth0 speed=1000 duplex=full
+eth0 rx=474 tx=90 rx_errors=0 tx_errors=0
+eth1 driver=rk_gmac-dwmac state=down carrier=0
+eth1 rx=0 tx=0 rx_errors=0 tx_errors=0
+DSI-1 status=connected enabled=enabled
+HDMI-A-1 status=disconnected enabled=disabled
+HDMI-IN rk628-csi /dev/v4l-subdev2
+audio_present: 0
+audio_sampling_rate: 0
+power_present: 0
+no input power, ignore fallback timings
+    glmark2 2023.01
+    GL_VENDOR:      ARM
+    GL_RENDERER:    Mali-G52
+    GL_VERSION:     OpenGL ES 3.2 v1.g13p0-01eac0.98c5dad4e3309b873e3189000b74ea36
+[build] use-vbo=true: Validation: Success
+[texture] texture-filter=linear: Validation: Success
+[shading] shading=phong: Validation: Success

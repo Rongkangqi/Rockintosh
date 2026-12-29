@@ -9,6 +9,9 @@ stage/
 usb-test.*/
 usb-run/
 trial.*/
+screen.*/
+elcount.*/
+bt-build/
 *.hfs
 *.ko
 *.pcap

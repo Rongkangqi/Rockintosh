@@ -1,0 +1,8 @@
+APFS SHA256 884bddbca14204ffdae145af2628dafdeb727f825c1e08baca1fba3e1e89c5cf
+listed /sbin/launchd bytes=1319360
+listed /usr/lib/dyld bytes=2965824
+listed /bin/sh bytes=133808
+listed /usr/local/bin/restored_external bytes=5500032
+no exact basename WindowServer
+no exact basename loginwindow
+no exact basename Finder

@@ -1,0 +1,14 @@
+# QEMU 11.1.4 on A1, exception counts over each full execution.
+# SHA256 24ed43fad8a7b7814abffe2b2cea7482615f990159d4b4ff51ddea5625b702c2  guest.serial
+control limit=2 rc=124 EL2_EL1=1 EL1_EL1=0 EL1_EL0=3 EL0_EL1=3 EL0_SVC=3
+md0 limit=360 rc=124 EL2_EL1=11 EL1_EL1=5093 EL1_EL0=0 EL0_EL1=0 EL0_SVC=0
+[guest]
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0 (03000000/15000000) at <ptr> for 0000000016400000
+BSD root: md0, major 3, minor 0
+container_rootmount:2626: boot from ramdisk /dev/md0
+dev_init:299: md0 device_handle block size 512 block count 729088 features 0 internal
+fs_lookup_root_snapshot_name:375: md0s1 failed to get root-snapshot-name from DT
+apfs_vfsop_mount:2914: md0s1 failed to find named root snapshot: Need authenticator (81)
+nx_volume_group_update:706: md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+apfs_log_op_with_proc:3290: md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)

@@ -1,0 +1,39 @@
+# A1 Buildroot 6.1.75 with QEMU 11.1.4. Stream excerpts. No host contacts forwarded.
+# SHA256 0d398e5eb645e072d3bb00d3d410bad619df0fe8f23251898abe1b681104269a  device.trace
+# SHA256 d23bf0c57c631857b08ae0775e2c4f07d2aee51ed70dd2362e122c7370aae150  guest.serial
+# SHA256 525596dcb9b17463d3ae1f5bccd7fb41413bbba65e5395486a89ed3f81d4b898  panel.log
+[viewer]
+output=DSI-1 size=480x800 guest=1280x720 area=0,265,480,270 mode=probe seat_touch=1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+tablet ready
+submitted=75 presented=75 matched=75 discarded=0 contacts=1 acknowledged=3
+[guest]
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+deferred rematching count 2
+hfs: mounted A1EMPTY on device b(1, 1)
+IOUSBHostHIDDevice:<id> open by IOHIDEventDriver:<id> (0x0)
+IOUSBHostHIDDevice:<id> open by IOHIDEventDriver:<id> (0x0)
+[trace]
+usb_xhci_slot_address slotid 1, port 1
+usb_xhci_slot_address slotid 2, port 2
+usb_xhci_slot_address slotid 3, port 3
+usb_xhci_ep_enable slotid 1, epid 3
+usb_xhci_ep_enable slotid 3, epid 3
+usb_xhci_ep_enable slotid 2, epid 3
+input_event_abs con -1, axis x, value 0x2011
+input_event_abs con -1, axis y, value 0x1fe1
+input_event_btn con -1, button left, down 1
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 6
+usb_xhci_queue_event v 0, idx 819, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000002, c 0x03038001
+input_event_abs con -1, axis x, value 0x6033
+input_event_abs con -1, axis y, value 0x601e
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 6
+usb_xhci_queue_event v 0, idx 841, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000002, c 0x03038001
+input_event_abs con -1, axis x, value 0x6033
+input_event_abs con -1, axis y, value 0x601e
+input_event_btn con -1, button left, down 0
+input_event_sync
+usb_xhci_xfer_success <ptr>: len 6
+usb_xhci_queue_event v 0, idx 863, ER_TRANSFER, CC_SHORT_PACKET, p <ptr>, s 0x0d000002, c 0x03038001

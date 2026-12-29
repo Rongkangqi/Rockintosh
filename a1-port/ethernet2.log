@@ -1,0 +1,4 @@
+eth0 speed=1000 duplex=full IPv4=link-local
+echo bytes=1200 sent=4 received=4 neighbor_match=True
+rx_delta=5 tx_delta=5 errors_delta=0
+cleanup IPv4_addresses=0 IPv4_routes=0

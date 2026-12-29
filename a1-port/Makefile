@@ -7,7 +7,7 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf
+all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin
 
 build:
 	mkdir -p $@
@@ -24,12 +24,27 @@ build/cpuid.elf: cpuid.S | build
 build/virt.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
 
+build/transitions.elf: transitions.S | build
+	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
+
 build/pci.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=166976 -Wl,-Ttext=0x40200000 -o $@ $<
 
 WL_LIB ?= ./libwayland-client.so.0
 WL_HEADERS ?= /usr/include
 WL_PROTO ?= /usr/share/wayland-protocols/stable
+OUTPUT_XML ?= /usr/share/wayland-protocols/unstable/xdg-output/xdg-output-unstable-v1.xml
+build/screen.elf: screen.c screen_io.h $(WL_LIB) | build
+	mkdir -p build/screen
+	cp $(WL_HEADERS)/wayland-*.h build/screen/
+	wayland-scanner client-header $(WL_PROTO)/xdg-shell/xdg-shell.xml build/screen/xdg.h
+	wayland-scanner private-code $(WL_PROTO)/xdg-shell/xdg-shell.xml build/screen/xdg.c
+	wayland-scanner client-header $(WL_PROTO)/presentation-time/presentation-time.xml build/screen/present.h
+	wayland-scanner private-code $(WL_PROTO)/presentation-time/presentation-time.xml build/screen/present.c
+	wayland-scanner client-header $(OUTPUT_XML) build/screen/output.h
+	wayland-scanner private-code $(OUTPUT_XML) build/screen/output.c
+	$(CC) -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB)
+
 build/panel.elf: panel.c $(WL_LIB) | build
 	mkdir -p build/wl
 	cp $(WL_HEADERS)/wayland-*.h build/wl/

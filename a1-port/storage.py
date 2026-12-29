@@ -133,9 +133,13 @@ def root_args(size):
     return bytes(args)
 
 
-def input_args(size):
+def input_args(size, wide=False):
     # Single-user boot on the empty HFS+ test disk starts deferred matching.
     args = bytearray(virt_tree.args_for_panel(size))
+    if wide:
+        base = virt_tree.FRAMEBUFFER
+        h.check(0x40300000 <= base and base + 1280*720*4 < h.PA, 'wide framebuffer')
+        struct.pack_into('<6Q', args, 0x28, base, 1, 1280*4, 1280, 720, 32)
     command = b'-v -s serial=3 rd=disk0s1\0'
     args[0x6c:0x6c+len(command)] = command
     return bytes(args)
@@ -159,6 +163,7 @@ if __name__ == '__main__':
     (args.out / 'pci.args').write_bytes(virt_tree.args_for_panel(len(tree)))
     (args.out / 'hfs.args').write_bytes(root_args(len(tree)))
     (args.out / 'io.args').write_bytes(input_args(len(tree)))
+    (args.out / 'wide.args').write_bytes(input_args(len(tree), wide=True))
     (args.out / 'events.ctl').write_bytes(INPUT_EVENTS.encode('ascii'))
     (args.out / 'events').write_bytes(EVENTS.encode('ascii'))
     name = 'empty' if args.empty_hfs else 'probe'

@@ -1,0 +1,18 @@
+# A1 Buildroot 6.1.75 with QEMU 11.1.4. Stream excerpts. No host contacts forwarded.
+# SHA256 df2b6823c8b8cd0ba4b470800c9c8d2a89d8e4c51fb5d7d93aa2f21bead38ffb  guest.serial
+# SHA256 334e2ce3718dbf67805a30d0585cd1ecae06a6b67d79771898dd7f7db2fd8bbb  panel.log
+[viewer]
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=view seat_touch=1
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+submitted=88 presented=88 matched=88 discarded=0 contacts=0 acknowledged=0
+[guest]
+Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:09 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_VMAPPLE
+Added memory device md0/rmd0 (03000000/15000000) at <ptr> for 0000000016400000
+BSD root: md0, major 3, minor 0
+container_rootmount:2626: boot from ramdisk /dev/md0
+dev_init:299: md0 device_handle block size 512 block count 729088 features 0 internal
+fs_lookup_root_snapshot_name:375: md0s1 failed to get root-snapshot-name from DT
+apfs_vfsop_mount:2914: md0s1 failed to find named root snapshot: Need authenticator (81)
+nx_volume_group_update:706: md0s1 Volume ramdisk role 0x0 is not a System or Data volume
+apfs_log_op_with_proc:3290: md0s1 mount-complete volume ramdisk, requested by: kernel_task (pid 0); parent: kernel_task (pid 0)
+[trace]

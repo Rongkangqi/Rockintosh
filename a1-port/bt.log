@@ -1,0 +1,9 @@
+a1btusb.ko: OK
+BT_RAM_CODE_MT7961_1_2_hdr.bin: OK
+before usb=04ca:3802 driver=btusb hci0=DOWN
+bound usb=04ca:3802 driver=a1btusb hci0=UP
+01 01 10 00 0B 19 09 0B 46 00 11 23
+01 03 20 00 FD FD 01 FF 0F 00 00 00
+	RX bytes:910 acl:0 sco:0 events:75 errors:0
+	TX bytes:3404 acl:0 sco:0 commands:75 errors:0
+cleanup rc=0 driver=btusb tainted=0
