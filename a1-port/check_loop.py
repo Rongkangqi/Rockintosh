@@ -85,12 +85,20 @@ def collect_one(p,mode):
           'guest RX and TX')
     irq=re.fullmatch(r'A1LOOP rx_irq=(\d+) tx_irq=(\d+)',guest[1])
     check(irq,'interrupt counters')
+    request,response=capture((p/'local.pcap').read_bytes())
+    physical=direct(read('ingress'),read('host.txt'),request,response)
+    return dict(requests=request,responses=response,host_echo=4,rejected=1,queues=queues(read('qmp')),
+                interrupts=list(map(int,irq.groups())),packets=[COUNT,COUNT],bytes=[TOTAL,TOTAL],
+                dropped=0,errors=0,physical_packets=physical,restored=True)
+
+
+def direct(relay,windows,request,response):
+    """Compare one fixed stream across the board relay, capture and Windows."""
     ingress=['ready=eth0 transport=udp source=direct','rejected=60']
     for seq,size in enumerate(SIZES,1):
         ingress.extend([f'request={seq} bytes={size}',f'response={seq} bytes={size}'])
-    check(read('ingress').splitlines()==ingress+['closed=udp'],'link exchange')
-    request,response=capture((p/'local.pcap').read_bytes())
-    host=read('host.txt').splitlines()
+    check(relay.splitlines()==ingress+['closed=udp'],'link exchange')
+    host=windows.splitlines()
     check(len(host)==7 and host[:5]==[
           f'echo sent={COUNT} replies={COUNT} rejected_control=1 bytes_each={TOTAL}',
           'requests='+request,'responses='+response,
@@ -99,9 +107,7 @@ def collect_one(p,mode):
           host[-1]=='cleanup IPv4_addresses=0 IPv4_routes=0','host versus guest or cleanup')
     deltas=re.fullmatch(r'rx_delta=(\d+) tx_delta=(\d+) errors_delta=0',host[5])
     check(deltas,'board link counters')
-    return dict(requests=request,responses=response,host_echo=4,rejected=1,queues=queues(read('qmp')),
-                interrupts=list(map(int,irq.groups())),packets=[COUNT,COUNT],bytes=[TOTAL,TOTAL],
-                dropped=0,errors=0,physical_packets=list(map(int,deltas.groups())),restored=True)
+    return list(map(int,deltas.groups()))
 
 
 def validate(data):

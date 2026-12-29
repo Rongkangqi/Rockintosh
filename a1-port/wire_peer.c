@@ -15,6 +15,21 @@
 
 #ifdef A1_LOOP
 #include "loop-peer.h"
+#ifdef A1_XNU
+#include "arp-frames.h"
+
+static int prepare_xnu(int vm) {
+    struct timeval t={.tv_sec=85};
+    uint8_t buf[42];
+    uint32_t size;
+    return setsockopt(vm,SOL_SOCKET,SO_RCVTIMEO,&t,sizeof t) ||
+        recv(vm,&size,4,MSG_WAITALL)!=4 || ntohl(size)!=sizeof announcement ||
+        recv(vm,buf,sizeof buf,MSG_WAITALL)!=sizeof buf || memcmp(buf,announcement,sizeof buf) ||
+        send(vm,request,sizeof request,MSG_NOSIGNAL)!=sizeof request ||
+        recv(vm,&size,4,MSG_WAITALL)!=4 || ntohl(size)!=sizeof reply ||
+        recv(vm,buf,sizeof buf,MSG_WAITALL)!=sizeof buf || memcmp(buf,reply,sizeof buf);
+}
+#endif
 #else
 static int known(const uint8_t *pkt, size_t n, unsigned index) {
     const size_t lens[]={60,94,142};
@@ -61,9 +76,15 @@ static int endpoints(const char *path) {
 }
 
 int main(int argc,char **argv) {
+#ifdef A1_XNU
+    if (argc!=2 || strlen(argv[1])!=11 || strncmp(argv[1],"./ip.",5) ||
+        strspn(argv[1]+5,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=6)
+        return 2;
+#else
     if (argc!=2 || strlen(argv[1])!=12 || strncmp(argv[1],"./vol.",6) ||
         strspn(argv[1]+6,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")!=6)
         return 2;
+#endif
     struct sockaddr_un addr={.sun_family=AF_UNIX};
     char ctl[32],path[32];
     snprintf(addr.sun_path,sizeof addr.sun_path,"%s/wire",argv[1]);
@@ -78,6 +99,10 @@ int main(int argc,char **argv) {
     }
     if (vm<0) return 4;
     puts("connected=unix"); fflush(stdout);
+#ifdef A1_XNU
+    if (prepare_xnu(vm)) return 13;
+    puts("arp=ok"); fflush(stdout);
+#endif
     int fd=endpoints(ctl);
     if (fd<0) return 5;
     FILE *out=fopen(path,"wx");
@@ -85,7 +110,12 @@ int main(int argc,char **argv) {
     setvbuf(out,NULL,_IOLBF,0);
     fprintf(out,"ready=eth0 transport=udp source=direct\n");
 #ifdef A1_LOOP
+#ifdef A1_XNU
+    int ret=exchange(vm,fd,out);
+    if (ret) return 20+ret;
+#else
     if (exchange(vm,fd,out)) return 12;
+#endif
     close(fd);
     fprintf(out,"closed=udp\n"); fclose(out);
 #else

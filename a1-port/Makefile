@@ -9,7 +9,7 @@ FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fn
 .PHONY: all
 all: build/walk.bin build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
      build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
-     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin build/select.bin smp
+     build/offline.elf build/wire-peer.elf build/arp-peer.elf build/arp-wire.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin build/select.bin smp
 
 build:
 	mkdir -p $@
@@ -90,6 +90,12 @@ build/smp-probe.elf: smp-probe.S a1vm.h | build
 
 build/frame-peer.elf: frame_peer.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<
+
+build/arp-wire.elf: wire_peer.c arp-frames.h loop-peer.h | build
+	$(CC) -DA1_LOOP -DA1_XNU -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o $@ $<
+
+build/arp-peer.elf: arp_peer.c arp-frames.h | build
+	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o $@ $<
 
 build/net-peer.elf: frame_peer.c | build
 	$(CC) -DA1_RX_TRIAL -O2 -Wall -Wextra -Werror -Wl,--build-id=none -s -o $@ $<

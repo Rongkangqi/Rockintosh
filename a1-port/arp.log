@@ -1,0 +1,136 @@
+{
+  "bare": {
+    "apfs": false,
+    "el0": 0,
+    "error": 22,
+    "hooks": {
+      "arp_in": 0,
+      "attach_bsd": 1,
+      "eth_demux": 0,
+      "eth_dl": 1,
+      "eth_enable": 1,
+      "if_input_ext": 0,
+      "if_output_raw": 0,
+      "iface_dl": 1,
+      "mbuf_rcvif": 0,
+      "packet_in": 0,
+      "published": 2,
+      "register": 1
+    },
+    "ms": 104983,
+    "reads": 37,
+    "rx": 0,
+    "tx": 0,
+    "writes": 0
+  },
+  "disk": {
+    "apfs": true,
+    "el0": 0,
+    "error": 0,
+    "hooks": {
+      "arp_in": 0,
+      "attach_bsd": 0,
+      "eth_demux": 0,
+      "eth_dl": 0,
+      "eth_enable": 0,
+      "if_input_ext": 0,
+      "if_output_raw": 0,
+      "iface_dl": 0,
+      "mbuf_rcvif": 0,
+      "packet_in": 0,
+      "published": 1,
+      "register": 0
+    },
+    "ms": 104978,
+    "reads": 65,
+    "rx": 0,
+    "tx": 0,
+    "writes": 0
+  },
+  "echo": {
+    "apfs": false,
+    "el0": 0,
+    "error": 45,
+    "hooks": {
+      "arp_in": 1,
+      "attach_bsd": 1,
+      "eth_demux": 2,
+      "eth_dl": 1,
+      "eth_enable": 1,
+      "if_input_ext": 2,
+      "if_output_raw": 2,
+      "iface_dl": 1,
+      "mbuf_rcvif": 2,
+      "packet_in": 2,
+      "published": 2,
+      "register": 1
+    },
+    "ms": 104992,
+    "reads": 37,
+    "rx": 2,
+    "tx": 3,
+    "writes": 0
+  },
+  "quiet": {
+    "apfs": false,
+    "el0": 0,
+    "error": 45,
+    "hooks": {
+      "arp_in": 0,
+      "attach_bsd": 1,
+      "eth_demux": 0,
+      "eth_dl": 1,
+      "eth_enable": 1,
+      "if_input_ext": 0,
+      "if_output_raw": 1,
+      "iface_dl": 1,
+      "mbuf_rcvif": 0,
+      "packet_in": 0,
+      "published": 2,
+      "register": 1
+    },
+    "ms": 104978,
+    "reads": 37,
+    "rx": 0,
+    "tx": 1,
+    "writes": 0
+  },
+  "wire": {
+    "apfs": false,
+    "el0": 0,
+    "error": 45,
+    "hooks": {
+      "arp_in": 1,
+      "attach_bsd": 1,
+      "eth_demux": 321,
+      "eth_dl": 1,
+      "eth_enable": 1,
+      "if_input_ext": 321,
+      "if_output_raw": 2,
+      "iface_dl": 1,
+      "mbuf_rcvif": 321,
+      "packet_in": 321,
+      "published": 2,
+      "register": 1
+    },
+    "link": {
+      "addresses_after": 0,
+      "bytes_each": 141520,
+      "errors": 0,
+      "physical_packets": [
+        327,
+        326
+      ],
+      "rejected": 1,
+      "replies": 320,
+      "requests": "5672654db5bf5f6054f1fd3b254f9c14bb32dadc4a264351fb8ab4c6650bb411",
+      "responses": "2633a726275ec2c04f1c79637eef6200fbe06aaa40af0573ca733c0ea35b1aa7",
+      "routes_after": 0
+    },
+    "ms": 104975,
+    "reads": 37,
+    "rx": 321,
+    "tx": 322,
+    "writes": 0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "wire": {
+    "apfs": false,
+    "el0": 0,
+    "error": 45,
+    "hooks": {
+      "arp_in": 1,
+      "attach_bsd": 1,
+      "eth_demux": 321,
+      "eth_dl": 1,
+      "eth_enable": 1,
+      "if_input_ext": 321,
+      "if_output_raw": 2,
+      "iface_dl": 1,
+      "mbuf_rcvif": 321,
+      "packet_in": 321,
+      "published": 2,
+      "register": 1
+    },
+    "link": {
+      "addresses_after": 0,
+      "bytes_each": 141520,
+      "errors": 0,
+      "physical_packets": [
+        327,
+        326
+      ],
+      "rejected": 1,
+      "replies": 320,
+      "requests": "5672654db5bf5f6054f1fd3b254f9c14bb32dadc4a264351fb8ab4c6650bb411",
+      "responses": "b9e77b07348cb44b25d7d19f7be36b6b8c260c346d0b6c54d13deec3a6b4cec1",
+      "routes_after": 0
+    },
+    "ms": 104964,
+    "reads": 37,
+    "rx": 321,
+    "tx": 322,
+    "writes": 0
+  }
+}

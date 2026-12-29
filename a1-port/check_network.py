@@ -61,7 +61,7 @@ def receive(data,peer,trace):
     return sent,len(seen),lengths
 
 
-def network(api,*,paired=True):
+def network(api,*,paired=True,capped=False):
     markers=['A1NET begin 42 7','A1NET done ']
     if paired:
         markers.insert(1,'A1API init api=7 x0=1 points=19')
@@ -72,8 +72,12 @@ def network(api,*,paired=True):
     result={}
     for name,n,first,last in entries:
         hits=[(int(i),int(t)) for i,t in re.findall(r'^A1NET hit '+name+r' (\d+) (\d+)$',api,re.M)]
-        check(int(n)==len(hits) and [i for i,_ in hits]==list(range(1,len(hits)+1)),'hit count')
-        check((int(first),int(last))==((hits[0][1],hits[-1][1]) if hits else (0,0)),'hit timing')
+        expected=min(12,int(n)) if capped else int(n)
+        check(expected==len(hits) and [i for i,_ in hits]==list(range(1,len(hits)+1)),'hit count')
+        if capped and int(n)>12:  # net_trace.c logs only the first twelve calls individually.
+            check(int(first)==hits[0][1] and int(last)>=hits[-1][1],'capped timing')
+        else:
+            check((int(first),int(last))==((hits[0][1],hits[-1][1]) if hits else (0,0)),'hit timing')
         if n!='0':
             result[name]=[int(t) for i,t in hits]
     check(api.count('A1NET hit ')==sum(map(len,result.values())),'unknown entry')

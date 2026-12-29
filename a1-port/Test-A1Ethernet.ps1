@@ -7,10 +7,13 @@ param(
     [Parameter(Mandatory)][int]$InterfaceIndex,
     [int]$AdbPort = 5037,
     [switch]$EchoGuest,
-    [ValidatePattern('^/tmp/[A-Za-z0-9._-]+/vol[.][a-zA-Z0-9]{6}$')][string]$WireTrial
+    [switch]$XnuGuest,
+    [ValidatePattern('^/tmp/[A-Za-z0-9._-]+/(vol|ip)[.][a-zA-Z0-9]{6}$')][string]$WireTrial
 )
 $ErrorActionPreference = 'Stop'
 if ($EchoGuest -and -not $WireTrial) { throw 'Missing loop trial' }
+if ($XnuGuest -and ($EchoGuest -or $WireTrial -notmatch '/ip[.]')) { throw 'Expected only an XNU trial' }
+if (-not $XnuGuest -and $WireTrial -match '/ip[.]') { throw 'Expected -XnuGuest' }
 $adapter = Get-NetAdapter -Physical | Where-Object {
     $_.ifIndex -eq $InterfaceIndex -and $_.Status -eq 'Up' -and $_.MediaType -eq '802.3'
 }
@@ -35,6 +38,10 @@ if ($WireTrial) {
     if ($WireTrial.Contains('/../') -or $WireTrial.Contains('/./')) { throw 'Invalid private directory' }
     $attrs = & $Adb -P $AdbPort -t $TransportId shell "test x`$(readlink -f $WireTrial) = x$WireTrial && test -S $WireTrial/wire && stat -c %u:%a $WireTrial"
     if ($LASTEXITCODE -or $attrs -ne '0:700') { throw 'Missing private trial or socket' }
+    if ($XnuGuest) {
+        & $Adb -P $AdbPort -t $TransportId shell "grep -qx 'arp=ok' $WireTrial/peer && grep -q 'BSD root: en0' $WireTrial/serial && grep -q 'failed to mount network root, error 45,' $WireTrial/serial"
+        if ($LASTEXITCODE) { throw 'XNU has not reached the ARP and network root checkpoints' }
+    }
     if ($EchoGuest) {
         & $Adb -P $AdbPort -t $TransportId shell "test -f $WireTrial/loop.ready && grep -q '^A1LOOP ready=virtio_net rx=0 tx=0' $WireTrial/serial"
         if ($LASTEXITCODE) { throw 'Guest is not ready' }
@@ -80,7 +87,7 @@ try {
                 throw 'Timed out waiting for receiver'
             }
             Wait-A1IngressMarker 'ready=eth0'
-            if ($EchoGuest) {
+            if ($EchoGuest -or $XnuGuest) {
                 & python -B "$PSScriptRoot/loop_echo.py" $hostIP $ip
                 if ($LASTEXITCODE) { throw 'Guest echo failed' }
             } else {
