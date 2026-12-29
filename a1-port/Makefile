@@ -53,6 +53,12 @@ build/model.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167580 -Wl,-Ttext=0x40200000 -o $@ $<
 
 # Local-only observer. Generated labels are specific to a private kernel image.
+build/root.so: root_watch.c
+build/vfs-flow.so: vfs_flow.c
+build/root.so build/vfs-flow.so: build/root_labels.h build/qemu-plugin.h | build
+	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' '76ee876718369d7c15ed89b4ebc008ff275f9962f0948612f38122011f922de5  build/root_labels.h' | sha256sum -c -
+	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ $(filter %.c,$^)
+
 build/net.so: net_trace.c build/net_labels.h build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' 'b9e7fafd2d101153f8a5ba5d29b7f779e933abd2b91f2d56bbff8051ef7cb765  build/net_labels.h' | sha256sum -c -
 	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ net_trace.c

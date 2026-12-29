@@ -174,6 +174,25 @@ case "$kind" in
         ;;
 esac
 rx=${A1_RX_TRIAL:-none}
+case ${A1_ROOT_WATCH:-0} in
+    0) ;;
+    1)
+        test "$pair:$rx:$endpoint:$panel" = 1:none:none:0
+        test -f root.so && test ! -L root.so || exit 2
+        test "$(sha256sum root.so | cut -d' ' -f1)" = 8a73d5286a2f87bf4dc57fb69cfec7c8a644286b544cdcb3a83bb64382112e88
+        set -- "$@" -plugin ./root.so
+        ;;
+    *) exit 2 ;;
+esac
+case ${A1_FLOW:-0} in
+    0) ;;
+    1)
+        test "${A1_ROOT_WATCH:-0}" = 1
+        test -f vfs-flow.so && test ! -L vfs-flow.so || exit 2
+        test "$(sha256sum vfs-flow.so | cut -d' ' -f1)" = ce3405511acf3c599cfd6aae2d527a2b6a76de3b84c166906a8c5f68d9c8687f
+        set -- "$@" -plugin ./vfs-flow.so ;;
+    *) exit 2 ;;
+esac
 case ${A1_WIRE:-0} in
     0) ;;
     1)
@@ -303,6 +322,8 @@ ulimit -f 32000
     echo "$rc" >"$out/status"
 ) 2>&1 | LC_ALL=C awk -v tracefile="$out/disk.trace" -v observe="${A1_PCI_OBSERVE:-0}" -v report="$out/pci" '
 BEGIN {t=systime(); nextrow=30; netfile=report ".api"}
+/^A1ROOT / {print $0 >>netfile; fflush(netfile)}
+/^A1FLOW / {print $0 >>(netfile ".flow"); fflush(netfile ".flow")}
 /^A1RX |^A1HID |^A1NET |^A1PAIR |^A1API (init |done |[0-9]+ service(_ptr)? AppleAPFSContainer$)/ {
     print $0 >>netfile
     fflush(netfile)
