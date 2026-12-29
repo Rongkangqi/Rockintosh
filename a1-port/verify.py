@@ -14,6 +14,7 @@ import check_platform
 import check_clock
 import check_io
 import check_hidpath
+import check_volume
 
 def check(ok, msg):
     if not ok:
@@ -144,3 +145,4 @@ if __name__=="__main__":
     check_clock.verify(args.build,args.inputs)
     check_io.verify()
     check_hidpath.verify(args.build,args.inputs)
+    check_volume.verify(args.build,args.inputs)

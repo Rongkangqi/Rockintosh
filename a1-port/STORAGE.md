@@ -1,5 +1,7 @@
 # DshanPi A1 上的 XNU 根卷测试
 
+后续的 [GPT、APFS 和 eMMC 文件测试](VOLUME.md)使用不同的磁盘、启动参数和设备组合。
+
 本页记录最初的 HFS+ 和 FAT16 存储对照。后续独立测试已挂载 APFS 恢复盘并完成虚拟 HID 输入传输，详见 [恢复盘与外设记录](DEVICES.md)。
 
 **实测结果**　未修改的 26B131 内核在板上 Buildroot 的 QEMU 11.1.4 单核 TCG 环境中，两次选定 `disk0s1` 并挂载只读 HFS+ 空卷 `A1EMPTY`。每次启动一个新进程，复用同一个测试盘。没有重启整板，也没有将测试盘写到 eMMC。未提供 launchd、系统库或桌面，不能把挂载成功当成 macOS 已启动。
