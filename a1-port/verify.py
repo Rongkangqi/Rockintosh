@@ -34,6 +34,7 @@ import check_sound
 import check_wait
 import check_combo
 import check_menu
+import check_highmem
 
 def check(ok, msg):
     if not ok:
@@ -184,3 +185,4 @@ if __name__=="__main__":
     check_wait.verify(args.build,args.inputs)
     check_combo.verify()
     check_menu.verify(args.build)
+    check_highmem.verify(args.build,args.inputs)

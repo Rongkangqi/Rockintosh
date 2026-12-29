@@ -64,6 +64,9 @@ build/rtc.elf: virt.S a1vm.h | build
 build/msi.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -Wl,-Ttext=0x40200000 -o $@ $<
 
+build/upper.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -DVIRT_UPPER -Wl,-Ttext=0x40200000 -o $@ $<
+
 .PHONY: smp
 smp: build/smp2.bin build/smp4.bin build/smp-test.bin build/smp-probe.bin build/smp-timers.bin
 
@@ -158,6 +161,8 @@ CAIRO_LIB ?= ./libcairo.so.2
 build/menu.elf: screen.c menu.h menu_art.h $(WL_LIB) $(CAIRO_LIB) build/screen/.generated | build
 	$(CC) -DA1_MENU -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -I/usr/include/cairo -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(CAIRO_LIB)
 
+build/residency.elf: residency.c | build
+	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<
 build/offline.elf: offline.c | build
 	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<
 build/screen.elf build/focus.elf build/bootview.elf build/local.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build

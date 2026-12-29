@@ -96,11 +96,11 @@ def qmp(folder, size, direct):
                 direct=direct,interval_ms=ms,stats={key:after['stats'][key] for key in KEYS})
 
 
-def collect_xnu(path, name):
+def collect_xnu(path, name, *, cap=536870912):
     fs, mode = name.split('_')
     size, root, label, _, _ = FS[fs]
     report = (path/'report').read_text().splitlines()
-    check(report == [f'fs={fs} mode={mode} size={size}', 'file_limit=536870912',
+    check(report == [f'fs={fs} mode={mode} size={size}', f'file_limit={cap}',
                      f'fd={0 if mode=="ro" else 2} tmpfs=1 isolated_copy=1',
                      'changed=0 original=verified removed=1',f'root={root} volume={label} panic=0'],
           'copy access, volume, integrity or cleanup')
@@ -125,7 +125,7 @@ def collect_xnu(path, name):
           all(0<=b[0]-a[0]<7000 for a,b in zip(samples,samples[1:])),'root device or sample gap')
     hits, start, end = record['calls']['vfs_init_io_attributes']
     check(hits==1 and start==end and first<=start<=samples[-1][0],'VFS entry')
-    return dict(volume=label,root=root,unchanged=True,cap=536870912,fd=0 if mode=='ro' else 2,
+    return dict(volume=label,root=root,unchanged=True,cap=cap,fd=0 if mode=='ro' else 2,
                 io_sha=sha256(('\n'.join(ops)+'\n').encode()).hexdigest(),reads=len(ops),
                 bytes=total,done=int(m[1]),kernel=int(m[2]),el0=0,samples=record['samples'],
                 failed=record['failed'],block_ms=first,vfs_ms=start,final_ms=samples[-1][0],

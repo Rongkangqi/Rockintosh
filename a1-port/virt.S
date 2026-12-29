@@ -2,6 +2,20 @@
 // EL2 firmware for the QEMU virt machine only. Not executable on the A1 CPU.
 // All cryptographic operations are the emulated CPU's architectural instructions.
 #include "a1vm.h"
+#ifdef VIRT_UPPER
+// Relocate the whole one-GiB EL1 region by 3 GiB, in QEMU virt only.
+// Keep the EL2 shim, stack, framebuffer and all MMIO at their usual addresses.
+#undef GUEST_BASE
+#undef GUEST_CODE
+#undef XNU_ENTRY
+#undef XNU_DT
+#undef XNU_ARGS
+#define GUEST_BASE 0x122f04000
+#define GUEST_CODE 0x123004000
+#define XNU_ENTRY  0x125ed0480
+#define XNU_DT     0x128000000
+#define XNU_ARGS   0x128040000
+#endif
 #ifndef VIRT_ADT_SIZE
 #define VIRT_ADT_SIZE 166428
 #endif

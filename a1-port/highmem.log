@@ -1,0 +1,224 @@
+{
+  "1g": {
+    "args": "acfdbd9d9e37e9cefcc4e5d1c999b0c0e0d7e07c838d78c8f507b67366290998",
+    "boot": {
+      "block_ms": 44385,
+      "bytes": 257024,
+      "cap": 5368709120,
+      "device": {
+        "accepted_ro": true,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120042,
+        "offered_ro": true,
+        "read_only": true,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 257024,
+          "rd_operations": 65,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 65,
+      "el0": 0,
+      "failed": 0,
+      "fd": 0,
+      "final_ms": 119392,
+      "io_sha": "948961c65601081f7845149449ba0b91fe3180971ae706a024986866baa4586f",
+      "kernel": 6339,
+      "reads": 65,
+      "root": "disk1s1",
+      "rootvnode": false,
+      "samples": 5255,
+      "unchanged": true,
+      "vfs_ms": 44735,
+      "volume": "ramdisk"
+    },
+    "free": 59837,
+    "machine": 4898947072,
+    "resident": [
+      [
+        257,
+        19982,
+        0,
+        0,
+        0
+      ],
+      [
+        267,
+        25200,
+        0,
+        0,
+        0
+      ]
+    ],
+    "ring": {
+      "inuse": 0,
+      "last-avail-idx": 65,
+      "name": "virtio-blk",
+      "queue-index": 0,
+      "shadow-avail-idx": 65,
+      "signalled-used": 65,
+      "signalled-used-valid": true,
+      "used-idx": 65,
+      "vring-align": 4096,
+      "vring-avail": 1769394176,
+      "vring-desc": 1769390080,
+      "vring-num": 256,
+      "vring-num-default": 256,
+      "vring-used": 1769398272
+    },
+    "tree": "fc1e9171a6dfe1d7a3df879fd351a3e7a1aa54f26c9050e52aaf20f1b7241eae",
+    "wired": 5699
+  },
+  "4g": {
+    "args": "4f630460c20a0bc5639288151ebd48cbf058d130a980230d14a1bffb2e545f53",
+    "boot": {
+      "block_ms": 45115,
+      "bytes": 257024,
+      "cap": 5368709120,
+      "device": {
+        "accepted_ro": true,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120035,
+        "offered_ro": true,
+        "read_only": true,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 257024,
+          "rd_operations": 65,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 65,
+      "el0": 0,
+      "failed": 0,
+      "fd": 0,
+      "final_ms": 120124,
+      "io_sha": "948961c65601081f7845149449ba0b91fe3180971ae706a024986866baa4586f",
+      "kernel": 6290,
+      "reads": 65,
+      "root": "disk1s1",
+      "rootvnode": false,
+      "samples": 5305,
+      "unchanged": true,
+      "vfs_ms": 45467,
+      "volume": "ramdisk"
+    },
+    "free": 255674,
+    "machine": 4898947072,
+    "resident": [
+      [
+        257,
+        19982,
+        0,
+        0,
+        0
+      ],
+      [
+        267,
+        29180,
+        0,
+        0,
+        0
+      ]
+    ],
+    "ring": {
+      "inuse": 0,
+      "last-avail-idx": 65,
+      "name": "virtio-blk",
+      "queue-index": 0,
+      "shadow-avail-idx": 65,
+      "signalled-used": 65,
+      "signalled-used-valid": true,
+      "used-idx": 65,
+      "vring-align": 4096,
+      "vring-avail": 1783795712,
+      "vring-desc": 1783791616,
+      "vring-num": 256,
+      "vring-num-default": 256,
+      "vring-used": 1783799808
+    },
+    "tree": "3a63ea0ebaf0f3212cf4db674f5ae4f0891748535aa0a864e98fc8f713de2992",
+    "wired": 6470
+  },
+  "upper": {
+    "args": "2a17b898f6b448bea415c837d0cf8ba2aab547ca88497d08d218fc742d70936c",
+    "boot": {
+      "block_ms": 43820,
+      "bytes": 257024,
+      "cap": 5368709120,
+      "device": {
+        "accepted_ro": true,
+        "direct": false,
+        "flush": true,
+        "interval_ms": 120023,
+        "offered_ro": true,
+        "read_only": true,
+        "stats": {
+          "flush_operations": 0,
+          "rd_bytes": 257024,
+          "rd_operations": 65,
+          "wr_bytes": 0,
+          "wr_highest_offset": 0,
+          "wr_operations": 0
+        }
+      },
+      "done": 65,
+      "el0": 0,
+      "failed": 0,
+      "fd": 0,
+      "final_ms": 118827,
+      "io_sha": "948961c65601081f7845149449ba0b91fe3180971ae706a024986866baa4586f",
+      "kernel": 6156,
+      "reads": 65,
+      "root": "disk1s1",
+      "rootvnode": false,
+      "samples": 4964,
+      "unchanged": true,
+      "vfs_ms": 44189,
+      "volume": "ramdisk"
+    },
+    "free": 59837,
+    "machine": 4898947072,
+    "resident": [
+      [
+        257,
+        0,
+        0,
+        19982,
+        0
+      ],
+      [
+        267,
+        0,
+        0,
+        25216,
+        0
+      ]
+    ],
+    "ring": {
+      "inuse": 0,
+      "last-avail-idx": 65,
+      "name": "virtio-blk",
+      "queue-index": 0,
+      "shadow-avail-idx": 65,
+      "signalled-used": 65,
+      "signalled-used-valid": true,
+      "used-idx": 65,
+      "vring-align": 4096,
+      "vring-avail": 4987031552,
+      "vring-desc": 4987027456,
+      "vring-num": 256,
+      "vring-num-default": 256,
+      "vring-used": 4987035648
+    },
+    "tree": "a204d29035e5922e8096457929e258ff6a0d26d51c8fa890a3607520e100ad4e",
+    "wired": 5699
+  }
+}

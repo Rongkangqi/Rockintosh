@@ -50,6 +50,42 @@ case ${A1_SCHED:-0} in
     *) exit 2 ;;
 esac
 rx=${A1_PANEL_RX:-off}
+dram=${A1_DRAM:-default}
+tree=volume/msi.adt
+loader=volume/msi.bin
+kernel_pa=0x63004000
+tree_pa=0x68000000
+args_pa=0x68040000
+ram=1792
+layout=highmem=off
+file_kib=524288
+case "$dram" in
+    default) ;;
+    1g|4g|upper)
+        test "$fs:$mode:$panel:$rx:${A1_SCHED:-0}" = apfs:ro:off:off:0
+        test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 6291456
+        if pidof input-qemu >/dev/null; then exit 3; fi
+        for f in high.adt high.args residency.elf high.sha; do
+            test -f "$f" && test ! -L "$f" || exit 2
+        done
+        sha256sum -c high.sha >/dev/null
+        if [ "$dram" = 4g ]; then args=high.args; tree=high.adt; fi
+        if [ "$dram" = upper ]; then
+            for f in upper.adt upper.args upper.bin upper.sha; do
+                test -f "$f" && test ! -L "$f" || exit 2
+            done
+            sha256sum -c upper.sha >/dev/null
+            loader=upper.bin; tree=upper.adt; args=upper.args
+            kernel_pa=0x123004000; tree_pa=0x128000000; args_pa=0x128040000
+        fi
+        ram=4672
+        file_kib=5242880 # allow ftruncate of the sealed RAM memfd
+        layout=highmem=on,highmem-mmio=off,highmem-ecam=off,highmem-redists=off
+        backend=,memory-backend=ram0
+        observe+=(-object memory-backend-memfd,id=ram0,size=4672M,share=on,seal=on,dump=off)
+        ;;
+    *) exit 2 ;;
+esac
 case "$rx" in
     off) out=$(mktemp -d ./disk.XXXXXX) ;;
     cycle)
@@ -130,7 +166,7 @@ if [ "$rx" != off ]; then
         -plugin ./volume/net.so)
 fi
 mkfifo "$out/cmd" "$out/trace"
-ulimit -f 524288
+ulimit -f "$file_kib"
 LC_ALL=C awk -v api="$out/api" -v io="$out/io" -v sched="$out/sched" '
 /^A1ROOT / {print $0 >api; fflush(api)}
 /^A1SCHED / {print $0 >sched; fflush(sched)}
@@ -159,14 +195,14 @@ counter=$!
 exec 3<>"$out/cmd"
 export HOME="$out" TMPDIR="$out"
 LD_LIBRARY_PATH=./usb-run timeout -k 3 155 ./volume/input-qemu \
-    -machine "virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m$backend" \
+    -machine "virt,virtualization=on,gic-version=3,$layout,msi=gicv2m$backend" \
     -cpu max,pauth=on,pauth-impdef=off,pauth-qarma5=on,pauth-qarma3=off,cntfrq=62500000,sme=off \
-    -accel tcg,thread=single -m 1792M -smp 1 -nodefaults -nographic -no-reboot \
+    -accel tcg,thread=single -m "${ram}M" -smp 1 -nodefaults -nographic -no-reboot \
     -S -nic none -monitor none -qmp stdio -pidfile "$out/pid" -serial "file:$out/serial" \
-    -device loader,file=volume/msi.bin,addr=0x40200000,cpu-num=0,force-raw=on \
-    -device loader,file=guest/KernelCache.raw,addr=0x63004000,force-raw=on \
-    -device loader,file=volume/msi.adt,addr=0x68000000,force-raw=on \
-    -device "loader,file=$args,addr=0x68040000,force-raw=on" \
+    -device "loader,file=$loader,addr=0x40200000,cpu-num=0,force-raw=on" \
+    -device "loader,file=guest/KernelCache.raw,addr=$kernel_pa,force-raw=on" \
+    -device "loader,file=$tree,addr=$tree_pa,force-raw=on" \
+    -device "loader,file=$args,addr=$args_pa,force-raw=on" \
     -rtc "base=$utc,clock=vm" -global arm-gicv2m.x-apple-frame=on \
     -drive "if=none,id=drive0,file=$img,format=raw,readonly=$ro" \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
@@ -221,6 +257,22 @@ for f in /proc/"$pid"/fd/*; do
     fi
 done
 test "$fdcount" = 1
+residency() {
+    local f n=0
+    test "$(readlink /proc/"$pid"/exe)" = "$PWD/volume/input-qemu"
+    for f in /proc/"$pid"/fd/*; do
+        if [ "$(readlink "$f")" = '/memfd:memory-backend-memfd (deleted)' ]; then
+            ./residency.elf "$f" >>"$out/pages"
+            n=$((n+1))
+        fi
+    done
+    test "$n" = 1
+}
+if [ "$dram" != default ]; then
+    sha256sum "$tree" "$args" >"$out/profile"
+    q memory query-memory-size-summary
+    residency
+fi
 q go cont
 q live query-status
 if [ "$rx" != off ]; then
@@ -245,6 +297,10 @@ else
 fi
 q pause stop
 q stopped query-status
+if [ "$dram" != default ]; then
+    residency
+    q ring x-query-virtio-queue-status ',"arguments":{"path":"/machine/peripheral/a1disk/virtio-backend","queue":0}'
+fi
 if [ "$rx" != off ]; then
     queues late
     capture_state paused
@@ -257,6 +313,13 @@ wait "$vm"
 vm=
 wait "$counter"
 counter=
+if [ "$dram" != default ]; then
+    sha256sum -c high.sha >/dev/null
+    if [ "$dram" = upper ]; then sha256sum -c upper.sha >/dev/null; fi
+    awk -v mem="$out/queries" '/"id": "(memory|ring)"/ {print >mem; next} {print}' "$qmp" >"$out/base"
+    mv "$out/base" "$qmp"
+    grep -Eo 'vm_page_bootstrap: [0-9]+ free pages, [0-9]+ wired pages' "$out/serial" >"$out/bootstrap"
+fi
 if [ -n "$peer" ]; then
     capture_state exited
     wait "$peer"
