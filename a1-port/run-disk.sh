@@ -29,6 +29,16 @@ test "$(df -k . | awk 'END {print $4}')" -gt 1048576
 test "$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)" -gt 3145728
 sha256sum -c disk.sha >/dev/null
 unset A1_LAB_DEVICE
+observe=()
+case ${A1_SCHED:-0} in
+    0) ;;
+    1)
+        test "$mode" = ro
+        test ! -L sched.map && test ! -L sched.so || exit 2
+        sha256sum -c sched.sha >/dev/null
+        observe=(-plugin ./sched.so,mode=mount) ;;
+    *) exit 2 ;;
+esac
 out=$(mktemp -d ./disk.XXXXXX)
 echo "result=$out"
 out=$(realpath "$out")
@@ -57,8 +67,9 @@ echo "fs=$fs mode=$mode size=$size" >"$out/report"
 printf '%s\n' virtio_blk_handle_read virtio_blk_handle_write virtio_blk_req_complete >"$out/events"
 mkfifo "$out/cmd" "$out/trace"
 ulimit -f 524288
-LC_ALL=C awk -v api="$out/api" -v io="$out/io" '
+LC_ALL=C awk -v api="$out/api" -v io="$out/io" -v sched="$out/sched" '
 /^A1ROOT / {print $0 >api; fflush(api)}
+/^A1SCHED / {print $0 >sched; fflush(sched)}
 /^virtio_blk_handle_(read|write) / {
     if ($6!="sector" || $8!="nsectors") bad++
     print ($1=="virtio_blk_handle_read"?"R":"W"),$7,$9 >io
@@ -90,7 +101,7 @@ LD_LIBRARY_PATH=./usb-run timeout -k 3 155 ./volume/input-qemu \
     -drive "if=none,id=drive0,file=$img,format=raw,readonly=$ro" \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
     -device vmapple-virtio-blk-pci,id=a1disk,bus=pcie.0,addr=2,drive=drive0,variant=root,disable-legacy=on,logical_block_size=512,physical_block_size=512,x-a1-order=on \
-    -trace "events=$out/events" -d int -plugin ./root.so <"$out/cmd" 3>&- >"$qmp" 2>"$out/trace" &
+    -trace "events=$out/events" -d int -plugin ./root.so "${observe[@]}" <"$out/cmd" 3>&- >"$qmp" 2>"$out/trace" &
 vm=$!
 q() {
     local id=$1 req=$2 a= i
@@ -147,6 +158,10 @@ if [ "$expected" = "$after" ]; then changed=0; else changed=1; fi
 test "$(stat -c %u:%h:%s "$img")" = "0:1:$size"
 rm "$img"
 sha256sum -c disk.sha >/dev/null
+if [ "${A1_SCHED:-0}" = 1 ]; then
+    sha256sum -c sched.sha >/dev/null
+    grep '^A1SCHED end ' "$out/sched"
+fi
 echo "changed=$changed original=verified removed=1" >>"$out/report"
 grep -q 'Darwin Kernel Version 27.2.0:' "$out/serial"
 if grep -Eq 'panic\(|^\[VIRT\] (unsupported|stop)' "$out/serial"; then exit 1; fi

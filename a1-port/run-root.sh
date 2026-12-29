@@ -47,6 +47,15 @@ case ${A1_FLOW:-0} in
         set -- "$@" -plugin ./vfs-flow.so ;;
     *) exit 2 ;;
 esac
+case ${A1_SCHED:-0} in
+    0) ;;
+    1)
+        test "${A1_FLOW:-0}" = 0
+        test ! -L sched.map && test ! -L sched.so || exit 2
+        sha256sum -c sched.sha >/dev/null
+        set -- "$@" -plugin ./sched.so,mode=mount ;;
+    *) exit 2 ;;
+esac
 ulimit -f 32000
 (
     rc=0
@@ -73,6 +82,7 @@ function report() {
     fflush()
 }
 /^A1ROOT / {print $0 >>api; fflush(api)}
+/^A1SCHED / {print $0 >>(api ".sched"); fflush(api ".sched")}
 /^A1FLOW / {print $0 >>(api ".flow"); fflush(api ".flow")}
 /^scsi_disk_dma_command_READ / {reads++}
 /^scsi_disk_dma_command_WRITE / {writes++}
@@ -89,6 +99,10 @@ grep -q 'Darwin Kernel Version 27.2.0:' "$out/guest.serial"
 grep -q "$mark" "$out/guest.serial"
 if grep -q 'panic(' "$out/guest.serial"; then exit 1; fi
 grep '^A1ROOT end ' "$out/pci.api"
+if [ "${A1_SCHED:-0}" = 1 ]; then
+    sha256sum -c sched.sha >/dev/null
+    grep '^A1SCHED end ' "$out/pci.api.sched"
+fi
 sha256sum -c recovery.sha >/dev/null
 test "$(sha256sum storage/empty.img | cut -d' ' -f1)" = 54077f0fe90dbc1c81090b95adcc4fa78d67e1443188d20858decd338f1093f2
 echo verified >"$out/integrity"
