@@ -7,7 +7,8 @@ OBJDUMP := $(CC_PREFIX)objdump
 FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fno-stack-protector -fno-pie -no-pie -Wl,--build-id=none
 
 .PHONY: all
-all: build/walk.bin build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
+all: build/context-test.bin build/monterey-os.bin
+all: build/monterey.bin build/monterey-vm.bin build/monterey-ctx.bin build/walk.bin build/pages.bin build/user-pages.bin build/sound-relay.elf build/sound.cpio build/wait-control.bin \
      build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
      build/offline.elf build/wire-peer.elf build/arp-peer.elf build/arp-wire.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin build/select.bin smp
 
@@ -60,6 +61,21 @@ build/pci.elf: virt.S a1vm.h | build
 
 build/rtc.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167172 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/monterey.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_ADT_SIZE=165788 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/monterey-vm.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_ADT_SIZE=166196 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/monterey-ctx.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_CONTEXT -DVIRT_ADT_SIZE=166196 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/monterey-os.elf: virt.S a1vm.h | build
+	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_CONTEXT -DVIRT_ADT_SIZE=166440 -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/context-test.elf: virt.S a1vm.h context-test.S | build
+	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_CONTEXT -DVIRT_CONTEXT_TEST -Wl,-Ttext=0x40200000 -o $@ $<
 
 build/msi.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_ADT_SIZE=167212 -Wl,-Ttext=0x40200000 -o $@ $<

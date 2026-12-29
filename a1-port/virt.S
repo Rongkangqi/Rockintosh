@@ -2,6 +2,16 @@
 // EL2 firmware for the QEMU virt machine only. Not executable on the A1 CPU.
 // All cryptographic operations are the emulated CPU's architectural instructions.
 #include "a1vm.h"
+#ifdef VIRT_MONTEREY
+// 21G115 VMApple uses a 64-byte slot. Leave 26B131 unchanged.
+#undef XNU_ENTRY
+#define XNU_ENTRY 0x6359d488
+#define VIRT_SEED_OFFSET 3276
+#define VIRT_SEED_BYTES 64
+#else
+#define VIRT_SEED_OFFSET 5272
+#define VIRT_SEED_BYTES 256
+#endif
 #ifdef VIRT_UPPER
 // Relocate the whole one-GiB EL1 region by 3 GiB, in QEMU virt only.
 // Keep the EL2 shim, stack, framebuffer and all MMIO at their usual addresses.
@@ -100,6 +110,13 @@ setup_core:
     msr sctlr_el1,x0
     msr tpidr_el2,xzr
     isb
+#ifdef VIRT_CONTEXT_TEST
+    adr x0,ctx_begin
+    msr elr_el2,x0
+    mov x0,#0x3c5
+    msr spsr_el2,x0
+    eret
+#endif
 #ifdef A1_CPUS
     mrs x0,mpidr_el1
     and x0,x0,#255
@@ -129,9 +146,9 @@ setup_core:
     ldr w2,=VIRT_ADT_SIZE
     cmp w1,w2
     b.ne no_kernel
-    ldr x1,=XNU_DT+5272
+    ldr x1,=XNU_DT+VIRT_SEED_OFFSET
     ldur w2,[x1,#-4]
-    cmp w2,#256
+    cmp w2,#VIRT_SEED_BYTES
     b.ne no_kernel
     sub x3,x1,#36
     adr x4,seed_name
@@ -142,10 +159,17 @@ setup_core:
     b.ne no_kernel
     subs x5,x5,#1
     b.ne 1b
-    mov x2,#32
+    mov x2,#(VIRT_SEED_BYTES / 8)
 2:  mrs x3,S3_3_C2_C4_0
     b.eq entropy_error
+#ifdef VIRT_MONTEREY
+    // This ADT property is 4-byte aligned. MMU-off stores must be aligned.
+    str w3,[x1],#4
+    lsr x3,x3,#32
+    str w3,[x1],#4
+#else
     str x3,[x1],#8
+#endif
     subs x2,x2,#1
     b.ne 2b
     mov x3,xzr
@@ -190,8 +214,8 @@ lower:
     b.ne check_ids
     mrs x2,tpidr_el2
     cbnz x2,unsupported
-    // One CPU, one fresh initial authentication context. Context switches
-    // and any additional service calls are intentionally unsupported.
+    // One CPU, one fresh initial authentication context. Only the dedicated
+    // VIRT_CONTEXT machine can bind and switch subsequent contexts.
     fresh apiakeylo_el1
     fresh apiakeyhi_el1
     fresh apibkeylo_el1
@@ -246,6 +270,17 @@ lower:
     b.eq entropy_error
     adr x3,initial_ids
     stp x1,x2,[x3]
+#ifdef VIRT_CONTEXT
+    mov x3,#0x0a120000
+    str x1,[x3]
+    ldr x4,[x3,#48]
+    cmp x4,#1
+    b.ne unsupported
+    str x2,[x3,#8]
+    ldr x4,[x3,#48]
+    cmp x4,#1
+    b.ne unsupported
+#endif
     mov x2,#1
     msr tpidr_el2,x2
     adr x0,initialized
@@ -258,6 +293,40 @@ lower:
     mov x0,#0
     eret
 check_ids:
+#ifdef VIRT_CONTEXT
+    sub x2,x0,x1
+    cmp x2,#3
+    b.lo 6f
+    cmp x2,#5
+    b.hi 6f
+    mrs x4,tpidr_el2
+    cmp x4,#1
+    b.ne unsupported
+    mov x3,#0x0a120000
+    ldr x1,[sp,#72]
+    cmp x2,#5
+    b.eq 4f
+    // SET_B_KEYS and SET_EL0_DIVERSIFIER use the selector in x1.
+    sub x2,x2,#1
+    str x1,[x3,x2,lsl #3]
+    b 5f
+4:  // SET_EL0_DIVERSIFIER_AT_EL1 uses x1 as enable and x2 as selector.
+    cmp x1,#1
+    b.hi unsupported
+    ldr x2,[sp,#48]
+    cbz x1,7f
+    str x2,[x3,#32]
+    b 5f
+7:  str x2,[x3,#40]
+5:  dsb sy
+    ldr x4,[x3,#48]
+    cmp x4,#1
+    b.ne unsupported
+    isb
+    mov x0,#0
+    b probe_end
+6:
+#endif
     // VMAPPLE_PAC_NOP is the capability probe. No OEM service provider
     // is installed on virt, so SMCCC OEM UID must report NOT_SUPPORTED.
     add x2,x1,#0xf0
@@ -434,7 +503,11 @@ digits: .ascii "0123456789abcdef"
 seed_name: .asciz "random-seed"
 crlf: .asciz "\r\n"
 banner: .asciz "[VIRT] EL2 ISAR0 ISAR1 MMFR0 Hz "
+#ifdef VIRT_MONTEREY
+entry: .asciz "[VIRT] EL1 entry 6359d488\r\n"
+#else
 entry: .asciz "[VIRT] EL1 entry 65ed0480\r\n"
+#endif
 initialized: .asciz "[VIRT] initial PAuth context ready\r\n"
 high: .asciz "[VIRT] initial context IDs PC SCTLR "
 psci_msg: .asciz "[VIRT] PSCI version "
@@ -461,3 +534,6 @@ vectors:
     b stop
     .space 124
 .endr
+#ifdef VIRT_CONTEXT_TEST
+#include "context-test.S"
+#endif

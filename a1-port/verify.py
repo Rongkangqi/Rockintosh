@@ -18,6 +18,7 @@ import check_volume
 import check_network
 import check_arp
 import check_ecm
+import check_monterey
 import check_local
 import check_wire
 import check_loop
@@ -155,6 +156,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument('--build',type=Path)
     p.add_argument('--inputs',type=Path)
+    p.add_argument('--monterey-inputs',type=Path)
     p.add_argument('--log',type=Path,default=Path(__file__).with_name('board.log'))
     args=p.parse_args()
     log=args.log.read_text(encoding='utf8')
@@ -204,3 +206,4 @@ if __name__=="__main__":
     check_cycle.verify(args.build)
     check_arp.verify(args.build,args.inputs)
     check_ecm.verify()
+    check_monterey.verify(args.build,args.monterey_inputs)

@@ -45,8 +45,13 @@ def commands(blob,base):
     h.check(p==end,'command count')
 
 
-def generate(kc):
-    h.check(len(kc)==81674240 and sha256(kc).hexdigest()==DIGEST,'unknown kernel')
+def generate(kc,monterey=False):
+    if monterey:
+        from monterey import KERNEL
+        length,digest,code_section=60325888,KERNEL,14
+    else:
+        length,digest,code_section=81674240,DIGEST,18
+    h.check(len(kc)==length and sha256(kc).hexdigest()==digest,'unknown kernel')
     h.inspect_kernel(kc)
     cmds=list(commands(kc,0))
     files=[struct.unpack_from('<Q',v,16)[0] for c,v in cmds
@@ -59,7 +64,7 @@ def generate(kc):
     strings=kc[st:st+length]
     points={}
     for index,kind,section,desc,va in struct.iter_unpack('<IBBHQ',kc[sy:sy+n*16]):
-        if kind!=15 or section!=18: continue
+        if kind!=15 or section!=code_section: continue
         symbol=strings[index:strings.index(0,index)].decode()
         if symbol in PUBLIC:
             h.check(va%4==0 and va not in points,'unexpected entry')
@@ -93,8 +98,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('kernel',type=Path)
     p.add_argument('output',type=Path)
+    p.add_argument('--monterey',action='store_true',help='use 21G115 in a separate build directory')
     a=p.parse_args()
-    header=generate(a.kernel.read_bytes())
+    header=generate(a.kernel.read_bytes(),a.monterey)
     with a.output.open('xb') as fp:
         fp.write(header)
     print('Generated private profile for',len(PUBLIC),'driver entry points.')

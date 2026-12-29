@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+**[macOS 12.6 恢复用户态实测](MONTEREY.md)**　板端 QEMU TCG 在 1 GiB、2 GiB 两种配置下均运行到 launchd 启动 restored_external。2 GiB 组进入 enable_usb。完整 APFS 系统卷仍未通过根卷认证，尚无可交互桌面。下方 26B131 路径的观测结论仅适用于对应试验。
+
 [USB ECM 与键鼠联测](ECM.md)移除 VirtIO 网卡后，通过虚拟 USB 网卡和板载 eth0 完成两次直连测试。每次 320 条回显均返回，其中一轮还在收发期间分发了 5 个合成键鼠动作。APFS 单用户组有键鼠分发，没有网卡数据传输。
 
 [XNU 有线双向实测](ARP.md)在网络根设备模式下完成两轮共 640 次 IPv4 回显。Windows 通过受限 UDP 封装经板载 eth0 与虚拟 en0 通信。网络根卷挂载失败，APFS 启动对照仍未见 BSD 网卡注册。

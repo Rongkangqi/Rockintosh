@@ -3,11 +3,12 @@
 set -eu
 umask 077
 profile=clock
+if [ "${1-}" = --monterey ]; then profile=monterey; shift; fi
 if [ "${1-}" = --block ]; then profile=block; shift; fi
 if [ "$profile" = clock ] && [ "${1-}" = --frame ]; then profile=frame; shift; fi
 inputs=0
 if [ "$profile" = clock ] && [ "${1-}" = --input ]; then profile=frame; inputs=1; shift; fi
-test "$#" = 2 || { echo 'usage: sh build-emulator.sh [--block|--frame|--input] INPUTS NEW_DIRECTORY' >&2; exit 2; }
+test "$#" = 2 || { echo 'usage: sh build-emulator.sh [--block|--frame|--input|--monterey] INPUTS NEW_DIRECTORY' >&2; exit 2; }
 here=$(dirname "$(realpath "$0")")
 input=$(realpath "$1")
 mkdir -m 700 -- "$2"
@@ -23,7 +24,10 @@ gpg --batch --import "$input/qemu.pub"
 gpg --batch --status-fd 1 --verify "$input/qemu-11.1.4.tar.xz.sig" qemu-11.1.4.tar.xz >sig.log
 grep -q '^\[GNUPG:\] VALIDSIG CEACC9E15534EBABB82D3FA03353C9CEF108B584 ' sig.log
 tar -xf qemu-11.1.4.tar.xz
-if [ "$profile" != clock ]; then
+if [ "$profile" = monterey ]; then
+    export PYTHONHASHSEED=0
+    python3 -B "$here/monterey_machine.py" qemu-11.1.4
+elif [ "$profile" != clock ]; then
     # Keep decodetree's Python set iteration stable at a given toolchain and path.
     export PYTHONHASHSEED=0
     # A separate build. Stock QEMU device sources, just select the PCI storage models.
@@ -102,7 +106,10 @@ sha256sum ../a1-qemu
 "$cross"readelf -d ../a1-qemu | grep NEEDED
 file ../a1-qemu
 cd ..
-if [ "$profile" = frame ]; then
+if [ "$profile" = monterey ]; then
+    mv a1-qemu monterey-qemu
+    sha256sum monterey-qemu > monterey-qemu.sha
+elif [ "$profile" = frame ]; then
     mv a1-qemu frame-qemu
     sha256sum frame-qemu | sed 's/  frame-qemu$/  volume\/frame-qemu/' > frame.sha
 elif [ "$profile" = block ]; then
