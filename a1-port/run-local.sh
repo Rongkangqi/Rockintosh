@@ -6,7 +6,16 @@ umask 077
 ulimit -c 0
 cd "$(dirname "$0")"
 test "$#" = 2
-case "$1" in repeat) runs='scripted plain' ;; focus) runs=focus ;; *) exit 2 ;; esac
+gpu=0
+outname=DSI-1
+case "$1" in
+    repeat) runs='scripted plain' ;;
+    focus) runs=focus ;;
+    gpu) runs='scripted plain'; gpu=1 ;;
+    gpu-focus) runs=focus; gpu=1 ;;
+    gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
+    *) exit 2 ;;
+esac
 echo "$2" | grep -Eq '^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]$'
 base=$(date -u -d "$2Z" +%s)
 start=$(cut -d. -f1 /proc/uptime)
@@ -26,11 +35,17 @@ test "$(df -k /userdata | awk 'END{print $4}')" -gt 2097152
 test "$(stat -f -c %T /tmp)" = tmpfs
 test "$(df -k /tmp | awk 'END{print $4}')" -gt 2097152
 test -S /var/run/wayland-0
-test "$(cat /sys/class/drm/card*-DSI-1/status)" = connected
-test "$(cat /sys/class/drm/card*-DSI-1/enabled)" = enabled
+test "$(cat /sys/class/drm/card*-"$outname"/status)" = connected || {
+    echo "unavailable=$outname" >&2; exit 3
+}
+test "$(cat /sys/class/drm/card*-"$outname"/enabled)" = enabled
 files='volume/input-qemu volume/msi.adt volume/msi.args volume/msi.bin guest/KernelCache.raw
 usb-run/libfdt.so.1 usb-run/libnettle.so.8 local.elf offline.elf local-session.sh'
-if [ "$1" = repeat ]; then files="$files touch/hid.so"; fi
+if [ "$runs" != focus ]; then files="$files touch/hid.so"; fi
+if [ "$gpu" = 1 ]; then
+    test -c /dev/mali0
+    files="$files gpu.elf volume/wide-msi.args gpu.sha"
+fi
 for f in $files volume/front-512 recovery/restore.img volume/back-512 local.sha; do
     test -f "$f" && test ! -L "$f" || exit 2
     test "$(readlink -f "$f")" = "$PWD/$f"
@@ -49,11 +64,12 @@ test "$(readlink -f "$scratch")" = "$scratch"
 test "$(stat -c %u:%a:%F "$scratch")" = 0:700:directory
 for f in $files; do cp "$f" "$scratch/"; done
 cp local.sha "$scratch/"
-if [ "$1" = focus ]; then
+if [ "$runs" = focus ]; then
     grep -v '  hid.so$' local.sha >"$scratch/local.sha"
 fi
+if [ "$gpu" = 1 ]; then cat "$scratch/gpu.sha" >>"$scratch/local.sha"; fi
 cat volume/front-512 recovery/restore.img volume/back-512 >"$scratch/root.img"
-echo "$base $start" >"$scratch/anchor"
+echo "$base $start $gpu $outname" >"$scratch/anchor"
 sync "$scratch/root.img"
 (
     cd "$scratch"
@@ -62,6 +78,7 @@ sync "$scratch/root.img"
     chmod 500 offline.elf local.elf input-qemu
     ./offline.elf check
     ./local.elf check
+    if [ "$gpu" = 1 ]; then chmod 500 gpu.elf; ./gpu.elf check; fi
 )
 out=$(mktemp -d ./local.XXXXXX)
 echo "result=$out"

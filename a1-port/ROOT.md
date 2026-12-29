@@ -27,6 +27,10 @@ Apple 公开的 [vfs_mountroot](https://github.com/apple-oss-distributions/xnu/b
 
 **排查范围**　当前先检查文件系统挂载方法之后的收尾和向 BSD 交付根目录的步骤。没有依据将等待归因于 Finder、登录界面或网卡配置。不同文件系统出现相同观测结果也不能证明底层原因相同。采样有间隔，不能排除两次采样间的短暂状态、内联实现或其他入口。此次没有更改内核、认证流程或启动安全设置。
 
+### 显示路径与根目录
+
+在同一公开源码版本中，VFS 初始化 I/O 属性之后调用的 [vc_progress_setdiskspeed](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/console/video_console.c#L2639-L2643) 只更新启动进度条调速变量，函数体没有等待显示设备的操作。现有证据不足以把根目录尚未生效归因于屏幕。后续的 [Mali 显示实测](GPU.md)只改进板端画面呈现。
+
 ## 观测方法
 
 * [标签生成器](root_points.py)校验内核摘要、公开符号、段、节和范围。只生成本地头文件，禁止上传生成的地址表和由其构建的插件。

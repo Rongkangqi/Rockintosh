@@ -82,6 +82,13 @@ build/focus.elf: focus.h
 build/bootview.elf: VIEW_FLAGS=-DA1_BOOTVIEW
 build/local.elf: VIEW_FLAGS=-DA1_FOCUS -DA1_LOCAL
 build/local.elf: focus.h
+MALI_LIB ?= $(SDK)/external/libmali/lib/aarch64-linux-gnu/libmali-bifrost-g52-g13p0-wayland-gbm.so
+GL_HEADERS ?= /usr/include
+build/gpu.elf: screen.c screen_io.h focus.h mali.h $(MALI_LIB) $(WL_LIB) build/screen/.generated | build
+	mkdir -p build/gles
+	cp -R $(GL_HEADERS)/EGL $(GL_HEADERS)/GLES3 $(GL_HEADERS)/KHR build/gles/
+	cp $(WL_HEADERS)/wayland-egl*.h build/gles/
+	$(CC) -DA1_GPU -DA1_LOCAL -DA1_FOCUS -Wall -Wextra -Werror -Wno-unused-parameter -O2 -Ibuild/screen -Ibuild/gles -Wl,--allow-shlib-undefined -o $@ screen.c build/screen/xdg.c build/screen/present.c build/screen/output.c $(WL_LIB) $(MALI_LIB)
 build/offline.elf: offline.c | build
 	$(CC) -Wall -Wextra -Werror -O2 -o $@ $<
 build/screen.elf build/focus.elf build/bootview.elf build/local.elf: screen.c screen_io.h $(WL_LIB) build/screen/.generated | build

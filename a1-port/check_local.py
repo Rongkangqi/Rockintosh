@@ -12,7 +12,7 @@ HEADER=['offline ok','geometry ok']
 FOOTER=['integrity=verified','cleanup=verified']
 
 
-def validate(text):
+def validate(text,*,second_wide=False):
     rows=text.splitlines()
     check(len(rows)==28 and rows[:2]==HEADER and rows[-2:]==FOOTER,'complete two-start record')
     last=0
@@ -27,7 +27,8 @@ def validate(text):
         check(offset>=last,'sessions overlap')
         flags,=fields(2,r'part=179:8 fs=ext4 exe=local libs=local flags=([0-7]+)')
         check(int(str(flags),8)&0o200003==0o200000,'require direct read only')
-        fields(3,r'output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=[01]')
+        geometry='1280x720 area=0,265,480,270' if second_wide and i==1 else '480x800 area=0,0,480,800'
+        fields(3,r'output=DSI-1 size=480x800 guest='+geometry+r' mode=scripted seat_touch=[01]')
         refresh,=fields(4,r'displayed=DSI-1 refresh_ns=(\d+) flags=\d+ matched=1')
         check(16_000_000<refresh<17_500_000,'panel refresh')
         check(block[5:7]==['root mounted, monitor connected','keyboard mode=scripted acknowledged=2 active=0'],

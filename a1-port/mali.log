@@ -1,0 +1,39 @@
+offline ok
+geometry ok
+geometry ok
+launch=scripted
+offline=lo stdin=null no_new_privs=1 offset=5
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=480x800 area=0,0,480,800 mode=scripted seat_touch=1
+arm_release_ver: g13p0-01eac0, rk_so_ver: 10
+renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2
+offscreen_rgb=exact
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, monitor connected
+full=1 partial=74 uploaded=1537776 full_equivalent=115200000 span_ms=27742
+verified_frames=75 nonblack=75 verified_pixels=28800000 mismatches=0
+keyboard mode=scripted acknowledged=2 active=0
+submitted=75 presented=75 matched=75 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=2783 user=0 back=0 svc=0 plugin=1 reports=5
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=61
+volatile=removed
+launch=plain
+offline=lo stdin=null no_new_privs=1 offset=66
+part=179:8 fs=ext4 exe=local libs=local flags=02600000
+output=DSI-1 size=480x800 guest=1280x720 area=0,265,480,270 mode=scripted seat_touch=1
+arm_release_ver: g13p0-01eac0, rk_so_ver: 10
+renderer=Mali-G52 device=mali0 egl=1.4 gles=3.2
+offscreen_rgb=exact
+displayed=DSI-1 refresh_ns=16697278 flags=7 matched=1
+root mounted, monitor connected
+full=1 partial=74 uploaded=3688176 full_equivalent=276480000 span_ms=28129
+verified_frames=75 nonblack=75 verified_pixels=28800000 mismatches=0
+keyboard mode=scripted acknowledged=2 active=0
+submitted=75 presented=75 matched=75 discarded=0 contacts=1 acknowledged=3
+reads=65 bytes=257024 completed=65 errors=0 writes=0
+boot=11 kernel=2816 user=0 back=0 svc=0 plugin=0 reports=0
+darwin=27.2.0 root=disk1s1 mounted=ramdisk panic=0 elapsed=61
+volatile=removed
+integrity=verified
+cleanup=verified

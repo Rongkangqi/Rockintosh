@@ -146,8 +146,10 @@ static void resize(void *d,struct xdg_toplevel *t,int32_t w,int32_t h,struct wl_
 }
 static void close_window(void *d,struct xdg_toplevel *t) { done=1; }
 static const struct xdg_toplevel_listener top_cb={.configure=resize,.close=close_window};
+#ifndef A1_GPU
 static void release(void *d,struct wl_buffer *buf) { *(int *)d=0; }
 static const struct wl_buffer_listener buf_cb={release};
+#endif
 static void sync_out(void *d,struct wp_presentation_feedback *f,struct wl_output *o) {
     if (o==target->wl) matched_this=1;
 }
@@ -181,6 +183,9 @@ static int hid_ready(const char *path) {
     return n>=2;
 #endif
 }
+#ifdef A1_GPU
+#include "mali.h"
+#else
 static void draw(uint32_t *dest,const uint32_t *src,int sw,int sh) {
     if (sw==target->w && sh==target->h) {
         memcpy(dest,src,sw*sh*4); return;
@@ -192,7 +197,19 @@ static void draw(uint32_t *dest,const uint32_t *src,int sw,int sh) {
         for (int x=0;x<box.w;x++) p[x]=row[x*sw/box.w];
     }
 }
+#endif
 static int geometry_test(void) {
+#ifdef A1_GPU
+    uint32_t a0[48]={0},a1[48]={0};
+    struct area dirty=damage(a0,a1,8,6);
+    check(!dirty.w && !dirty.h,"unchanged");
+    a1[11]=1; a1[42]=2; a1[27]=3;
+    dirty=damage(a0,a1,8,6);
+    check(dirty.x==2 && dirty.y==1 && dirty.w==2 && dirty.h==5,"partial rows");
+    a1[0]=a1[47]=4;
+    dirty=damage(a0,a1,8,6);
+    check(!dirty.x && !dirty.y && dirty.w==8 && dirty.h==6,"edges");
+#endif
     struct area a=fit(480,800,1920,1080);
     check(a.w==648 && a.h==1080 && a.x==636 && !a.y,"portrait");
     a=fit(1280,720,480,800);
@@ -216,7 +233,9 @@ int main(int argc,char **argv) {
     int wide=!strcmp(argv[6],"wide");
     check(wide || !strcmp(argv[6],"portrait"),"shape");
     int sw=wide?1280:480,sh=wide?720:800;
-#ifdef A1_LOCAL
+#ifdef A1_GPU
+    check(!strcmp(argv[2],"DSI-1") || !strcmp(argv[2],"HDMI-A-1"),"output");
+#elif defined(A1_LOCAL)
     check(!wide && !strcmp(argv[2],"DSI-1"),"onboard panel");
 #endif
     size_t bytes=(size_t)sw*sh*4;
@@ -252,6 +271,7 @@ int main(int argc,char **argv) {
     box=fit(sw,sh,w,h);
     printf("output=%s size=%dx%d guest=%dx%d area=%d,%d,%d,%d mode=%s seat_touch=%d\n",
            target->name,w,h,sw,sh,box.x,box.y,box.w,box.h,argv[1],touch!=NULL);
+#ifndef A1_GPU
     size_t span=(size_t)w*h*4;
     int mem=memfd_create("a1-window",MFD_CLOEXEC);
     check(mem>=0 && !ftruncate(mem,span*2),"memfd");
@@ -265,9 +285,14 @@ int main(int argc,char **argv) {
         wl_buffer_add_listener(buffers[i],&buf_cb,&busy[i]);
     }
     wl_shm_pool_destroy(pool); close(mem);
+#endif
     uint32_t *snap=malloc(bytes),*last=calloc(1,bytes);
     check(snap && last,"snapshot");
+#ifdef A1_GPU
+    int first=1,step=0;
+#else
     int first=1,next=0,step=0;
+#endif
     int64_t redraw=0,action=0;
     struct xdg_surface *xs=NULL;
     struct xdg_toplevel *top=NULL;
@@ -280,8 +305,13 @@ int main(int argc,char **argv) {
 #ifdef A1_BOOTVIEW
         if (now>=until) break;
 #endif
+#ifdef A1_GPU
+        if (now>=redraw && !pending) {
+            redraw=now+(surface?16:100);
+#else
         if (now>=redraw && !busy[next] && !pending) {
             redraw=now+100;
+#endif
             memcpy(snap,fb,bytes);
             if (!surface) {
                 size_t i=0;
@@ -299,15 +329,24 @@ int main(int argc,char **argv) {
             }
             if (configured && (first || memcmp(last,snap,bytes))) {
                 first=0;
+#ifdef A1_GPU
+                gpu_draw(disp,snap,last,sw,sh);
+#else
                 draw((void *)(view+span*next),snap,sw,sh);
+#endif
                 uint32_t *tmp=last;last=snap;snap=tmp;
                 struct wp_presentation_feedback *f=wp_presentation_feedback(present,surface);
                 wp_presentation_feedback_add_listener(f,&feedback,NULL);
+#ifdef A1_GPU
+                matched_this=0; pending=1; ++changes;
+                gpu_swap();
+#else
                 matched_this=0; busy[next]=pending=1; ++changes;
                 wl_surface_attach(surface,buffers[next],0,0);
                 wl_surface_damage(surface,0,0,w,h);
                 wl_surface_commit(surface);
                 next^=1;
+#endif
             }
         }
         if (matched && (live || probe) && now>=action) {
@@ -337,11 +376,25 @@ int main(int argc,char **argv) {
         }
         check(wl_display_dispatch_pending(disp)>=0,"event queue");
         check(wl_display_flush(disp)>=0 || errno==EAGAIN,"flush");
+#ifdef A1_GPU
+        int64_t left=redraw-ms();
+        int n=poll(&p,1,pending?30:left<=0?0:left>100?100:(int)left);
+#else
         int n=poll(&p,1,20);
+#endif
         if (n<0 && errno==EINTR) continue;
         check(n>=0 && !(p.revents&(POLLERR|POLLHUP|POLLNVAL)),"Weston link");
         if (n>0 && wl_display_dispatch(disp)<0) { if (!done) check(0,"dispatch"); }
     }
+#ifdef A1_GPU
+    for (int i=0;pending && i<12;i++) {
+        if (wl_display_dispatch_pending(disp)<0) break;
+        if (!pending) break;
+        wl_display_flush(disp);
+        if (poll(&p,1,25)>0 && wl_display_dispatch(disp)<0) break;
+    }
+    gpu_close();
+#endif
     end_drag();
 #ifdef A1_FOCUS
     stop_keys();

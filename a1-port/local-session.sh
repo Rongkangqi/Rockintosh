@@ -4,6 +4,7 @@
 set -eu
 umask 077
 ulimit -c 0
+profile=$1
 case "$1" in
     scripted) mode=scripted; set -- -plugin ./hid.so ;;
     plain) mode=scripted; set -- ;;
@@ -18,7 +19,16 @@ test "$(awk 'NR>2 {print $1}' /proc/net/dev)" = 'lo:'
 test "$(readlink /proc/$$/fd/0)" = /dev/null
 test "$(awk '$1=="NoNewPrivs:" {print $2}' /proc/$$/status)" = 1
 sha256sum -c local.sha >/dev/null
-read -r base start <anchor
+read -r base start gpu display <anchor
+viewer=./local.elf
+shape=portrait
+args=msi.args
+case "$gpu:$display:$profile" in
+    0:DSI-1:*) ;;
+    1:DSI-1:scripted|1:DSI-1:focus) viewer=./gpu.elf ;;
+    1:DSI-1:plain|1:HDMI-A-1:focus) viewer=./gpu.elf; shape=wide; args=wide-msi.args ;;
+    *) exit 2 ;;
+esac
 now=$(cut -d. -f1 /proc/uptime)
 test "$now" -ge "$start"
 utc=$(date -u -d "@$((base+now-start))" +%Y-%m-%dT%H:%M:%S)
@@ -71,7 +81,7 @@ LD_LIBRARY_PATH="$here" ./input-qemu \
     -device loader,file=msi.bin,addr=0x40200000,cpu-num=0,force-raw=on \
     -device loader,file=KernelCache.raw,addr=0x63004000,force-raw=on \
     -device loader,file=msi.adt,addr=0x68000000,force-raw=on \
-    -device loader,file=msi.args,addr=0x68040000,force-raw=on \
+    -device "loader,file=$args,addr=0x68040000,force-raw=on" \
     -rtc "base=$utc,clock=vm" -global arm-gicv2m.x-apple-frame=on \
     -drive "if=none,id=apfs,file=$here/root.img,format=raw,readonly=on,cache=none" \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
@@ -108,7 +118,7 @@ test "$direct" = 1
 echo "part=179:8 fs=ext4 exe=local libs=local flags=$flags"
 limit=145
 if [ "$mode" = focus ]; then limit=600; fi
-timeout -k 3 "$limit" ./local.elf "$mode" DSI-1 "$tmp/ram" "$tmp/control" "$tmp/serial" portrait
+timeout -k 3 "$limit" "$viewer" "$mode" "$display" "$tmp/ram" "$tmp/control" "$tmp/serial" "$shape"
 test "$(readlink "/proc/$vm/exe")" = "$here/input-qemu"
 kill -TERM "$vm"
 wait "$vm"
