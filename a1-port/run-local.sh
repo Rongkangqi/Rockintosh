@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# Stage one private test set on the A1. No change to boot selection or services.
+# Stage one private test set on the A1. Only "once" adds a one-shot init script.
 set -eu
 umask 077
 ulimit -c 0
@@ -12,6 +12,7 @@ case "$1" in
     repeat) runs='scripted plain' ;;
     focus) runs=focus ;;
     gpu) runs='scripted plain'; gpu=1 ;;
+    once) runs='scripted plain'; gpu=1 ;;
     gpu-focus) runs=focus; gpu=1 ;;
     gpu-hdmi) runs=focus; gpu=1; outname=HDMI-A-1 ;;
     *) exit 2 ;;
@@ -80,6 +81,13 @@ sync "$scratch/root.img"
     ./local.elf check
     if [ "$gpu" = 1 ]; then chmod 500 gpu.elf; ./gpu.elf check; fi
 )
+if [ "$1" = once ]; then
+    # Transfer cleanup ownership only once the init script has been installed.
+    trap '' HUP INT TERM
+    sh ./arm-restart.sh "$scratch" "$base" "$start"
+    trap - EXIT
+    exit 0
+fi
 out=$(mktemp -d ./local.XXXXXX)
 echo "result=$out"
 for mode in $runs; do
