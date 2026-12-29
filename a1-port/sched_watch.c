@@ -54,6 +54,9 @@ static uint64_t read_reg(struct qemu_plugin_register *r) {
     if (!value) fail++;
     return value;
 }
+#ifdef A1_ORIGIN
+#include "origin.h"
+#endif
 static void event(const char *kind,unsigned id,uint64_t now) {
     if (++events<=LIMIT)
         fprintf(stderr,"A1SCHED e %" PRIu64 " %u %s %u\n",now,phase,kind,id);
@@ -85,6 +88,10 @@ static void entry(unsigned cpu,void *opaque) {
         return;
     }
     if (!phase) return;
+#ifdef A1_ORIGIN
+    if (phase==2 && id>=WAKE && waiting==SLEEP)
+        origin_other(id);
+#endif
     if (waiting==SLEEP && id>=WAKE) {
         all_wakes++;
         if (read_reg(id==WAKE?x1:x0)==token) {
@@ -100,6 +107,9 @@ static void entry(unsigned cpu,void *opaque) {
     else p->after++;
     event("call",id,t);
     if (phase!=2) return;
+#ifdef A1_ORIGIN
+    origin_call(id,t);
+#endif
     if (id==GET) {
         uint64_t link=read_reg(link_reg);
         if (get_pending || !link || (link&3)) { fail++; return; }
@@ -142,6 +152,9 @@ static void irq(unsigned cpu,enum qemu_plugin_discon_type type,
 static void translate(struct qemu_plugin_tb *tb,void *unused) {
     uint64_t pc=qemu_plugin_tb_vaddr(tb);
     size_t n=qemu_plugin_tb_n_insns(tb);
+#ifdef A1_ORIGIN
+    if (!ctrl && n) origin_translate(tb,pc,n);
+#endif
     if (pc) qemu_plugin_register_vcpu_tb_exec_cond_cb(tb,continuation,QEMU_PLUGIN_CB_R_REGS,
             QEMU_PLUGIN_COND_EQ,qemu_plugin_scoreboard_u64(next),pc,NULL);
     if (pc) qemu_plugin_register_vcpu_tb_exec_cond_cb(tb,continuation,QEMU_PLUGIN_CB_R_REGS,
@@ -164,6 +177,9 @@ static int by_pc(const void *a,const void *b) {
     return (x>y)-(x<y);
 }
 static void finish(void *opaque) {
+#ifdef A1_ORIGIN
+    origin_finish();
+#endif
     for (unsigned i=0;i<N;i++) {
         struct point *p=table+i;
         fprintf(stderr,"A1SCHED n %u %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
@@ -185,6 +201,9 @@ QEMU_PLUGIN_EXPORT int qemu_plugin_install(qemu_plugin_id_t id,const qemu_info_t
         info->system.smp_vcpus!=1 || info->system.max_vcpus!=1) return 1;
     ctrl=!strcmp(argv[0],"mode=control");
     if (!ctrl && strcmp(argv[0],"mode=mount")) return 1;
+#ifdef A1_ORIGIN
+    if (!origin_load()) return 1;
+#endif
     FILE *f=ctrl?NULL:fopen("./sched.map","rb");
     for (unsigned i=0;i<N;i++) {
         uint64_t pc=0x40201000ULL+16*i;

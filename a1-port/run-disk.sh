@@ -42,6 +42,11 @@ case ${A1_SCHED:-0} in
         test ! -L sched.map && test ! -L sched.so || exit 2
         sha256sum -c sched.sha >/dev/null
         observe=(-plugin ./sched.so,mode=mount) ;;
+    origin)
+        test "$mode:$panel" = ro:off
+        test ! -L origin.map && test ! -L sched.map && test ! -L origin.so || exit 2
+        sha256sum -c origin.sha >/dev/null
+        observe=(-plugin ./origin.so,mode=mount) ;;
     *) exit 2 ;;
 esac
 rx=${A1_PANEL_RX:-off}
@@ -129,6 +134,7 @@ ulimit -f 524288
 LC_ALL=C awk -v api="$out/api" -v io="$out/io" -v sched="$out/sched" '
 /^A1ROOT / {print $0 >api; fflush(api)}
 /^A1SCHED / {print $0 >sched; fflush(sched)}
+/^A1ORIGIN / {print $0 > (api ".origin"); fflush(api ".origin")}
 /^(A1NET |A1RX |virtqueue_)/ {
     gsub(/0x[0-9a-fA-F]+/,"<ptr>")
     print $0 > (api ".net"); fflush(api ".net")
@@ -282,6 +288,10 @@ sha256sum -c disk.sha >/dev/null
 if [ "${A1_SCHED:-0}" = 1 ]; then
     sha256sum -c sched.sha >/dev/null
     grep '^A1SCHED end ' "$out/sched"
+elif [ "${A1_SCHED:-0}" = origin ]; then
+    sha256sum -c origin.sha >/dev/null
+    grep '^A1SCHED end ' "$out/sched"
+    grep '^A1ORIGIN end ' "$out/api.origin"
 fi
 echo "changed=$changed original=verified removed=1" >>"$out/report"
 grep -q 'Darwin Kernel Version 27.2.0:' "$out/serial"

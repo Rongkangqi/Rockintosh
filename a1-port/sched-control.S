@@ -23,6 +23,14 @@ lower:
     bl attributes
     bl update
     bl get
+#ifdef A1_ORIGIN
+    mov x0,#17
+    mov x1,#41
+    bl wake
+    mov x0,#41
+    bl primitive
+    mov x0,#17
+#endif
     mov x1,#41
     bl lock_sleep
     bl ref
@@ -32,6 +40,14 @@ lower:
     bl update
     msr tpidr_el1,x9
     isb
+#ifdef A1_ORIGIN
+    mov x0,#18
+    mov x1,#44
+    bl wake
+    mov x0,#44
+    bl primitive
+    mov x0,#19
+#endif
     mov x1,#42
     bl lock_sleep
     bl ref

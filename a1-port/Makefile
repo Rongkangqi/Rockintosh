@@ -8,7 +8,7 @@ FLAGS := -nostdlib -static -ffreestanding -march=armv8-a -mgeneral-regs-only -fn
 
 .PHONY: all
 all: build/probe.bin build/shadow.bin build/vm.bin build/cache.bin build/irq.bin build/boot.bin build/virt.bin build/pci.bin build/cpuid.elf build/transitions.bin build/rtc.bin build/model.bin build/msi.bin build/frame-peer.elf build/net-peer.elf \
-     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin smp
+     build/offline.elf build/wire-peer.elf build/hdmi-input.elf build/block-test.bin build/loop.cpio build/loop-peer.elf build/sched-control.bin build/origin-control.bin smp
 
 build:
 	mkdir -p $@
@@ -31,9 +31,14 @@ build/block-test.elf: block-entry.S block-test.c | build
 build/sched-control.elf: sched-control.S | build
 	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
 
-build/sched.so: sched_watch.c build/qemu-plugin.h | build
+build/origin-control.elf: sched-control.S | build
+	$(CC) $(FLAGS) -DA1_ORIGIN -Wl,-Ttext=0x40200000 -o $@ $<
+
+build/origin.so: OBSERVE_ORIGIN=-DA1_ORIGIN
+build/origin.so: origin.h
+build/sched.so build/origin.so: sched_watch.c build/qemu-plugin.h | build
 	printf '%s\n' '335d4e472067e914add598b60d1f7cf0dc029cd48f62f66656d6a88c54d8d9f9  build/qemu-plugin.h' | sha256sum -c -
-	$(CC) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ $<
+	$(CC) $(OBSERVE_ORIGIN) -O2 -Wall -Wextra -Werror -Wno-unused-parameter -Ibuild $$(pkg-config --cflags glib-2.0) -shared -fPIC -fvisibility=hidden -o $@ $<
 
 build/transitions.elf: transitions.S | build
 	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
