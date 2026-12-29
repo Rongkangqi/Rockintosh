@@ -3,6 +3,15 @@
 set -eu
 umask 077
 cd "$(dirname "$0")"
+case "${1:-single}" in
+    single) ;;
+    wifi-first|bt-up)
+        test "$#" = 1
+        test "$(stat -c %u:%a:%F ..)" = 0:700:directory
+        (cd .. && sha256sum -c combo.sha >/dev/null)
+        ;;
+    *) exit 2 ;;
+esac
 test "$(stat -f -c %T .)" = tmpfs
 test "$(uname -rm)" = '6.1.75 aarch64'
 test "$(id -u)" = 0
@@ -68,6 +77,14 @@ ip link set dev "$iface" up
 restore_path
 iw dev "$iface" info | grep -E '^[[:space:]]+(wiphy|type|txpower) '
 iw dev "$iface" link | grep '^Not connected\.'
+case "${1:-single}" in
+    wifi-first) sh ../bt/run-bt.sh wifi-up ;;
+    bt-up) bash ../run-combo.sh observe ;;
+esac
+if [ "${1:-single}" != single ]; then
+    iw dev "$iface" link | grep '^Not connected\.'
+    echo 'wifi return=unassociated'
+fi
 # Count beacon records locally without saving any network identifiers.
 scan=$(
     { timeout -k 2 32 iw dev "$iface" scan passive && echo SCAN_OK; } |

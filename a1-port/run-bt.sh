@@ -4,6 +4,15 @@ set -eu
 umask 077
 ulimit -c 0
 cd "$(dirname "$0")"
+case "${1:-single}" in
+    single) ;;
+    bt-first|wifi-up)
+        test "$#" = 1
+        test "$(stat -c %u:%a:%F ..)" = 0:700:directory
+        (cd .. && sha256sum -c combo.sha >/dev/null)
+        ;;
+    *) exit 2 ;;
+esac
 test "$(stat -f -c %T .)" = tmpfs
 test "$(stat -f -c %T mediatek)" = tmpfs
 test "$(uname -rm)" = '6.1.75 aarch64'
@@ -18,7 +27,14 @@ test "$(cat /proc/sys/kernel/tainted)" = 0
 test ! -d /sys/module/a1btusb
 test ! -d /sys/module/btmtk
 test ! -d /sys/bus/usb/drivers/a1btusb
-test ! -L /sys/bus/pci/devices/0000:01:00.0/driver
+wifi=/sys/bus/pci/devices/0000:01:00.0
+if [ "${1:-single}" = wifi-up ]; then
+    test "$(readlink -f "$wifi/driver")" = /sys/bus/pci/drivers/mt7921e
+    test "$(ls "$wifi/net")" = wlp1s0
+    iw dev wlp1s0 link | grep -q '^Not connected\.'
+else
+    test ! -L "$wifi/driver"
+fi
 test "$(ls /sys/class/bluetooth)" = hci0
 test "$(cat /sys/class/bluetooth/hci0/rfkill*/soft)" = 0
 test "$(cat /sys/class/bluetooth/hci0/rfkill*/hard)" = 0
@@ -103,4 +119,13 @@ read_local() {
 }
 read_local 0x04 0x0001 '01 10'
 read_local 0x08 0x0003 '03 20'
+case "${1:-single}" in
+    bt-first) sh ../wlan/run-mt7921.sh bt-up ;;
+    wifi-up) bash ../run-combo.sh observe ;;
+esac
+if [ "${1:-single}" != single ]; then
+    hciconfig hci0 | grep -q 'UP RUNNING'
+    read_local 0x04 0x0001 '01 10'
+    read_local 0x08 0x0003 '03 20'
+fi
 hciconfig hci0 | grep -E '^[[:space:]]*(RX|TX) bytes:'

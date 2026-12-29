@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[Wi-Fi 与蓝牙同时运行](COMBO.md)在原 Buildroot 上验证两种加载顺序。四次双频被动扫描期间，24 次蓝牙控制器本机查询均成功。
+
 [根卷与平台等待](WAIT.md)把根卷线程发出的唤醒关联到 AppleVirtualPlatform 的服务等待。两组都在等 IOAESAccelerator，未见返回。音频组的两次文件查找来自另外的线程标记。
 
 [虚拟 USB 声卡与 ES8388](SOUND.md)在板端 Linux 客体中两次转发静音 PCM 到物理声卡。XNU 在 APFS 恢复盘上配置了设备，未观察到音频流。

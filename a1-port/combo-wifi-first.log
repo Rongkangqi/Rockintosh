@@ -1,0 +1,39 @@
+order=wifi-first
+WIFI_MT7961_patch_mcu_1_2_hdr.bin: OK
+WIFI_RAM_CODE_MT7961_1.bin: OK
+mt76-connac-lib.ko: OK
+mt76.ko: OK
+mt7921-common.ko: OK
+mt7921e.ko: OK
+loaded mt76
+loaded mt76-connac-lib
+loaded mt7921-common
+loaded mt7921e
+driver=mt7921e interface=wlp1s0
+	type managed
+	wiphy 1
+	txpower 3.00 dBm
+Not connected.
+a1btusb.ko: OK
+BT_RAM_CODE_MT7961_1_2_hdr.bin: OK
+before usb=04ca:3802 driver=btusb hci0=DOWN
+bound usb=04ca:3802 driver=a1btusb hci0=UP
+01 01 10 00 0B 19 09 0B 46 00 11 23
+01 03 20 00 FD FD 01 FF 0F 00 00 00
+both wifi=mt7921e bt=a1btusb
+round=1 duration_us=2121482 begin_us=8193 end_us=298656 hci=6
+scan bss=9 low=6 high=3
+round=2 duration_us=4060152 begin_us=11902 end_us=308133 hci=6
+scan bss=23 low=13 high=10
+radio queries=12 paired=0 joined=0
+01 01 10 00 0B 19 09 0B 46 00 11 23
+01 03 20 00 FD FD 01 FF 0F 00 00 00
+	RX bytes:1106 acl:0 sco:0 events:89 errors:0
+	TX bytes:3446 acl:0 sco:0 commands:89 errors:0
+cleanup rc=0 driver=btusb tainted=0
+Not connected.
+wifi return=unassociated
+passive scan completed, BSS=29 2GHz=19 5GHz=10
+Not connected.
+cleanup rc=0 tainted=0
+restored wlan=unbound bt=btusb-down firmware=default tainted=0 eth0=carrier
