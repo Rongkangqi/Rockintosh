@@ -27,6 +27,7 @@ import check_a64
 import check_m12_mount
 import check_install
 import check_install_boot
+import check_groups
 import check_local
 import check_wire
 import check_loop
@@ -223,3 +224,4 @@ if __name__=="__main__":
     check_m12_mount.verify()
     check_install.verify()
     check_install_boot.verify()
+    check_groups.verify()

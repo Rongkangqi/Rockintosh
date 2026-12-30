@@ -15,8 +15,8 @@ filecheck() {
 }
 if test "$1" != scripted; then
     case "$1" in
-        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
-        install-readback|install-boot)
+        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
+        install-readback|group-tools|install-boot)
             test "$#" = 4
             echo "$3" | grep -Eq '^\./test\.[a-zA-Z0-9]{6}$'
             echo "$4" | grep -Eq '^[a-f0-9]{64}$' ;;
@@ -53,7 +53,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|install-boot|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|install-boot|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -116,13 +116,13 @@ media=no
 scratch=no
 restore=no
 case "$mode" in install-target|install-volume|install-shadow) restore=yes ;; esac
-case "$mode" in roles|role-small|role-store) scratch=yes ;; esac
-case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback) media=yes ;; esac
+case "$mode" in roles|role-small|role-store|role-pair|role-case) scratch=yes ;; esac
+case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools) media=yes ;; esac
 tree=large.adt
 if test "$mode" = install-boot; then
     # The single USB disk is the verified, immutable ASR target. No RAM root.
     set -- -serial "file:$out/serial"
-    filecheck install-readback.sh e22f2b972b0dea130d1adb71c70e5e3f47b695ed0739f3d64e7a7797e23b5d61
+    filecheck install-readback.sh b7f9af113f26455418846bed0a4f456da7f5a6b8ab21fb469672c429c4578bf7
     . ./install-readback.sh
     for f in mapped.adt mapped.args mapped.payload system.tc; do
         filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
@@ -149,7 +149,7 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
     if test "$scratch" = yes; then
         test "$(df -k . | awk 'END {print $4}')" -gt 1572864
         capacity=1073741824
-        if test "$mode" = roles; then
+        if test "$mode" = roles || test "$mode" = role-pair || test "$mode" = role-case; then
             test "$(df -k . | awk 'END {print $4}')" -gt 1835008
             capacity=1610612736
         fi
@@ -168,10 +168,11 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
         set -- "$@" -drive "if=none,format=raw,id=scratch,file=$disk" \
             -device usb-storage,bus=xhci.0,port=1,drive=scratch,serial=A1ROLES
         limit=550
+        case "$mode" in role-pair|role-case) limit=1200 ;; esac
     fi
     if test "$media" = yes; then
-        if test "$mode" = install-readback; then
-            filecheck install-readback.sh e22f2b972b0dea130d1adb71c70e5e3f47b695ed0739f3d64e7a7797e23b5d61
+        if test "$mode" = install-readback || test "$mode" = group-tools; then
+            filecheck install-readback.sh b7f9af113f26455418846bed0a4f456da7f5a6b8ab21fb469672c429c4578bf7
             . ./install-readback.sh
         else
             test -S os.sock
@@ -255,7 +256,20 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
                         target=
                         if grep -q '^A1NX-0-533' "$out/serial"; then target=/dev/disk1; fi
                     fi
-                    if test -n "$target"; then
+                    if test "$mode" = role-pair || test "$mode" = role-case; then
+                        if test "$target" = /dev/disk1; then
+                            # Never attach any non-scratch disk to these role probes.
+                            sysrole=S
+                            datarole=D
+                            if test "$mode" = role-case; then sysrole=s; datarole=d; fi
+                            send_line '/sbin/newfs_apfs -A -v A1System -R '"$sysrole"' /dev/disk1;echo A1SYS-$?-$((53*11))'
+                            await_reply '^A1SYS-[0-9]+-583'
+                            send_line '/sbin/newfs_apfs -A -v A1Data -R '"$datarole"' /dev/disk1;echo A1DATA-$?-$((53*13))'
+                            await_reply '^A1DATA-[0-9]+-689'
+                            send_line 'echo A1DISKS /dev/disk*;echo A1MAP-$((53*17))'
+                            await_reply '^A1MAP-901'
+                        fi
+                    elif test -n "$target"; then
                         send_line '/sbin/newfs_apfs -A -v Recovery -R r '"$target"';echo A1REC-$?-$((31*17))'
                         await_reply '^A1REC-[0-9]+-527'
                         send_line '/sbin/newfs_apfs -A -v VM -R v '"$target"';echo A1VM-$?-$((31*19))'
@@ -365,7 +379,7 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
             send_line 'echo A1END-$((7*127))'
         elif test "$media" = yes; then
             send_line 'echo A1DEV /dev/disk*'
-            if test "$mode" = install-readback; then
+            if test "$mode" = install-readback || test "$mode" = group-tools; then
                 send_line 'test -b /dev/md0 && test -b /dev/disk1s1 && test ! -e /dev/disk2 && /sbin/mount_apfs -o rdonly /dev/disk1s2 /mnt8;echo A1M-$?-$((17*13))'
             else
                 send_line '/sbin/mount_apfs -o rdonly /dev/disk1s1 /mnt8;echo A1M-$?-$((17*13))'
@@ -375,7 +389,19 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
                 send_line '/sbin/mount;cd /mnt8;echo A1CD-$?-$((17*19))'
                 await_reply '^A1CD-[0-9]+-323'
                 if grep -q '^A1CD-0-323' "$out/serial"; then
-                    if test "$mode" = os-tools; then
+                    if test "$mode" = group-tools; then
+                        # Read-only inventory. Always use the genuine release tool from its original path.
+                        send_line 'test ! -e /usr/sbin/diskutil && test -x /mnt8/usr/sbin/diskutil && /usr/bin/stat -f "A1TOOL %z" /mnt8/usr/sbin/diskutil;echo A1PATH-$?-$((59*11))'
+                        await_reply '^A1PATH-[0-9]+-649'
+                        if grep -q '^A1PATH-0-649' "$out/serial" &&
+                           grep -q '^A1TOOL 1143776' "$out/serial" &&
+                           grep -q '^/dev/disk1s2 on /mnt8 (apfs, local, read-only, journaled)' "$out/serial"; then
+                            send_line '/mnt8/usr/sbin/diskutil apfs listVolumeGroups disk1;echo A1GROUP-$?-$((59*13))'
+                            await_reply '^A1GROUP-[0-9]+-767'
+                        fi
+                        send_line '/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs.util -p /dev/disk1s2;r=$?;echo;echo A1PROBE-$r-$((59*17))'
+                        await_reply '^A1PROBE-[0-9]+-1003'
+                    elif test "$mode" = os-tools; then
                         send_line '/usr/bin/cksum usr/bin/uname usr/bin/sw_vers;echo A1CRC-$?-$((17*31))'
                         await_reply '^A1CRC-[0-9]+-527'
                         send_line 'cd /;/usr/sbin/chroot /mnt8 /usr/bin/uname -srm;echo A1X-$?-$((23*31))'
@@ -398,6 +424,11 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
                 fi
                 send_line 'cd /;/sbin/umount /mnt8;echo A1U-$?-$((13*29))'
                 await_reply '^A1U-[0-9]+-377'
+                if test "$mode" = group-tools && grep -q '^A1U-0-377' "$out/serial"; then
+                    # Only the stock verifier, with its default checks, on an unmounted read-only disk.
+                    send_line '/System/Library/Filesystems/apfs.fs/Contents/Resources/apfs_checkseal /dev/rdisk1s2;echo A1SEAL-$?-$((59*19))'
+                    await_reply '^A1SEAL-[0-9]+-1121'
+                fi
             fi
             send_line 'echo A1END-$((7*127))'
         elif test "$mode" = survey; then
@@ -542,7 +573,7 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 if test "$mode" = install-boot; then
     set -- -device loader,file=system.tc,addr=0x62fac000,force-raw=on \
@@ -580,10 +611,15 @@ rm "$out/in" "$out/replies"
 wait "$reader"
 rm "$out/io"
 echo "$rc" >"$out/rc"
+if test "$mode" = role-case || test "$mode" = role-pair; then
+    test -f "$disk" && test ! -L "$disk" || exit 2
+    test "$(stat -c %u:%a:%h:%s "$disk")" = 0:600:1:1610612736
+    sha256sum "$disk" | cut -c1-64 >"$out/disk-sha"
+fi
 if test "$mode" = reader || test "$mode" = writer; then
     dd if="$disk" of="$out/geometry" bs=1 skip=32 count=16 2>/dev/null
 fi
-if test "$mode" = install-readback || test "$mode" = install-boot; then
+if test "$mode" = install-readback || test "$mode" = group-tools || test "$mode" = install-boot; then
     test "$(stat -c %d:%i "$disk")" = "$(cat "$trial/identity")"
     test "$(stat -c %b "$disk")" = "$(cat "$trial/sectors")"
     filecheck "$disk" "$expected"
@@ -604,6 +640,6 @@ elif test "$mode" = writer; then
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac

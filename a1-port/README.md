@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+**[System、Data 角色和卷组实测](GROUPS.md)**　21G115 的 newfs_apfs 用小写 s、d 可创建 System 和 Data，两个卷仍未配对。对已恢复的 eMMC 系统盘做只读检查，Apple 的 apfs_checkseal 确认没有封印。恢复客体运行系统盘 diskutil 时被 AMFI 拒绝。
+
 **[板载 eMMC 恢复、独立读回与根卷启动](SHADOW.md)**　板上的 21G115 恢复客体已把 Macintosh HD 恢复到 eMMC 上的私有虚拟盘。断开安装源后可读回版本和六个程序的大小。以该卷直接启动时，XNU 选中 disk1s2，因根卷认证失败而停止，未进入桌面。
 
 **[从原始 IPSW 挂载系统卷并测试恢复](INSTALL.md)**　板上 21G115 恢复终端可直接打开安装包内的压缩 DMG，读出系统版本。以已挂载的系统卷为源时，asr 通过两项验证并尝试创建目标卷，随后在复制阶段遇到只读错误。两次恢复均未完成，临时盘已清理，尚无可启动桌面。

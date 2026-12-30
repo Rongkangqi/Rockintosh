@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Sourced by run-a64.sh. The ASR run directory and digest are both required.
 case "$mode:$media:$restore" in
-    install-readback:yes:no|install-boot:no:no) ;;
+    install-readback:yes:no|group-tools:yes:no|install-boot:no:no) ;;
     *) exit 2 ;;
 esac
 test ! -e os.sock && test ! -L os.sock && test ! -e export && test ! -L export || exit 2
