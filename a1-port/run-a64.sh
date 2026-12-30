@@ -15,7 +15,7 @@ filecheck() {
 }
 if test "$1" != scripted; then
     case "$1" in
-        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|prep-writer|prep-reader) test "$#" = 2 ;;
+        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|prep-writer|prep-reader) test "$#" = 2 ;;
         reader)
             test "$#" = 4
             echo "$3" | grep -Eq '^[a-f0-9]{64}$'
@@ -49,7 +49,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -108,8 +108,12 @@ filecheck monterey.sha d0615e4366528c7aa10f68dfc787a001d50ef88342750bff4835b7a1e
 for f in ctx.bin large.adt large.args KernelCache.raw recovery.tc paired.so; do
     filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
 done
-if test "$mode" = terminal || test "$mode" = survey; then
-    # Original Apple RAM disk and single-user args. No scratch media.
+media=no
+scratch=no
+case "$mode" in roles|role-small|role-store) scratch=yes ;; esac
+case "$mode" in os-read|base-read|os-tools) media=yes ;; esac
+if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
+    # Original Apple RAM disk and single-user args. Only the role tests create a disk.
     image=restore.img
     args=tty.args
     filecheck "$image" 10e50ead175ee1a5ef68af02f696c00fa09a5cbffff43aabd92ec4fd8d28d426
@@ -122,6 +126,41 @@ if test "$mode" = terminal || test "$mode" = survey; then
         -trace enable=pl011_fifo_rx_put -trace enable=pl011_read_fifo -trace enable=pl011_fifo_rx_full \
         -device virtio-keyboard-pci,id=kbd,bus=pcie.0,addr=2,disable-legacy=on,packed=off
     limit=300
+    if test "$scratch" = yes; then
+        test "$(df -k . | awk 'END {print $4}')" -gt 1572864
+        capacity=1073741824
+        if test "$mode" = roles; then
+            test "$(df -k . | awk 'END {print $4}')" -gt 1835008
+            capacity=1610612736
+        fi
+        disk="$out/roles.raw"
+        test ! -e "$disk" && test ! -L "$disk" || exit 2
+        truncate -s "$capacity" "$disk"
+        test "$(stat -c %u:%h:%a:%b "$disk")" = 0:1:600:0
+        {
+            printf '%s' A1-Rockintosh-ROLES-ONLY-21G115
+            i=0
+            while test "$i" -lt 481; do printf '\n'; i=$((i+1)); done
+        } >"$out/tag"
+        test "$(wc -c <"$out/tag")" -eq 512
+        dd if="$out/tag" of="$disk" bs=512 count=1 conv=notrunc 2>/dev/null
+        test "$(stat -c %s "$disk")" = "$capacity"
+        set -- "$@" -drive "if=none,format=raw,id=scratch,file=$disk" \
+            -device usb-storage,bus=xhci.0,port=1,drive=scratch,serial=A1ROLES
+        limit=550
+    fi
+    if test "$media" = yes; then
+        test -S os.sock
+        test -f export && test ! -L export || exit 2
+        test "$(stat -c %u:%a export)" = 0:600
+        test "$(wc -c < export)" = 32
+        grep -Eq '^[a-f0-9]{32}$' export
+        set -- "$@" -blockdev "driver=nbd,server.type=unix,server.path=$PWD/os.sock,export=$(cat export),node-name=media,read-only=on" \
+            -device usb-storage,bus=xhci.0,port=1,drive=media
+        limit=430
+        # Base System triggers a long container consistency check over USB.
+        if test "$mode" != os-read; then limit=600; fi
+    fi
     (
         while ! grep -q first-user "$out/counts" 2>/dev/null; do sleep 1; done
         printf '\r' >&4
@@ -140,7 +179,67 @@ if test "$mode" = terminal || test "$mode" = survey; then
         await_reply() {
             while ! grep -Eq -e "$1" "$out/serial"; do sleep 1; done
         }
-        if test "$mode" = survey; then
+        if test "$scratch" = yes; then
+            send_line 'test -b /dev/md0 && test ! -e /dev/disk1 && test -c /dev/rdisk0 && test "$(/bin/dd if=/dev/rdisk0 bs=512 count=1)" = A1-Rockintosh-ROLES-ONLY-21G115;echo A1GUARD-$?-$((11*41))'
+            await_reply '^A1GUARD-[0-9]+-451'
+            if grep -q '^A1GUARD-0-451' "$out/serial"; then
+                send_line '/sbin/newfs_apfs -v Preboot -R b /dev/rdisk0;echo A1PRE-$?-$((31*13))'
+                await_reply '^A1PRE-[0-9]+-403'
+                if grep -q '^A1PRE-0-403' "$out/serial"; then
+                    # -A expects the synthesized APFS container. The control
+                    # deliberately passes the original scratch store.
+                    target=/dev/rdisk0
+                    if test "$mode" != role-store; then
+                        send_line 'test -b /dev/disk1 && test -b /dev/disk1s1 && test ! -e /dev/disk2;echo A1NX-$?-$((13*41))'
+                        await_reply '^A1NX-[0-9]+-533'
+                        target=
+                        if grep -q '^A1NX-0-533' "$out/serial"; then target=/dev/disk1; fi
+                    fi
+                    if test -n "$target"; then
+                        send_line '/sbin/newfs_apfs -A -v Recovery -R r '"$target"';echo A1REC-$?-$((31*17))'
+                        await_reply '^A1REC-[0-9]+-527'
+                        send_line '/sbin/newfs_apfs -A -v VM -R v '"$target"';echo A1VM-$?-$((31*19))'
+                        await_reply '^A1VM-[0-9]+-589'
+                    fi
+                    send_line '/sbin/fsck_apfs -n /dev/rdisk0;echo A1CHECK-$?-$((31*23))'
+                    await_reply '^A1CHECK-[0-9]+-713'
+                fi
+            fi
+            send_line 'echo A1END-$((31*29))'
+        elif test "$media" = yes; then
+            send_line 'echo A1DEV /dev/disk*'
+            send_line '/sbin/mount_apfs -o rdonly /dev/disk1s1 /mnt8;echo A1M-$?-$((17*13))'
+            await_reply '^A1M-[0-9]+-221'
+            if grep -q '^A1M-0-221' "$out/serial"; then
+                send_line '/sbin/mount;cd /mnt8;echo A1CD-$?-$((17*19))'
+                await_reply '^A1CD-[0-9]+-323'
+                if grep -q '^A1CD-0-323' "$out/serial"; then
+                    if test "$mode" = os-tools; then
+                        send_line '/usr/bin/cksum usr/bin/uname usr/bin/sw_vers;echo A1CRC-$?-$((17*31))'
+                        await_reply '^A1CRC-[0-9]+-527'
+                        send_line 'cd /;/usr/sbin/chroot /mnt8 /usr/bin/uname -srm;echo A1X-$?-$((23*31))'
+                        await_reply '^A1X-[0-9]+-713'
+                        send_line '/usr/sbin/chroot /mnt8 /usr/bin/sw_vers;echo A1V-$?-$((19*31))'
+                        await_reply '^A1V-[0-9]+-589'
+                    else
+                        send_line '/usr/bin/stat -f "A1STAT %z %N" sbin/launchd usr/lib/dyld usr/libexec/configd;echo A1L-$?-$((23*11))'
+                        await_reply '^A1L-[0-9]+-253'
+                        send_line 'cd System/Library;cat CoreServices/SystemVersion.plist;echo A1PL-$?-$((23*17))'
+                        await_reply '^A1PL-[0-9]+-391'
+                        if test "$mode" = os-read; then
+                            send_line '/usr/bin/stat -f "A1STAT %z %N" CoreServices/{Finder,loginwindow}.app/Contents/MacOS/* PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer;echo A1D-$?-$((19*23))'
+                            await_reply '^A1D-[0-9]+-437'
+                        else
+                            send_line 'echo A1APP /mnt8/Applications/*.app /mnt8/System/Applications/*.app;echo A1B-$((19*17))'
+                            await_reply '^A1B-323'
+                        fi
+                    fi
+                fi
+                send_line 'cd /;/sbin/umount /mnt8;echo A1U-$?-$((13*29))'
+                await_reply '^A1U-[0-9]+-377'
+            fi
+            send_line 'echo A1END-$((7*127))'
+        elif test "$mode" = survey; then
             send_line 'uname -srm;echo A1ENV-$((14*29))'
             await_reply A1ENV-406
             send_line '/usr/sbin/asr help;echo A1ASR-$?-$((24*27))'
@@ -154,7 +253,7 @@ if test "$mode" = terminal || test "$mode" = survey; then
         echo sent >"$out/sent"
     ) &
     sender=$!
-    ulimit -f 16384
+    if test "$scratch" = yes; then ulimit -f 3145728; else ulimit -f 16384; fi
 else
     args=large.args
     image=direct.img
@@ -248,6 +347,8 @@ filter=$!
              grep -q 'org[.]rockintosh[.]reader .*exited due to exit(0)' "$out/serial"; } ||
            { test "$mode" = terminal &&
              grep -q 'A1SUM-419' "$out/serial" && grep -q 'A1OK-55' "$out/serial"; } ||
+           { test "$scratch" = yes && grep -q '^A1END-899' "$out/serial"; } ||
+           { test "$media" = yes && grep -q '^A1END-889' "$out/serial"; } ||
            { test "$mode" = survey && grep -q 'A1END-731' "$out/serial"; }; then
             echo '{"execute":"quit"}' >&3
             break
@@ -272,7 +373,7 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 rc=0
 LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
@@ -289,7 +390,7 @@ LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
     -device loader,file=recovery.tc,addr=0x63000000,force-raw=on \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
     "$@" -qmp stdio -d int <"$out/in" >"$out/replies" 2>"$out/io" || rc=$?
-if test "$mode" = terminal || test "$mode" = survey; then
+if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
     kill "$sender" "$stream" 2>/dev/null || :
     wait "$sender" 2>/dev/null || :
     wait "$stream" 2>/dev/null || :
@@ -316,6 +417,6 @@ elif test "$mode" = writer; then
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac

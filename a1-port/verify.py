@@ -24,6 +24,7 @@ import check_m12_io
 import check_recovery_tools
 import monterey_volumes
 import check_a64
+import check_m12_mount
 import check_local
 import check_wire
 import check_loop
@@ -217,3 +218,4 @@ if __name__=="__main__":
     check_recovery_tools.verify(args.build,args.monterey_inputs)
     monterey_volumes.verify()
     check_a64.verify(args.build)
+    check_m12_mount.verify()

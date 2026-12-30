@@ -1,5 +1,7 @@
 # Rockintosh
 
+**[实机挂载 Monterey 系统卷与 Base System](a1-port/MOUNT.md)**　板上的 macOS 12.6 恢复终端通过虚拟 USB 只读挂载两张发行盘，读到了 Finder、loginwindow 和 WindowServer 的文件信息。另在空白内存盘建成 Preboot、Recovery、VM 三个辅助卷，均通过检查。系统盘两条命令在 chroot 中被拒，尚未完成已认证的系统卷组启动。
+
 **[AArch64 恢复环境和 APFS 持久化](a1-port/A64.md)**　macOS 12.6 恢复工具已在板载 eMMC 的文件虚拟盘中创建、挂载和检查 APFS。重新启动独立客体后，只读挂载并验证了全部 35,839 字节。单用户串口已运行 Bash 和 uname。仍通过板上的 Buildroot 和 QEMU TCG 实现。
 
 百问网 DshanPi A1（RK3576，8 GiB）已连续两次从板载 eMMC 热重启进入 macOS 12.6 恢复用户态。两次均由 Buildroot 启动 QEMU TCG，实测 launchd 启动 restored_external。第三次重启回到原系统。**完整系统盘未通过根卷认证，尚无 macOS 桌面或可刷写系统镜像。**

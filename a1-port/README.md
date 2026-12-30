@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+**[实机挂载 Monterey 系统卷与 Base System](MOUNT.md)**　板上的 macOS 12.6 恢复终端通过虚拟 USB 只读挂载两张发行盘，读到了 Finder、loginwindow 和 WindowServer 的文件信息。另在空白内存盘建成 Preboot、Recovery、VM 三个辅助卷，均通过检查。系统盘两条命令在 chroot 中被拒，尚未完成已认证的系统卷组启动。
+
 **[恢复环境已验证 APFS 跨启动读写和串口命令](A64.md)**　新的 AArch64 机型在板载 eMMC 文件虚拟盘中创建并检查 APFS。第一个客体写入并卸载，第二个客体只读挂载，35,839 字节内容全部匹配。单用户 Bash 执行了两次算术运算和 uname。完整系统卷组与桌面仍未启动。下方记录保留旧机型的对照结果。
 
 [恢复盘命令与虚拟 USB 存储](RECOVERY-TOOLS.md)　板端运行的 macOS 12.6 恢复环境已执行 uname 和 ls。返回 Darwin 21.6.0 arm64，确认虚拟 USB 盘为 disk0。单用户串口试验只观察到输入回显，尚未验证交互终端。
@@ -70,7 +72,7 @@
 
 [GPT、APFS 与虚拟网卡](VOLUME.md)记录了两种逻辑扇区、eMMC 上的只读文件、两种 VirtIO 磁盘及 PCIe 中断测试。两次联合验证均读盘挂载并向网卡接收队列投递了 3 帧隔离测试数据。暂未见客体主动发包。
 
-测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。A53 原生路径停在首次指针认证请求。板上 QEMU 路径分别挂载了空的 HFS+ 测试卷和 Apple 的 APFS 恢复内存盘。尚未启动 macOS 用户空间或桌面，没有可刷机镜像。详见 [XNU 启动与显示](BOOT.md)、[PCIe 与根卷](STORAGE.md)、[恢复盘与板载无线](DEVICES.md)、[屏幕与外设](SCREEN.md)、[恢复盘用户态检查](USERSPACE.md)。下文为独立的基础实验和离线结构检查。
+测试对象为百问网 DshanPi A1，RK3576，8 GiB LPDDR4X，串口 UART0，1500000 8N1。A53 原生路径停在首次指针认证请求。早期板上 QEMU 实验分别挂载了空的 HFS+ 测试卷和 Apple 的 APFS 恢复内存盘。此后 Monterey 恢复用户态已经启动，完整桌面仍未启动，没有可刷机镜像。详见 [XNU 启动与显示](BOOT.md)、[PCIe 与根卷](STORAGE.md)、[恢复盘与板载无线](DEVICES.md)、[屏幕与外设](SCREEN.md)、[恢复盘用户态检查](USERSPACE.md)。下文为独立的基础实验和离线结构检查。
 
 新增[实时时钟、挂载后的服务观察和自编 QEMU](CLOCK.md)及[五个 USB 端口与双网卡联测](IO.md)。客体可以读取 PL031，早期双网卡组的 USB 网卡只收到状态通知。含额外设备的实验到达硬件身份保护条件并退出。
 

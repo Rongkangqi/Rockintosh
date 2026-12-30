@@ -187,6 +187,7 @@ def inventory(path):
     offset, length = segments[b'__PRELINK_INFO']
     xml = data[offset:offset+length]
     items = plistlib.loads(xml[:xml.index(b'</plist>')+8])['_PrelinkInfoDictionary']
+    check_display_matches(items)
     group, = (k['IOKitPersonalities'] for k in items if k.get('CFBundleIdentifier') ==
               'com.apple.driver.AppleVirtIO')
     for name, role in [('Input','kbd'), ('Network','nic'), ('Sound','snd')]:
@@ -196,6 +197,17 @@ def inventory(path):
     for target in ('Keyboard','Mouse'):
         spec = group['AppleVirtIOInput'+target]
         check(spec['IOPropertyMatch']['AppleVirtIOInputType']==target,'input driver match')
+
+
+def check_display_matches(items):
+    """Distinguish ARM kernel personalities from on-disk driver bundles."""
+    entries = [k.get('IOKitPersonalities',{}) for k in items]
+    for key,match in [('AppleParavirtGPUARM','paravirtualizedgraphics,gpu'),
+                      ('ParavirtMapperDevice','paravirtualizedgraphics,iosurface')]:
+        spec, = (entry[key] for entry in entries if key in entry)
+        check(spec.get('IOProviderClass')=='AppleARMIODevice' and
+              spec.get('IONameMatch')==match,'ARM paravirtual graphics match')
+    check(all('AppleBochVGAFB' not in entry for entry in entries),'unexpected Bochs framebuffer')
 
 
 def collect(base):
