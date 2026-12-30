@@ -74,6 +74,9 @@ build/monterey-ctx.elf: virt.S a1vm.h | build
 build/monterey-os.elf: virt.S a1vm.h | build
 	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_CONTEXT -DVIRT_ADT_SIZE=166440 -Wl,-Ttext=0x40200000 -o $@ $<
 
+build/a64-test.elf: a64-test.S | build
+	$(CC) $(FLAGS) -Wl,-Ttext=0x40200000 -o $@ $<
+
 build/context-test.elf: virt.S a1vm.h context-test.S | build
 	$(CC) $(FLAGS) -DVIRT_MONTEREY -DVIRT_CONTEXT -DVIRT_CONTEXT_TEST -Wl,-Ttext=0x40200000 -o $@ $<
 
@@ -127,12 +130,21 @@ build/sound.cpio: sound-init.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/sound/init $<
 	cd build/sound && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >../sound.cpio
 
+build/writer/media-job.h build/reader/media-job.h: a64_jobs.py | build
+	mkdir -p $(@D)
+	python3 -B $< $(notdir $(@D)) >$@.tmp
+	mv $@.tmp $@
+
+build/writer.cpio build/reader.cpio: HFS_FLAGS=-DA1_MEDIA -I$(@:.cpio=)
 build/scratch.cpio: HFS_FLAGS=-DA1_SCRATCH
 build/direct.cpio: HFS_FLAGS=-DA1_SCRATCH -DA1_DIRECT
-build/hfs.cpio build/scratch.cpio build/direct.cpio: hfs-init.c | build
+build/hfs.cpio build/scratch.cpio build/direct.cpio build/writer.cpio build/reader.cpio: hfs-init.c | build
 	mkdir -p $(@:.cpio=)
 	$(CC) $(HFS_FLAGS) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o $(@:.cpio=)/init $<
 	cd $(@:.cpio=) && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >../$(@F)
+
+build/writer.cpio: build/writer/media-job.h
+build/reader.cpio: build/reader/media-job.h
 
 build/loop.cpio: loop-init.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/init $<

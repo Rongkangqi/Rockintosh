@@ -7,6 +7,7 @@ import stat
 import struct
 
 from handoff import check
+from a64_jobs import MEDIA
 from monterey import RAM_BYTES, RAM_SHA
 
 LAUNCH = '/Library/LaunchDaemons/'
@@ -26,7 +27,7 @@ SCRATCH = {'scratch':['/bin/sh','-c',
     '/sbin/fsck_apfs -n /dev/rdisk0 || exit 76; '
     'echo A1SCRATCH-checked']}
 DIRECT = {'scratch':['/bin/bash',*SCRATCH['scratch'][1:]]}
-PLANS = {'inventory':JOBS, 'scratch':SCRATCH, 'direct':DIRECT}
+PLANS = {'inventory':JOBS, 'scratch':SCRATCH, 'direct':DIRECT, **MEDIA}
 
 
 class Catalog:

@@ -73,7 +73,9 @@ int main(void) {
     check(exists("/mnt/sbin/launchd") && exists("/mnt/usr/sbin/asr") &&
           exists("/mnt/usr/local/bin/restored_external") && !exists("/mnt/Library"),"contents");
     check(!mkdir("/mnt/Library",0755) && !mkdir("/mnt/Library/LaunchDaemons",0755),"jobs");
-#ifdef A1_SCRATCH
+#if defined(A1_MEDIA)
+#include "media-job.h"
+#elif defined(A1_SCRATCH)
 #ifdef A1_DIRECT
     job("scratch","<string>/bin/bash</string><string>-c</string><string>"
 #else

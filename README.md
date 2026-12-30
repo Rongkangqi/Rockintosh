@@ -1,9 +1,12 @@
 # Rockintosh
 
+**[AArch64 恢复环境和 APFS 持久化](a1-port/A64.md)**　macOS 12.6 恢复工具已在板载 eMMC 的文件虚拟盘中创建、挂载和检查 APFS。重新启动独立客体后，只读挂载并验证了全部 35,839 字节。单用户串口已运行 Bash 和 uname。仍通过板上的 Buildroot 和 QEMU TCG 实现。
+
 百问网 DshanPi A1（RK3576，8 GiB）已连续两次从板载 eMMC 热重启进入 macOS 12.6 恢复用户态。两次均由 Buildroot 启动 QEMU TCG，实测 launchd 启动 restored_external。第三次重启回到原系统。**完整系统盘未通过根卷认证，尚无 macOS 桌面或可刷写系统镜像。**
 
 | 路径 | 实机进度 |
 |---|---|
+| [APFS 跨客体读写与串口](a1-port/A64.md) | eMMC 虚拟盘写入侧 91 次写操作，读取侧 78 次读操作、零写入，整盘摘要不变。单用户串口 57 字节全部被客体读取 |
 | [恢复盘命令与 USB 存储](a1-port/RECOVERY-TOOLS.md) | uname 返回 Darwin 21.6.0 arm64。ls 列出 md0 和虚拟 USB 盘 disk0，空盘对照组 7 次读取、零写入。单用户串口尚未验证命令执行 |
 | [Monterey 外设联合测试](a1-port/MONTEREY-IO.md) | 未接声卡的一轮，VirtIO 键盘和鼠标各完成 18 条记录。声卡、USB 控制器和网卡共存时仍有输入缺失，未验证桌面或实际音频播放 |
 | [本机恢复启动与回退](a1-port/MONTEREY-LOCAL.md) | 同一批启动文件，两次热重启，分别呈现 26 帧和 22 帧恢复日志。虚拟 USB 键盘和指针只开启控制端点 |
