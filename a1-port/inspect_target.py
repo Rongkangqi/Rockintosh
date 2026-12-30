@@ -30,7 +30,21 @@ trial='''+trial+r'''
 test -d "$trial" && test ! -L "$trial" || exit 2
 test "$(stat -c %u:%a "$trial")" = 0:700
 test "$(cat "$trial/medium")" = "179:8 ext4 25769803776 direct"
-test "$(cat "$trial/rc")" = 0
+case "$(cat "$trial/rc")" in
+    0) ;;
+    124)
+        # This run outlived its original 12 h supervisor. Require independent
+        # Linux child wait status and terminal evidence, never infer success from 124.
+        test "$(cat "$trial/extra/clock")" = bounded
+        test "$(cat "$trial/extra/wait")" = 0
+        test ! -e "$trial/extra/reason"
+        test ! -e "$trial/stop"
+        grep -q '^A1END-889' "$trial/serial"
+        grep -q '^A1CHECK-0-1333' "$trial/serial"
+        grep -q '^A1UH-0-2419' "$trial/serial"
+        ;;
+    *) exit 2 ;;
+esac
 test -f install-stage && test ! -L install-stage || exit 2
 dest=$(cat install-stage)
 echo "$dest" | grep -Eq '^/userdata/\.a1-install\.[a-zA-Z0-9]{6}$'
@@ -79,7 +93,11 @@ def report(reader):
         item = dict(slot=int(ob.apfs_fs_index),role=role,group=any(ob.apfs_volume_group_id),
                     snapshots=int(ob.apfs_num_snapshots),sealed=bool(int(ob.apfs_incompatible_features)&0x20),
                     scratch=volume.name=='A1Target')
-        if role==1:
+        item['objects'] = [int(ob.apfs_num_files),int(ob.apfs_num_directories),
+                           int(ob.apfs_num_symlinks),int(ob.apfs_num_other_fsobjects)]
+        item['allocated_blocks'] = int(ob.apfs_fs_alloc_count)
+        if role==1 or volume.name=='Macintosh HD':
+            item['system_name'] = volume.name=='Macintosh HD'
             sizes = []
             for name in ('sbin/launchd','usr/lib/dyld','System/Library/CoreServices/Finder.app/Contents/MacOS/Finder'):
                 try:

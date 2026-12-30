@@ -148,7 +148,9 @@ if __name__=='__main__':
     p.add_argument('--transport',type=int,required=True)
     p.add_argument('--stage',required=True)
     p.add_argument('--ipsw',type=Path,required=True)
+    p.add_argument('--long-restore',action='store_true',
+                   help='keep the source available during a long target-only fsck')
     args = p.parse_args()
     check(args.ipsw.is_file() and not args.ipsw.is_symlink(),'private IPSW required')
     with args.ipsw.open('rb') as src:
-        expose(args,prepare(src),BYTES,idle_timeout=900)
+        expose(args,prepare(src),BYTES,idle_timeout=129900 if args.long_restore else 900)

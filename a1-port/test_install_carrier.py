@@ -272,5 +272,147 @@ class InstallationEvidence(TestCase):
         self.reject()
 
 
+    def test_shadow_device_alias(self):
+        self.rows[3]['buffer'] = self.rows[3]['source']
+        self.reject()
+
+    def test_shadow_wrong_filesystem(self):
+        self.rows[3]['new_hfs'] = False
+        self.reject()
+
+    def test_shadow_wrong_mount(self):
+        self.rows[3]['mounted'] = False
+        self.reject()
+
+    def test_shadow_precondition(self):
+        self.rows[3]['sequence'].remove('A1VIEW-0-799')
+        self.reject()
+
+    def test_shadow_missing_file(self):
+        self.rows[3]['shadow'][1] = 0
+        self.reject()
+
+    def test_shadow_unmount(self):
+        self.rows[3]['sequence'].remove('A1UB-0-1081')
+        self.reject()
+
+    def test_offline_volume(self):
+        self.rows[3]['inventory']['volumes'][0]['role'] = 8
+        self.reject()
+
+    def test_changed_target(self):
+        self.rows[3]['inventory']['unchanged'] = False
+        self.reject()
+
+    def test_foreign_field(self):
+        self.rows[3]['inventory']['uuid'] = 'unexpected'
+        self.reject()
+
+    def test_extra_volume(self):
+        self.rows[3]['inventory']['volumes'].append({})
+        self.reject()
+
+    def test_false_disconnect(self):
+        self.rows[3]['nbd'][3] = 1
+        self.reject()
+
+    def test_unexplained_supervisor_status(self):
+        self.rows[3].pop('child_wait')
+        self.reject()
+
+    def test_nonzero_child(self):
+        self.rows[3]['child_wait'] = 1
+        self.reject()
+
+    def test_failed_asr(self):
+        self.rows[3]['asr'] = 1
+        self.rows[3]['sequence'][11] = 'A1ASR-1-989'
+        self.reject()
+
+    def test_unchecked_snapshot(self):
+        self.rows[3]['snapshot_checked'] = False
+        self.reject()
+
+    def test_invalid_fsck_devices(self):
+        self.rows[3]['verified_devices'][1] = '3s1'
+        self.reject()
+
+    def test_unexpected_group(self):
+        self.rows[3]['inventory']['volumes'][1]['group'] = True
+        self.reject()
+
+    def test_fake_seal(self):
+        self.rows[3]['inventory']['volumes'][1]['sealed'] = True
+        self.reject()
+
+    def test_missing_files(self):
+        self.rows[3]['inventory']['volumes'][1]['objects'][0] -= 1
+        self.reject()
+
+    def test_unknown_metadata(self):
+        self.rows[3]['inventory']['volumes'][1]['extra'] = 'unknown'
+        self.reject()
+
+    def test_readback_writes(self):
+        self.rows[4]['wr'] = 1
+        self.reject()
+
+    def test_readback_uses_original(self):
+        self.rows[4]['nbd'] = [1,512,0,1]
+        self.reject()
+
+    def test_readback_changed(self):
+        self.rows[4]['same_disk'] = False
+        self.reject()
+
+    def test_readback_desktop(self):
+        self.rows[4]['sizes'][-1] -= 1
+        self.reject()
+
+    def test_readback_mount(self):
+        self.rows[4]['sequence'].remove('A1M-0-221')
+        self.reject()
+
+
+class BootEvidence(TestCase):
+    def setUp(self):
+        import check_install_boot as b
+        self.row = json.loads(b.LOG.read_text(encoding='ascii'))
+        self.validate = b.validate
+        self.validate(self.row)
+
+    def test_read_only_probe(self):
+        self.row['wr'] = 1
+        with self.assertRaises(ValueError):
+            self.validate(self.row)
+
+    def test_wrong_root(self):
+        for root in ('md0','disk1s1','-'):
+            self.row['root'] = root
+            with self.assertRaises(ValueError):
+                self.validate(self.row)
+
+    def test_unobserved_events(self):
+        self.row['events'].pop()
+        with self.assertRaises(ValueError):
+            self.validate(self.row)
+
+    def test_launch_claim(self):
+        self.row['launchd'] += 1
+        with self.assertRaises(ValueError):
+            self.validate(self.row)
+
+    def test_changed_before_shutdown(self):
+        self.row['same_disk'] = False
+        with self.assertRaises(ValueError):
+            self.validate(self.row)
+
+    def test_unknown_arguments(self):
+        from install_args import select
+        for wrong in (bytes(4096),b'',bytes(108)+b'-v serial=3 rd=disk1s1\0'+bytes(3965)):
+            with self.assertRaises(ValueError):
+                select(wrong)
+
+
 if __name__=='__main__':
     main()

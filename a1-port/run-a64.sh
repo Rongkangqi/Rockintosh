@@ -16,6 +16,10 @@ filecheck() {
 if test "$1" != scripted; then
     case "$1" in
         old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
+        install-readback|install-boot)
+            test "$#" = 4
+            echo "$3" | grep -Eq '^\./test\.[a-zA-Z0-9]{6}$'
+            echo "$4" | grep -Eq '^[a-f0-9]{64}$' ;;
         reader)
             test "$#" = 4
             echo "$3" | grep -Eq '^[a-f0-9]{64}$'
@@ -49,7 +53,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|install-boot|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -113,9 +117,23 @@ scratch=no
 restore=no
 case "$mode" in install-target|install-volume|install-shadow) restore=yes ;; esac
 case "$mode" in roles|role-small|role-store) scratch=yes ;; esac
-case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow) media=yes ;; esac
-if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
-    # Original Apple RAM disk and single-user args. Only the role tests create a disk.
+case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback) media=yes ;; esac
+tree=large.adt
+if test "$mode" = install-boot; then
+    # The single USB disk is the verified, immutable ASR target. No RAM root.
+    set -- -serial "file:$out/serial"
+    filecheck install-readback.sh e22f2b972b0dea130d1adb71c70e5e3f47b695ed0739f3d64e7a7797e23b5d61
+    . ./install-readback.sh
+    for f in mapped.adt mapped.args mapped.payload system.tc; do
+        filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
+    done
+    tree=mapped.adt
+    args=restored.args
+    filecheck "$args" ac7c35cfe6c1263a69cd35d58c01c8542af65852cc374e0c84cdf510b92fd7eb
+    limit=1800
+    ulimit -f 16384
+elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
+    # Original Apple RAM disk and single-user args. Some trials add separately guarded disks.
     image=restore.img
     args=tty.args
     filecheck "$image" 10e50ead175ee1a5ef68af02f696c00fa09a5cbffff43aabd92ec4fd8d28d426
@@ -152,16 +170,21 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
         limit=550
     fi
     if test "$media" = yes; then
-        test -S os.sock
-        test -f export && test ! -L export || exit 2
-        test "$(stat -c %u:%a export)" = 0:600
-        test "$(wc -c < export)" = 32
-        grep -Eq '^[a-f0-9]{32}$' export
-        set -- "$@" -blockdev "driver=nbd,server.type=unix,server.path=$PWD/os.sock,export=$(cat export),node-name=media,read-only=on" \
-            -device usb-storage,bus=xhci.0,port=1,drive=media
-        limit=430
-        # Base System triggers a long container consistency check over USB.
-        if test "$mode" != os-read; then limit=600; fi
+        if test "$mode" = install-readback; then
+            filecheck install-readback.sh e22f2b972b0dea130d1adb71c70e5e3f47b695ed0739f3d64e7a7797e23b5d61
+            . ./install-readback.sh
+        else
+            test -S os.sock
+            test -f export && test ! -L export || exit 2
+            test "$(stat -c %u:%a export)" = 0:600
+            test "$(wc -c < export)" = 32
+            grep -Eq '^[a-f0-9]{32}$' export
+            set -- "$@" -blockdev "driver=nbd,server.type=unix,server.path=$PWD/os.sock,export=$(cat export),node-name=media,read-only=on" \
+                -device usb-storage,bus=xhci.0,port=1,drive=media
+            limit=430
+            # Base System triggers a long container consistency check over USB.
+            if test "$mode" != os-read; then limit=600; fi
+        fi
         if test "$restore" = yes; then
             # One new sparse file. Never expose a physical disk to ASR.
             test "$(stat -c %u:%a:%F /userdata)" = 0:755:directory
@@ -195,6 +218,7 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
                 . ./install-shadow.sh
             fi
             limit=43200
+            if test "$mode" = install-shadow; then limit=129600; fi
         fi
     fi
     (
@@ -341,7 +365,11 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
             send_line 'echo A1END-$((7*127))'
         elif test "$media" = yes; then
             send_line 'echo A1DEV /dev/disk*'
-            send_line '/sbin/mount_apfs -o rdonly /dev/disk1s1 /mnt8;echo A1M-$?-$((17*13))'
+            if test "$mode" = install-readback; then
+                send_line 'test -b /dev/md0 && test -b /dev/disk1s1 && test ! -e /dev/disk2 && /sbin/mount_apfs -o rdonly /dev/disk1s2 /mnt8;echo A1M-$?-$((17*13))'
+            else
+                send_line '/sbin/mount_apfs -o rdonly /dev/disk1s1 /mnt8;echo A1M-$?-$((17*13))'
+            fi
             await_reply '^A1M-[0-9]+-221'
             if grep -q '^A1M-0-221' "$out/serial"; then
                 send_line '/sbin/mount;cd /mnt8;echo A1CD-$?-$((17*19))'
@@ -359,7 +387,7 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
                         await_reply '^A1L-[0-9]+-253'
                         send_line 'cd System/Library;cat CoreServices/SystemVersion.plist;echo A1PL-$?-$((23*17))'
                         await_reply '^A1PL-[0-9]+-391'
-                        if test "$mode" = os-read; then
+                        if test "$mode" = os-read || test "$mode" = install-readback; then
                             send_line '/usr/bin/stat -f "A1STAT %z %N" CoreServices/{Finder,loginwindow}.app/Contents/MacOS/* PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer;echo A1D-$?-$((19*23))'
                             await_reply '^A1D-[0-9]+-437'
                         else
@@ -476,6 +504,11 @@ filter=$!
 (
     echo '{"execute":"qmp_capabilities"}' >&3
     while sleep 5; do
+        if test "$mode" = install-boot && grep -q 'panic(cpu' "$out/serial"; then
+            sleep 10
+            echo '{"execute":"quit"}' >&3
+            break
+        fi
         # Stop only on a final guest response or operator request for a stalled disposable trial.
         if { test "$restore" = yes && test -f "$out/stop"; } ||
            { test "$mode" = reader &&
@@ -509,8 +542,15 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
+if test "$mode" = install-boot; then
+    set -- -device loader,file=system.tc,addr=0x62fac000,force-raw=on \
+        -device loader,file=mapped.payload,addr=0x68044000,force-raw=on "$@"
+else
+    set -- -device "loader,file=$image,addr=0x68400000,force-raw=on" \
+        -device loader,file=recovery.tc,addr=0x63000000,force-raw=on "$@"
+fi
 rc=0
 LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
     -machine "virt,virtualization=on,gic-version=3,highmem=off,msi=gicv2m" \
@@ -518,12 +558,11 @@ LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
     -accel tcg,thread=single -m 2816M -smp 1 -nodefaults -nographic -no-reboot -nic none -monitor none \
     -device "loader,file=ctx.bin,addr=0x40200000,cpu-num=0,force-raw=on" \
     -device loader,file=KernelCache.raw,addr=0x63004000,force-raw=on \
-    -device "loader,file=large.adt,addr=0x68000000,force-raw=on" \
+    -device "loader,file=$tree,addr=0x68000000,force-raw=on" \
     -device "loader,file=$args,addr=0x68040000,force-raw=on" \
     -rtc "base=$utc,clock=vm" \
     -trace enable=pl031_read -trace enable=scsi_disk_dma_command_READ -trace enable=scsi_disk_dma_command_WRITE \
-    -plugin ./paired.so -device "loader,file=$image,addr=0x68400000,force-raw=on" \
-    -device loader,file=recovery.tc,addr=0x63000000,force-raw=on \
+    -plugin ./paired.so \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
     "$@" -qmp stdio -d int <"$out/in" >"$out/replies" 2>"$out/io" || rc=$?
 if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
@@ -544,7 +583,12 @@ echo "$rc" >"$out/rc"
 if test "$mode" = reader || test "$mode" = writer; then
     dd if="$disk" of="$out/geometry" bs=1 skip=32 count=16 2>/dev/null
 fi
-if test "$mode" = reader; then
+if test "$mode" = install-readback || test "$mode" = install-boot; then
+    test "$(stat -c %d:%i "$disk")" = "$(cat "$trial/identity")"
+    test "$(stat -c %b "$disk")" = "$(cat "$trial/sectors")"
+    filecheck "$disk" "$expected"
+    echo identical >"$out/checked"
+elif test "$mode" = reader; then
     filecheck "$disk" "$(cat active/disk)"
     echo identical >"$out/checked"
 elif test "$restore" = yes; then
@@ -560,6 +604,6 @@ elif test "$mode" = writer; then
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac
