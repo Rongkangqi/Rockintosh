@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[恢复盘命令与虚拟 USB 存储](RECOVERY-TOOLS.md)　板端运行的 macOS 12.6 恢复环境已执行 uname 和 ls。返回 Darwin 21.6.0 arm64，确认虚拟 USB 盘为 disk0。单用户串口试验只观察到输入回显，尚未验证交互终端。
+
 [恢复用户态与 VirtIO 设备](MONTEREY-IO.md)　六轮合成操作中，键盘、鼠标曾各完成 18 条队列记录。联合声卡的配置中仍有输入丢失。网卡握手、声卡控制请求、实际网络收发与声音播放分别记录。
 
 **[从 eMMC 两次启动恢复用户态](MONTEREY-LOCAL.md)**　板上 Buildroot 通过 QEMU TCG 启动 21G115。两次均到达 launchd 和 restored_external，分别观察到 9,566 和 11,130 次来自 EL0 的系统调用。第三次回到原 Buildroot。完整系统盘和桌面尚未启动。

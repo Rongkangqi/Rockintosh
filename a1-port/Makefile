@@ -127,6 +127,13 @@ build/sound.cpio: sound-init.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/sound/init $<
 	cd build/sound && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >../sound.cpio
 
+build/scratch.cpio: HFS_FLAGS=-DA1_SCRATCH
+build/direct.cpio: HFS_FLAGS=-DA1_SCRATCH -DA1_DIRECT
+build/hfs.cpio build/scratch.cpio build/direct.cpio: hfs-init.c | build
+	mkdir -p $(@:.cpio=)
+	$(CC) $(HFS_FLAGS) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o $(@:.cpio=)/init $<
+	cd $(@:.cpio=) && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >../$(@F)
+
 build/loop.cpio: loop-init.c | build
 	$(CC) -O2 -Wall -Wextra -Werror -static -Wl,--build-id=none -s -o build/init $<
 	cd build && chmod 755 init && touch -d @0 init && printf 'init\n' | cpio --quiet -o -H newc --reproducible --owner=0:0 >loop.cpio

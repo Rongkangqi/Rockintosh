@@ -4,6 +4,7 @@
 
 | 路径 | 实机进度 |
 |---|---|
+| [恢复盘命令与 USB 存储](a1-port/RECOVERY-TOOLS.md) | uname 返回 Darwin 21.6.0 arm64。ls 列出 md0 和虚拟 USB 盘 disk0，空盘对照组 7 次读取、零写入。单用户串口尚未验证命令执行 |
 | [Monterey 外设联合测试](a1-port/MONTEREY-IO.md) | 未接声卡的一轮，VirtIO 键盘和鼠标各完成 18 条记录。声卡、USB 控制器和网卡共存时仍有输入缺失，未验证桌面或实际音频播放 |
 | [本机恢复启动与回退](a1-port/MONTEREY-LOCAL.md) | 同一批启动文件，两次热重启，分别呈现 26 帧和 22 帧恢复日志。虚拟 USB 键盘和指针只开启控制端点 |
 | [恢复用户态与板载屏](a1-port/MONTEREY.md#补充实测) | 第三次运行在 EL0 出现后接入 DSI-1，25 帧全部呈现。该轮 5,585 次用户态 SVC。另测 BaseSystem，根快照认证失败 |

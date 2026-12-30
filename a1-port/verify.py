@@ -21,6 +21,7 @@ import check_ecm
 import check_monterey
 import check_monterey_local
 import check_m12_io
+import check_recovery_tools
 import monterey_volumes
 import check_local
 import check_wire
@@ -212,4 +213,5 @@ if __name__=="__main__":
     check_monterey.verify(args.build,args.monterey_inputs)
     check_monterey_local.verify(args.build)
     check_m12_io.verify(args.monterey_inputs)
+    check_recovery_tools.verify(args.build,args.monterey_inputs)
     monterey_volumes.verify()
