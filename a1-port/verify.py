@@ -19,6 +19,7 @@ import check_network
 import check_arp
 import check_ecm
 import check_monterey
+import check_monterey_local
 import check_local
 import check_wire
 import check_loop
@@ -207,3 +208,4 @@ if __name__=="__main__":
     check_arp.verify(args.build,args.inputs)
     check_ecm.verify()
     check_monterey.verify(args.build,args.monterey_inputs)
+    check_monterey_local.verify(args.build)

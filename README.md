@@ -1,9 +1,10 @@
 # Rockintosh
 
-百问网 DshanPi A1（RK3576，8 GiB）已在板载 Buildroot 上用 QEMU TCG 三次启动 macOS 12.6 的恢复用户态，实测 launchd 启动 restored_external。**完整系统盘未通过根卷认证，尚无 macOS 桌面或可刷写系统镜像。**
+百问网 DshanPi A1（RK3576，8 GiB）已连续两次从板载 eMMC 热重启进入 macOS 12.6 恢复用户态。两次均由 Buildroot 启动 QEMU TCG，实测 launchd 启动 restored_external。第三次重启回到原系统。**完整系统盘未通过根卷认证，尚无 macOS 桌面或可刷写系统镜像。**
 
 | 路径 | 实机进度 |
 |---|---|
+| [本机恢复启动与回退](a1-port/MONTEREY-LOCAL.md) | 同一批启动文件，两次热重启，分别呈现 26 帧和 22 帧恢复日志。虚拟 USB 键盘和指针只开启控制端点 |
 | [恢复用户态与板载屏](a1-port/MONTEREY.md#补充实测) | 第三次运行在 EL0 出现后接入 DSI-1，25 帧全部呈现。该轮 5,585 次用户态 SVC。另测 BaseSystem，根快照认证失败 |
 | [Monterey 用户态与系统卷](a1-port/MONTEREY.md) | 1 GiB 和 2 GiB 客体分别观测到 11,815 和 12,634 次用户态 SVC。2 GiB 组通过临时盘创建检查点并开始执行 enable_usb。完整系统卷四次被选中，均未通过认证 |
 | [USB 以太网与键鼠并发](a1-port/ECM.md) | 只接虚拟 USB 网卡时，XNU 经板载 eth0 完成两轮各 320 次 IPv4 回显。其中一轮在收发期间分发 5 个合成键鼠动作。磁盘启动仍未实现网卡收发 |

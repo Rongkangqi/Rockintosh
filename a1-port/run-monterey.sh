@@ -4,7 +4,7 @@
 set -eu
 umask 077
 ulimit -c 0
-if test "$1" != panel && test "$1" != scripted; then ulimit -f 16384; fi
+if test "$1" != panel && test "$1" != panel-local && test "$1" != panel-usb && test "$1" != scripted; then ulimit -f 16384; fi
 test "$(id -u)" = 0 && test "$(stat -c %u:%a .)" = 0:700 || exit 2
 test "$(stat -f -c %T .)" = tmpfs
 test "$(pwd -P)" = "$PWD"
@@ -15,7 +15,7 @@ filecheck() {
 }
 if test "$1" != scripted; then
     test "$#" = 2
-    case "$1" in empty|ram|ram-observe|usb|system|vm-ram|vm-system|ctx-ram|ctx-system|recovery|os|volume|object|large|panel|base|mapped|context-check) ;; *) exit 2;; esac
+    case "$1" in empty|ram|ram-observe|usb|system|vm-ram|vm-system|ctx-ram|ctx-system|recovery|os|volume|object|large|panel|panel-local|panel-usb|base|mapped|context-check) ;; *) exit 2;; esac
     echo "$2" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$'
     filecheck ../offline.elf f7b5d811428317278b4c25b0dbcfef7226db3749ea97ca04fbc5559e2134e4dc
     filecheck ../usb-run/SHA256SUMS 0681cfecb76a9c236b256b97c98fc82a4905e58b2bea44e61f88c9c36affcaf8
@@ -36,6 +36,12 @@ test "$(awk 'NR>2{print $1}' /proc/net/dev)" = lo:
 test "$(awk '$1=="NoNewPrivs:" {print $2}' /proc/$$/status)" = 1
 mode=$(cat active/mode)
 utc=$(cat active/time)
+devices=0
+panel_limit=109
+case "$mode" in
+    panel-local) mode=panel; panel_limit=150 ;;
+    panel-usb) devices=1; mode=panel; panel_limit=190 ;;
+esac
 vm=0
 memory=1792M
 case "$mode" in
@@ -47,7 +53,7 @@ case "$mode" in
     context-check) seconds=12; tree=none; args=none; vm=2;;
     volume|object) seconds=280; tree=$mode; args=volume; vm=2;;
     base|mapped) seconds=215; tree=$mode; args=$mode; vm=2; memory=2816M;;
-    panel) seconds=109; tree=large; args=large; vm=2; memory=2816M;;
+    panel) seconds=$panel_limit; tree=large; args=large; vm=2; memory=2816M;;
     large) seconds=220; tree=large; args=large; vm=2; memory=2816M;;
     recovery) seconds=200; tree=recovery; args=vm-ram; vm=2;;
     os) seconds=280; tree=system; args=vm; vm=2;;
@@ -127,6 +133,10 @@ case "$mode" in
         verify paired.so
         set -- "$@" -plugin ./paired.so;;
 esac
+if test "$devices" = 1; then
+    set -- "$@" -device usb-kbd,id=k1,bus=xhci.0,port=2 -device usb-tablet,id=t1,bus=xhci.0,port=3 \
+        -trace enable=usb_xhci_slot_address -trace enable=usb_xhci_ep_enable -trace enable=usb_xhci_slot_disable -trace enable=usb_xhci_ep_disable
+fi
 out=$(mktemp -d ./test.XXXXXX)
 echo "$out"
 export HOME="$PWD/$out" TMPDIR="$PWD/$out"
@@ -166,7 +176,14 @@ awk '/^A1PAIR /{print;fflush()}
 /^pl031_read /{clock++}
 /^scsi_disk_dma_command_READ /{rd++;bytes+=512*($NF+0)}
 /^scsi_disk_dma_command_WRITE /{wr++}
-END {print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+/^usb_xhci_(slot_address|slot_disable|ep_enable|ep_disable) /{print;fflush()}
+/^usb_xhci_slot_address /{port[$3+0]=$5+0;delete live[$3+0]}
+/^usb_xhci_slot_disable /{delete port[$3+0];delete live[$3+0]}
+/^usb_xhci_ep_enable / && $5+0==3 {live[$3+0]=1}
+/^usb_xhci_ep_disable / && $5+0==3 {delete live[$3+0]}
+END {for (i in port) {slots++; if (live[i]) ready[port[i]]=1}
+     print "slots",slots+0,"keyboard",ready[2]+0,"tablet",ready[3]+0
+     print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 rc=0
 LD_LIBRARY_PATH=../usb-run timeout -k 3 "$seconds" "$exe" \

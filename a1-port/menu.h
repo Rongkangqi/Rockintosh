@@ -146,6 +146,9 @@ int main(int argc,char **argv) {
     setbuf(stdout,NULL);
     interactive=!strcmp(argv[1],"choose");
 #ifdef A1_CYCLE
+#ifdef A1_MONTEREY_MENU
+    if (!strcmp(argv[1],"restore")) auto_action=0;
+#endif
     if (!strcmp(argv[1],"selftest")) auto_action=1;
     if (!strcmp(argv[1],"fallback")) auto_action=2;
     if (auto_action>=0) { interactive=1; choice=auto_action; }
