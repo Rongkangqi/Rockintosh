@@ -1,5 +1,18 @@
 # DshanPi A1 上的 macOS 12.6 恢复用户态
 
+## 两个系统镜像的卷组清点
+
+用 [monterey_volumes.py](monterey_volumes.py) 对两个已核对过散列的 GPT 做了只读清点。程序检查 GPT、APFS 容器与相应检查点、容器对象映射和卷超级块。只支持这两份 21G115 镜像的单叶映射，未遍历文件内容。使用 `python3 -B monterey_volumes.py "$private"` 检查同一目录中的 os.raw 和 base.raw，预期为[脱敏的卷头记录](monterey-volumes.log)。
+
+| 镜像 | 4096 字节块数 | 登记卷数 | 卷角色 | 卷组字段 | 快照计数 |
+|---|---:|---:|---|---|---:|
+| os.raw | 3908608 | 1 | System | 全零 | 0 |
+| base.raw | 461824 | 1 | System | 全零 | 0 |
+
+字段含义见 [Apple File System Reference 的容器](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf#page=27)及[卷结构定义](https://developer.apple.com/support/downloads/Apple-File-System-Reference.pdf#page=52)。两份镜像各自的容器里都没有独立的 Data 或 Preboot 卷，与此前系统盘启动时报告没有卷组的结果一致。这里读取的是卷头声明，未检查已安装系统的内容或启动有效性。不能把空盘上创建文件系统当作已完成系统安装。[Pectin 的制盘流程](https://github.com/Cosmo/pectin/blob/main/tools/prepare/README.md)在 Apple Silicon Mac 上准备系统卷组和独立的 iBoot 容器，板型、系统版本与此处不同。
+
+## 启动结果
+
 **三次新建的虚拟机都实际运行到 Apple 的 launchd 和 restored_external。** 这是 DshanPi A1 上的单核 QEMU TCG 实验，物理宿主仍是 Buildroot。板子没有重启，没有刷写分区。完整系统卷还没有通过根卷认证，未进入登录界面或桌面。
 
 ## 补充实测
