@@ -1,5 +1,7 @@
 # 在板上直接读取 Monterey 安装包中的原始 DMG
 
+后续独立试验采用 [hdik 的临时写入层](SHADOW.md)，保留以下三轮作为对照。
+
 DshanPi A1 上的 Buildroot 使用 AArch64 QEMU TCG 运行 21G115 原始恢复盘。恢复客体通过虚拟 USB 看到一个只读 HFS+ 卷，其中只有一个常规文件 System.dmg。客体用 hdik 打开该 DMG，再用自身的 APFS 驱动挂载其中的 Macintosh HD。从内层系统卷读到 macOS 12.6 与 21G115，随后卸载并弹出。asr info 可以列出源卷和两个分区的校验信息。
 
 [只读文件映射](install_carrier.py) · [板端启动](run-a64.sh) · [脱敏计数](install.log) · [检查程序](check_install.py) · [测试](test_install_carrier.py)

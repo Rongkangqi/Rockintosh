@@ -147,7 +147,38 @@ def validate(raw):
     return rows
 
 
+
+SAMPLE = re.compile(r'target_KiB=(\d+) overlay_disk_KiB=(\d+) free_KiB=(\d+) reads=(\d+) writes=(\d+)')
+
+
+def shadow_progress(raw):
+    """Check this four-point sample only. It contains no completion evidence."""
+    rows = []
+    for line in raw.splitlines():
+        match = SAMPLE.fullmatch(line)
+        check(match,'unexpected monitor output')
+        target,cow,free,reads,writes = map(int,match.groups())
+        check(0<target<=(24<<20) and 0<cow<=(512<<10) and free>0,'disk counters')
+        check(reads>0 and writes>0,'SCSI totals')
+        if rows:
+            check(reads>=rows[-1][3] and writes>=rows[-1][4],'reversed SCSI totals')
+        rows.append((target,cow,free,reads,writes))
+    check(len(rows)==4 and all(rows[0][i]<rows[-1][i] for i in (0,1,3,4)),'no observed growth')
+    return rows
+
+
+def verify_shadow():
+    root = LOG.parent
+    rows = shadow_progress((root/'shadow-progress.log').read_text(encoding='ascii'))
+    print('ASR allocation sample (KiB)',rows[0][:2],rows[-1][:2])
+    from hashlib import sha256
+    name = 'install-shadow.sh'
+    binding = 'filecheck '+name+' '+sha256((root/name).read_bytes()).hexdigest()
+    check(binding in (root/'run-a64.sh').read_text(encoding='ascii'),'shadow helper binding')
+
+
 def verify():
+    verify_shadow()
     rows = validate(LOG.read_text(encoding='ascii'))
     print('Monterey installation media',[(r['mode'],r['rd'],r['wr']) for r in rows])
 

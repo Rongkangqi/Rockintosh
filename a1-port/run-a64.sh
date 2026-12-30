@@ -15,7 +15,7 @@ filecheck() {
 }
 if test "$1" != scripted; then
     case "$1" in
-        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|prep-writer|prep-reader) test "$#" = 2 ;;
+        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
         reader)
             test "$#" = 4
             echo "$3" | grep -Eq '^[a-f0-9]{64}$'
@@ -49,7 +49,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -111,9 +111,9 @@ done
 media=no
 scratch=no
 restore=no
-case "$mode" in install-target|install-volume) restore=yes ;; esac
+case "$mode" in install-target|install-volume|install-shadow) restore=yes ;; esac
 case "$mode" in roles|role-small|role-store) scratch=yes ;; esac
-case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume) media=yes ;; esac
+case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow) media=yes ;; esac
 if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
     # Original Apple RAM disk and single-user args. Only the role tests create a disk.
     image=restore.img
@@ -190,6 +190,10 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
             echo "179:8 ext4 25769803776 direct" >"$out/medium"
             set -- "$@" -drive "if=none,format=raw,id=dest,file=$disk,cache=none" \
                 -device usb-storage,bus=xhci.0,port=2,drive=dest,serial=A1INSTALL
+            if test "$mode" = install-shadow; then
+                filecheck install-shadow.sh 044838392f7fc88e4071cfd1ecf518168efa6df881d1b628063843729a808812
+                . ./install-shadow.sh
+            fi
             limit=43200
         fi
     fi
@@ -238,6 +242,8 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
                 fi
             fi
             send_line 'echo A1END-$((31*29))'
+        elif test "$mode" = install-shadow; then
+            run_shadow
         elif test "$restore" = yes; then
             # Disk enumeration can change. Select the new file by its sector tag.
             send_line 'd=x;for n in 0 1;do test "$(/bin/dd if=/dev/rdisk$n bs=512 count=1)" = A1-Rockintosh-ASR-ONLY-21G115 && d=$n;done;echo A1TAG-$d-$((43*11))'
@@ -503,7 +509,7 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 rc=0
 LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
@@ -554,6 +560,6 @@ elif test "$mode" = writer; then
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac

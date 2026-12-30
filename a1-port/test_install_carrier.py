@@ -108,6 +108,76 @@ class CarrierTests(TestCase):
         self.assertEqual(self.src.seeks,[0])
 
 
+class OfflineInspection(TestCase):
+    def test_adb_line_endings(self):
+        from inspect_target import decode
+        import base64
+        data = bytes(range(256))*16
+        b64 = base64.encodebytes(data)
+        self.assertEqual(decode(b64.replace(b'\n',b'\r\n')),data)
+        self.assertEqual(decode(b64),data)
+        with self.assertRaises(ValueError):
+            decode(b'!'+b64)
+
+    def test_progress(self):
+        from check_install import shadow_progress
+        raw = LOG.with_name('shadow-progress.log').read_text(encoding='ascii')
+        points = shadow_progress(raw)
+        self.assertEqual(len(points),4)
+        reverse = '\n'.join(reversed(raw.splitlines()))
+        for bad in (reverse,raw.splitlines()[0]+'\n',raw+'extra\n',
+                    raw.replace('overlay_disk_KiB=','overlay_disk_KiB=99999999')):
+            with self.assertRaises(ValueError):
+                shadow_progress(bad)
+
+    def test_stage(self):
+        from inspect_target import guard
+        valid = '/tmp/board-a1/m12'
+        trial = './test.xYz123'
+        shell = guard(valid,trial)
+        self.assertIn('target.raw',shell)
+        self.assertIn('test ! -e active',shell)
+        self.assertIn('cat "$trial/identity"',shell)
+        for stage in ('/dev/block/m12','/tmp/../m12',valid+'\n',valid+';sh',valid+'/..'):
+            with self.assertRaises(ValueError):
+                guard(stage,trial)
+        for invalid in ('../test.xYz123',trial+'/..',trial+';',trial+'\n'):
+            with self.assertRaises(ValueError):
+                guard(valid,invalid)
+
+    def test_metadata_read(self):
+        from inspect_target import APFSBlocks, CAPACITY, BLOCK
+        calls = []
+        def fetch(start,length):
+            calls.append((start,length))
+            return bytes(BLOCK*length)
+        reader = APFSBlocks(fetch)
+        reader.seek(BLOCK)
+        self.assertEqual(reader.read(BLOCK*2),bytes(BLOCK*2))
+        self.assertEqual(reader.read(BLOCK),bytes(BLOCK))
+        self.assertEqual(calls,[(1,2),(3,1)])
+        for pos in (-BLOCK,BLOCK+1,CAPACITY,True):
+            with self.assertRaises(ValueError):
+                reader.seek(pos)
+        for size in (0,1,4097,(1<<20)+BLOCK,-BLOCK):
+            with self.assertRaises(ValueError):
+                reader.read(size)
+        reader.seek(CAPACITY-BLOCK)
+        with self.assertRaises(ValueError):
+            reader.read(2*BLOCK)
+        self.assertEqual(len(calls),2)
+
+    def test_short_and_excess_reads(self):
+        from inspect_target import APFSBlocks, BLOCK
+        reader = APFSBlocks(lambda n,c: b'')
+        with self.assertRaisesRegex(ValueError,'short read'):
+            reader.read(BLOCK)
+        for calls,total in [(512,0),(1,32<<20)]:
+            reader.calls,reader.total = calls,total
+            with self.assertRaisesRegex(ValueError,'metadata budget'):
+                reader.read(BLOCK)
+
+
 class InstallationEvidence(TestCase):
     def setUp(self):
         self.rows = validate(LOG.read_text(encoding='ascii'))
