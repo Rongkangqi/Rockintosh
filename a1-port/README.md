@@ -1,5 +1,7 @@
 # DshanPi A1 · EL2 与 XNU 启动准备
 
+[恢复用户态与 VirtIO 设备](MONTEREY-IO.md)　六轮合成操作中，键盘、鼠标曾各完成 18 条队列记录。联合声卡的配置中仍有输入丢失。网卡握手、声卡控制请求、实际网络收发与声音播放分别记录。
+
 **[从 eMMC 两次启动恢复用户态](MONTEREY-LOCAL.md)**　板上 Buildroot 通过 QEMU TCG 启动 21G115。两次均到达 launchd 和 restored_external，分别观察到 9,566 和 11,130 次来自 EL0 的系统调用。第三次回到原 Buildroot。完整系统盘和桌面尚未启动。
 
 [恢复环境与板载屏联测](MONTEREY.md#补充实测)中，实机返回用户态后，480×800 DSI 屏呈现了 25 帧客体画面，零丢弃。该轮 launchd 成功启动恢复服务。
