@@ -1,5 +1,7 @@
 # Rockintosh
 
+**[从原始 IPSW 挂载系统卷并测试恢复](a1-port/INSTALL.md)**　板上 21G115 恢复终端可直接打开安装包内的压缩 DMG，读出系统版本。以已挂载的系统卷为源时，asr 通过两项验证并尝试创建目标卷，随后在复制阶段遇到只读错误。两次恢复均未完成，临时盘已清理，尚无可启动桌面。
+
 **[实机挂载 Monterey 系统卷与 Base System](a1-port/MOUNT.md)**　板上的 macOS 12.6 恢复终端通过虚拟 USB 只读挂载两张发行盘，读到了 Finder、loginwindow 和 WindowServer 的文件信息。另在空白内存盘建成 Preboot、Recovery、VM 三个辅助卷，均通过检查。系统盘两条命令在 chroot 中被拒，尚未完成已认证的系统卷组启动。
 
 **[AArch64 恢复环境和 APFS 持久化](a1-port/A64.md)**　macOS 12.6 恢复工具已在板载 eMMC 的文件虚拟盘中创建、挂载和检查 APFS。重新启动独立客体后，只读挂载并验证了全部 35,839 字节。单用户串口已运行 Bash 和 uname。仍通过板上的 Buildroot 和 QEMU TCG 实现。

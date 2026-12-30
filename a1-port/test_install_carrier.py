@@ -1,0 +1,206 @@
+"""Exercise metadata, boundary handling and the NBD read-only contract with synthetic data."""
+from hashlib import sha256
+from io import BytesIO
+import struct
+import tempfile
+import json
+
+from check_install import LOG, validate
+from unittest import TestCase, main
+
+import install_carrier as h
+import readonly_nbd as n
+from test_monterey import Stream, option, request
+
+
+class Member:
+    def __init__(self):
+        self.seeks = []
+
+    def seek(self,off):
+        if not h.START<=off<h.START+h.LENGTH:
+            raise AssertionError('unrelated IPSW offset')
+        self.off = off
+        self.seeks.append(off-h.START)
+
+    def read(self,count):
+        if self.off+count>h.START+h.LENGTH:
+            raise AssertionError('outside DMG')
+        return b'x'*count
+
+
+class CarrierTests(TestCase):
+    def setUp(self):
+        self.src = Member()
+        self.disk = h.Carrier(self.src)
+
+    def read(self,at,count):
+        self.disk.seek(at)
+        result = self.disk.read(count)
+        self.assertEqual(len(result),count)
+        return result
+
+    def test_known_layout(self):
+        a,b = h.layout()
+        self.assertEqual(sha256(a+b).hexdigest(),
+                         '598abb364f457813356a8bf195652580cfcee9dc21234724b876c52138527498')
+        self.assertEqual(self.read(1024,512),self.read(h.BYTES-1024,512))
+        self.assertEqual(self.read(1024,4),b'H+\0\4')
+        self.assertEqual(self.read(h.BYTES-512,512),bytes(512))
+        self.assertEqual(self.src.seeks,[])
+
+    def test_bitmap(self):
+        bits = self.read(h.BLOCK,h.BLOCKS//8)
+        header = self.read(1024,512)
+        block,total,free,end = struct.unpack_from('>IIII',header,40)
+        self.assertEqual((block,total),(4096,3145728))
+        self.assertEqual(end,(h.DATA+h.LENGTH+4095)//4096)
+        self.assertEqual(sum(bin(b).count('1') for b in bits),total-free)
+        self.assertEqual(bits[-1],1)
+        self.assertEqual(total-free,end+1)
+
+    def test_catalog_extent(self):
+        leaf = self.read(113*h.BLOCK,h.BLOCK)
+        self.assertEqual(struct.unpack_from('>bBH',leaf,8),(-1,1,4))
+        start, = struct.unpack_from('>H',leaf,h.BLOCK-6)
+        length, = struct.unpack_from('>H',leaf,start)
+        self.assertEqual(leaf[start+8:start+2+length].decode('utf-16-be'),'System.dmg')
+        data_fork = start+length+2+88
+        size,_,blocks,addr,count = struct.unpack_from('>QIIII',leaf,data_fork)
+        self.assertEqual((size,blocks,addr,count),(h.LENGTH,(h.LENGTH+4095)//4096,128,blocks))
+
+    def test_intersections(self):
+        self.assertEqual(self.read(h.DATA-512,1536),bytes(512)+b'x'*1024)
+        self.assertEqual(self.disk.read(3),b'xxx')
+        self.assertEqual(self.read(h.DATA+h.LENGTH-17,512),b'x'*17+bytes(495))
+        self.assertEqual(self.read(h.DATA+h.LENGTH,4096),bytes(4096))
+        self.assertEqual(self.src.seeks,[0,1024,h.LENGTH-17])
+
+    def test_trailer(self):
+        result = self.read(h.BYTES-1536,1024)
+        self.assertEqual(result,bytes(512)+self.disk.tail[:512])
+        self.assertFalse(self.src.seeks)
+
+    def test_invalid_ranges(self):
+        for pair in ((-1,1),(h.BYTES+1,0),(0,-1),(h.BYTES,1),(h.DATA,(1<<20)+1)):
+            with self.assertRaises(ValueError):
+                self.read(*pair)
+        with self.assertRaises(ValueError):
+            h.Carrier(BytesIO()).read(h.DATA+1)
+
+    def test_wrong_release(self):
+        with tempfile.TemporaryFile() as f:
+            f.write(b'wrong release')
+            f.seek(0)
+            with self.assertRaises(ValueError):
+                h.prepare(f)
+
+    def test_wire(self):
+        stats = dict(reads=0,bytes=0,rejected=0,disc=0)
+        hello = struct.pack('>I',3)+option(1,b'test')
+        conn = Stream(hello+request(0,h.DATA,512)+request(2,0,0))
+        n.serve(conn,b'test',self.disk,h.BYTES,stats)
+        self.assertTrue(conn.dst.getvalue().endswith(b'x'*512))
+        self.assertEqual(stats,dict(reads=1,bytes=512,rejected=0,disc=1))
+        with self.assertRaises(ValueError):
+            n.serve(Stream(hello+request(1,h.DATA,512)),b'test',self.disk,h.BYTES,stats)
+        self.assertEqual(stats['rejected'],1)
+        self.assertEqual(self.src.seeks,[0])
+
+
+class InstallationEvidence(TestCase):
+    def setUp(self):
+        self.rows = validate(LOG.read_text(encoding='ascii'))
+
+    def reject(self):
+        with self.assertRaises(ValueError):
+            validate('\n'.join(map(json.dumps,self.rows)))
+
+    def test_truncated_file(self):
+        self.rows[0]['size'] -= 1
+        self.reject()
+
+    def test_nested_mount(self):
+        self.rows[0]['inner'] = False
+        self.reject()
+
+    def test_metadata_warnings(self):
+        self.rows[0]['disk_arbitration_failed'] = False
+        self.reject()
+
+    def test_dmgeject(self):
+        self.rows[0]['eject'] = False
+        self.reject()
+
+    def test_manifest_not_present(self):
+        self.rows[0]['digests'] = 0
+        self.reject()
+
+    def test_writes_on_read_trial(self):
+        self.rows[0]['wr'] = 1
+        self.reject()
+
+    def test_read_totals(self):
+        self.rows[0]['nbd'][1] += 512
+        self.reject()
+
+    def test_media_alias(self):
+        self.rows[1]['target'] = self.rows[1]['source']
+        self.reject()
+
+    def test_unchecked_target(self):
+        self.rows[1]['sequence'].remove('A1NX-0-817')
+        self.reject()
+
+    def test_target_geometry(self):
+        self.rows[1]['geometry'] = [4096,262144]
+        self.reject()
+
+    def test_failed_attach_is_not_success(self):
+        self.rows[1]['asr'] = 0
+        self.rows[1]['sequence'][5] = 'A1ASR-0-989'
+        self.reject()
+
+    def test_missing_sip(self):
+        self.rows[0]['sip'] = False
+        self.reject()
+
+    def test_missing_source_attempt(self):
+        self.rows[1]['source_attempted'] = False
+        self.reject()
+
+    def test_unmounted_source(self):
+        self.rows[1]['sequence'].remove('A1UH-0-2419')
+        self.reject()
+
+    def test_incomplete_fsck(self):
+        self.rows[1]['fsck'].pop()
+        self.reject()
+
+    def test_volume_validated(self):
+        self.rows[2]['source_validated'] = False
+        self.reject()
+
+    def test_missing_secondary(self):
+        self.rows[2]['created'] = False
+        self.reject()
+
+    def test_replication_result(self):
+        self.rows[2]['readonly_error'] = False
+        self.reject()
+
+    def test_unexpected_volume(self):
+        self.rows[2]['volumes'].append(2)
+        self.reject()
+
+    def test_nested_source(self):
+        self.rows[2]['inner'] = False
+        self.reject()
+
+    def test_changed_inventory(self):
+        self.rows[2]['allocated'] = 4<<30
+        self.reject()
+
+
+if __name__=='__main__':
+    main()

@@ -15,7 +15,7 @@ filecheck() {
 }
 if test "$1" != scripted; then
     case "$1" in
-        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|prep-writer|prep-reader) test "$#" = 2 ;;
+        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|prep-writer|prep-reader) test "$#" = 2 ;;
         reader)
             test "$#" = 4
             echo "$3" | grep -Eq '^[a-f0-9]{64}$'
@@ -49,7 +49,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -110,8 +110,10 @@ for f in ctx.bin large.adt large.args KernelCache.raw recovery.tc paired.so; do
 done
 media=no
 scratch=no
+restore=no
+case "$mode" in install-target|install-volume) restore=yes ;; esac
 case "$mode" in roles|role-small|role-store) scratch=yes ;; esac
-case "$mode" in os-read|base-read|os-tools) media=yes ;; esac
+case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume) media=yes ;; esac
 if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
     # Original Apple RAM disk and single-user args. Only the role tests create a disk.
     image=restore.img
@@ -160,6 +162,36 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
         limit=430
         # Base System triggers a long container consistency check over USB.
         if test "$mode" != os-read; then limit=600; fi
+        if test "$restore" = yes; then
+            # One new sparse file. Never expose a physical disk to ASR.
+            test "$(stat -c %u:%a:%F /userdata)" = 0:755:directory
+            test "$(readlink -f /userdata)" = /userdata
+            test "$(awk '$5=="/userdata"{print $3,$(NF-2)}' /proc/self/mountinfo)" = "179:8 ext4"
+            test "$(df -k /userdata | awk 'END{print $4}')" -gt 33554432
+            test ! -e install-stage && test ! -L install-stage || exit 2
+            stage=$(mktemp -d /userdata/.a1-install.XXXXXX)
+            echo "$stage" >install-stage
+            test "$(readlink -f "$stage")" = "$stage"
+            test "$(stat -c %u:%a:%F "$stage")" = 0:700:directory
+            test "$(stat -c %d "$stage")" = "$(stat -c %d /userdata)"
+            disk="$stage/target.raw"
+            test ! -e "$disk" && test ! -L "$disk" || exit 2
+            truncate -s 25769803776 "$disk"
+            test "$(stat -c %u:%h:%a:%s:%b "$disk")" = 0:1:600:25769803776:0
+            {
+                printf '%s' A1-Rockintosh-ASR-ONLY-21G115
+                i=0
+                while test "$i" -lt 483; do printf '\n'; i=$((i+1)); done
+            } >"$out/tag"
+            test "$(wc -c <"$out/tag")" -eq 512
+            dd if="$out/tag" of="$disk" bs=512 count=1 conv=notrunc 2>/dev/null
+            test "$(stat -c %s "$disk")" = 25769803776
+            stat -c %d:%i "$disk" >"$out/identity"
+            echo "179:8 ext4 25769803776 direct" >"$out/medium"
+            set -- "$@" -drive "if=none,format=raw,id=dest,file=$disk,cache=none" \
+                -device usb-storage,bus=xhci.0,port=2,drive=dest,serial=A1INSTALL
+            limit=43200
+        fi
     fi
     (
         while ! grep -q first-user "$out/counts" 2>/dev/null; do sleep 1; done
@@ -206,6 +238,101 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
                 fi
             fi
             send_line 'echo A1END-$((31*29))'
+        elif test "$restore" = yes; then
+            # Disk enumeration can change. Select the new file by its sector tag.
+            send_line 'd=x;for n in 0 1;do test "$(/bin/dd if=/dev/rdisk$n bs=512 count=1)" = A1-Rockintosh-ASR-ONLY-21G115 && d=$n;done;echo A1TAG-$d-$((43*11))'
+            await_reply '^A1TAG-[x01]-473'
+            if grep -q '^A1TAG-[01]-473' "$out/serial"; then
+                send_line 's=$((1-d));test -b /dev/md0 && test ! -e /dev/disk2 && /sbin/mount_hfs -o rdonly /dev/disk$s /mnt8;echo A1SRC-$?-$((43*13))'
+                await_reply '^A1SRC-[0-9]+-559'
+                if grep -q '^A1SRC-0-559' "$out/serial"; then
+                    send_line '/sbin/mount;/usr/bin/stat -f "A1SIZE %z" /mnt8/System.dmg;echo A1SZ-$?-$((41*19))'
+                    await_reply '^A1SZ-[0-9]+-779'
+                    if grep -q '^A1SIZE 12513842166' "$out/serial" &&
+                       grep -q '^/dev/disk[01] on /mnt8 (hfs, local, read-only)' "$out/serial"; then
+                        send_line 'test "$(/bin/dd if=/dev/rdisk$d bs=512 count=1)" = A1-Rockintosh-ASR-ONLY-21G115 && /sbin/newfs_apfs -v A1Target /dev/rdisk$d;echo A1DST-$?-$((43*17))'
+                        await_reply '^A1DST-[0-9]+-731'
+                        if grep -q '^A1DST-0-731' "$out/serial"; then
+                            send_line 'test -b /dev/disk2 && test -b /dev/disk2s1 && test ! -e /dev/disk3 && test ! -e /dev/disk2s2;echo A1NX-$?-$((43*19))'
+                            await_reply '^A1NX-[0-9]+-817'
+                            if grep -q '^A1NX-0-817' "$out/serial"; then
+                                source=/mnt8/System.dmg
+                                if test "$mode" = install-volume; then
+                                    source=
+                                    send_line '/usr/sbin/hdik /mnt8/System.dmg -nomount;echo A1HD-$?-$((41*23))'
+                                    await_reply '^A1HD-[0-9]+-943'
+                                    send_line 'echo A1DISKS /dev/disk*;echo A1MAP-$((41*29))'
+                                    await_reply '^A1MAP-1189'
+                                    if grep -q '^A1HD-0-943' "$out/serial" &&
+                                       grep -q '^A1DISKS .* /dev/disk3s2 /dev/disk4 /dev/disk4s1' "$out/serial"; then
+                                        send_line '/sbin/mount_apfs -o rdonly /dev/disk4s1 /mnt9;echo A1AP-$?-$((41*31))'
+                                        await_reply '^A1AP-[0-9]+-1271'
+                                        if grep -q '^A1AP-0-1271' "$out/serial"; then
+                                            send_line '/sbin/mount;echo A1RO-$?-$((43*37))'
+                                            await_reply '^A1RO-[0-9]+-1591'
+                                            if grep -q '^/dev/disk4s1 on /mnt9 (apfs, local, read-only, journaled)' "$out/serial"; then
+                                                source=/mnt9
+                                            fi
+                                        fi
+                                    fi
+                                fi
+                                # Create a new volume. Leave all ASR checks enabled.
+                                if test -n "$source"; then
+                                    send_line '/usr/sbin/asr restore --source '"$source"' --target /dev/disk2 --verbose;echo A1ASR-$?-$((43*23))'
+                                    await_reply '^A1ASR-[0-9]+-989'
+                                    send_line 'echo A1POST /dev/disk*;/sbin/mount;echo A1LIST-$?-$((43*29))'
+                                    await_reply '^A1LIST-[0-9]+-1247'
+                                fi
+                                if test "$mode" = install-volume; then
+                                    if grep -q '^A1AP-0-1271' "$out/serial"; then
+                                        send_line '/sbin/umount /mnt9;echo A1UA-$?-$((41*43))'
+                                        await_reply '^A1UA-[0-9]+-1763'
+                                    fi
+                                    if grep -q '^A1HD-0-943' "$out/serial"; then
+                                        send_line '/usr/sbin/hdik -e /dev/disk3;echo A1EJ-$?-$((41*47))'
+                                        await_reply '^A1EJ-[0-9]+-1927'
+                                    fi
+                                fi
+                            fi
+                            send_line '/sbin/fsck_apfs -n /dev/rdisk$d;echo A1CHECK-$?-$((43*31))'
+                            await_reply '^A1CHECK-[0-9]+-1333'
+                        fi
+                    fi
+                    send_line '/sbin/umount /mnt8;echo A1UH-$?-$((41*59))'
+                    await_reply '^A1UH-[0-9]+-2419'
+                fi
+            fi
+            send_line 'echo A1END-$((7*127))'
+        elif test "$mode" = install-info; then
+            send_line '/sbin/mount_hfs -o rdonly /dev/disk0 /mnt8;echo A1HFS-$?-$((41*17))'
+            await_reply '^A1HFS-[0-9]+-697'
+            if grep -q '^A1HFS-0-697' "$out/serial"; then
+                send_line '/sbin/mount;/usr/bin/stat -f "A1SIZE %z" /mnt8/System.dmg;echo A1SZ-$?-$((41*19))'
+                await_reply '^A1SZ-[0-9]+-779'
+                if grep -q '^A1SIZE 12513842166' "$out/serial"; then
+                    send_line '/usr/sbin/hdik /mnt8/System.dmg -nomount;echo A1HD-$?-$((41*23))'
+                    await_reply '^A1HD-[0-9]+-943'
+                    send_line 'echo A1DISKS /dev/disk*;echo A1MAP-$((41*29))'
+                    await_reply '^A1MAP-1189'
+                    if grep -q '^A1HD-0-943' "$out/serial"; then
+                        send_line '/sbin/mount_apfs -o rdonly /dev/disk2s1 /mnt9;echo A1AP-$?-$((41*31))'
+                        await_reply '^A1AP-[0-9]+-1271'
+                        if grep -q '^A1AP-0-1271' "$out/serial"; then
+                            send_line '/sbin/mount;cat /mnt9/System/Library/CoreServices/SystemVersion.plist;echo A1VER-$?-$((41*37))'
+                            await_reply '^A1VER-[0-9]+-1517'
+                            send_line '/sbin/umount /mnt9;echo A1UA-$?-$((41*43))'
+                            await_reply '^A1UA-[0-9]+-1763'
+                        fi
+                        send_line '/usr/sbin/hdik -e /dev/disk1;echo A1EJ-$?-$((41*47))'
+                        await_reply '^A1EJ-[0-9]+-1927'
+                    fi
+                    send_line '/usr/sbin/asr info --source /mnt8/System.dmg;echo A1INFO-$?-$((41*53))'
+                    await_reply '^A1INFO-[0-9]+-2173'
+                fi
+                send_line '/sbin/umount /mnt8;echo A1UH-$?-$((41*59))'
+                await_reply '^A1UH-[0-9]+-2419'
+            fi
+            send_line 'echo A1END-$((7*127))'
         elif test "$media" = yes; then
             send_line 'echo A1DEV /dev/disk*'
             send_line '/sbin/mount_apfs -o rdonly /dev/disk1s1 /mnt8;echo A1M-$?-$((17*13))'
@@ -253,7 +380,9 @@ if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || 
         echo sent >"$out/sent"
     ) &
     sender=$!
-    if test "$scratch" = yes; then ulimit -f 3145728; else ulimit -f 16384; fi
+    if test "$restore" = yes; then ulimit -f 50331648
+    elif test "$scratch" = yes; then ulimit -f 3145728
+    else ulimit -f 16384; fi
 else
     args=large.args
     image=direct.img
@@ -341,8 +470,9 @@ filter=$!
 (
     echo '{"execute":"qmp_capabilities"}' >&3
     while sleep 5; do
-        # Finish read-only trials as soon as the requested action has finished.
-        if { test "$mode" = reader &&
+        # Stop only on a final guest response or operator request for a stalled disposable trial.
+        if { test "$restore" = yes && test -f "$out/stop"; } ||
+           { test "$mode" = reader &&
              grep -q 'A1FILE-unmounted' "$out/serial" &&
              grep -q 'org[.]rockintosh[.]reader .*exited due to exit(0)' "$out/serial"; } ||
            { test "$mode" = terminal &&
@@ -373,7 +503,7 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 rc=0
 LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
@@ -411,12 +541,19 @@ fi
 if test "$mode" = reader; then
     filecheck "$disk" "$(cat active/disk)"
     echo identical >"$out/checked"
+elif test "$restore" = yes; then
+    test "$(stat -c %d:%i "$disk")" = "$(cat "$out/identity")"
+    test "$(stat -c %u:%h:%a:%s "$disk")" = 0:1:600:25769803776
+    sync
+    stat -c %b "$disk" >"$out/sectors"
+    dd if="$disk" of="$out/geometry" bs=1 skip=32 count=16 2>/dev/null
+    sha256sum "$disk" | cut -c1-64 >"$out/disk-sha"
 elif test "$mode" = writer; then
     sync
     sha256sum "$disk" | cut -c1-64 >"$out/disk-sha"
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|roles|role-small|role-store|os-read|base-read|os-tools|install-info|install-target|install-volume|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac

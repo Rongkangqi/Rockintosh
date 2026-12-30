@@ -107,7 +107,7 @@ def inspect_disk(fp):
     return info.st_size
 
 
-def expose(a, fp, size):
+def expose(a, fp, size, *, idle_timeout=240):
     path = a.stage
     check(re.fullmatch('/tmp/[A-Za-z0-9_-][A-Za-z0-9_.-]*/m12', path) and len(path) <= 90, 'stage path')
     endpoint = 'localfilesystem:' + path + '/os.sock'
@@ -133,7 +133,7 @@ def expose(a, fp, size):
             print('ready', size, flush=True)
             with server.accept()[0] as conn:
                 server.close()
-                conn.settimeout(240)
+                conn.settimeout(idle_timeout)
                 conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                 try:
                     serve(conn, secret, fp, size, stats)
