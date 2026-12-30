@@ -82,7 +82,7 @@ class APFSBlocks:
         return data
 
 
-def report(reader):
+def report(reader,extra=None):
     from dissect.apfs import APFS
     container = APFS(reader)
     check(container.block_size==BLOCK and container.block_count==CAPACITY//BLOCK,'APFS geometry')
@@ -111,6 +111,8 @@ def report(reader):
                 item['release'] = plistlib.loads(file.open().read())['ProductBuildVersion']=='21G115'
             except FileNotFoundError:
                 item['release'] = False
+        if extra:
+            extra(volume,item)
         volumes.append(item)
     return dict(volumes=volumes,reads=reader.calls,bytes=reader.total)
 
@@ -120,7 +122,7 @@ def decode(payload):
     return base64.b64decode(payload.replace(b'\r\n',b'\n').replace(b'\n',b''),validate=True)
 
 
-def inspect_board(args):
+def inspect_board(args,overlay=None,extra=None):
     header = guard(args.stage,args.trial)
 
     def run(command,timeout=30):
@@ -133,7 +135,11 @@ def inspect_board(args):
     def fetch(offset,count):
         return decode(run('dd if="$disk" bs=4096 skip=%d count=%d 2>/dev/null | base64'%(offset,count)))
 
-    data = report(APFSBlocks(fetch))
+    if overlay is not None:
+        check(run('cat "$trial/disk-sha"').strip()==overlay.base_hash,'wrong backing file')
+        data = report(APFSBlocks(lambda offset,count: overlay.read(fetch,offset,count)),extra)
+    else:
+        data = report(APFSBlocks(fetch),extra)
     check(run('test "$(sha256sum "$disk" | cut -c1-64)" = "$(cat "$trial/disk-sha")" && echo verified',
               timeout=240).strip()==b'verified','target changed since shutdown')
     data['unchanged'] = True

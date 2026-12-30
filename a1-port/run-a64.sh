@@ -16,7 +16,7 @@ filecheck() {
 if test "$1" != scripted; then
     case "$1" in
         old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
-        install-readback|group-tools|install-boot)
+        install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot)
             test "$#" = 4
             echo "$3" | grep -Eq '^\./test\.[a-zA-Z0-9]{6}$'
             echo "$4" | grep -Eq '^[a-f0-9]{64}$' ;;
@@ -53,7 +53,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|install-boot|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -112,17 +112,21 @@ filecheck monterey.sha d0615e4366528c7aa10f68dfc787a001d50ef88342750bff4835b7a1e
 for f in ctx.bin large.adt large.args KernelCache.raw recovery.tc paired.so; do
     filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
 done
+direct=no
+case "$mode" in install-boot|layout-boot) direct=yes ;; esac
+layered=no
+case "$mode" in layout-write|layout-read|layout-boot) layered=yes ;; esac
 media=no
 scratch=no
 restore=no
 case "$mode" in install-target|install-volume|install-shadow) restore=yes ;; esac
 case "$mode" in roles|role-small|role-store|role-pair|role-case) scratch=yes ;; esac
-case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools) media=yes ;; esac
+case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read) media=yes ;; esac
 tree=large.adt
-if test "$mode" = install-boot; then
-    # The single USB disk is the verified, immutable ASR target. No RAM root.
+if test "$direct" = yes; then
+    # Verified ASR disk, optionally with an immutable overlay. No RAM root.
     set -- -serial "file:$out/serial"
-    filecheck install-readback.sh b7f9af113f26455418846bed0a4f456da7f5a6b8ab21fb469672c429c4578bf7
+    filecheck install-readback.sh 14ce4d7fee4d42f8b855645808cfef51fc5674ed7a9e6ffb715aac4da476deb4
     . ./install-readback.sh
     for f in mapped.adt mapped.args mapped.payload system.tc; do
         filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
@@ -171,8 +175,8 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
         case "$mode" in role-pair|role-case) limit=1200 ;; esac
     fi
     if test "$media" = yes; then
-        if test "$mode" = install-readback || test "$mode" = group-tools; then
-            filecheck install-readback.sh b7f9af113f26455418846bed0a4f456da7f5a6b8ab21fb469672c429c4578bf7
+        if test "$mode" = install-readback || test "$mode" = group-tools || test "$layered" = yes; then
+            filecheck install-readback.sh 14ce4d7fee4d42f8b855645808cfef51fc5674ed7a9e6ffb715aac4da476deb4
             . ./install-readback.sh
         else
             test -S os.sock
@@ -280,6 +284,9 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
                 fi
             fi
             send_line 'echo A1END-$((31*29))'
+        elif test "$layered" = yes; then
+            layout_guest || :
+            send_line 'echo A1END-$((7*127))'
         elif test "$mode" = install-shadow; then
             run_shadow
         elif test "$restore" = yes; then
@@ -446,6 +453,7 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
     ) &
     sender=$!
     if test "$restore" = yes; then ulimit -f 50331648
+    elif test "$layered" = yes; then ulimit -f 524288
     elif test "$scratch" = yes; then ulimit -f 3145728
     else ulimit -f 16384; fi
 else
@@ -534,8 +542,9 @@ function control(a,b,    x,y,d) {
 filter=$!
 (
     echo '{"execute":"qmp_capabilities"}' >&3
+    if test "$layered" = yes; then layer_start || exit 1; fi
     while sleep 5; do
-        if test "$mode" = install-boot && grep -q 'panic(cpu' "$out/serial"; then
+        if test "$direct" = yes && grep -q 'panic(cpu' "$out/serial"; then
             sleep 10
             echo '{"execute":"quit"}' >&3
             break
@@ -573,9 +582,9 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools" || mode=="layout-write" || mode=="layout-read")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
-if test "$mode" = install-boot; then
+if test "$direct" = yes; then
     set -- -device loader,file=system.tc,addr=0x62fac000,force-raw=on \
         -device loader,file=mapped.payload,addr=0x68044000,force-raw=on "$@"
 else
@@ -619,10 +628,11 @@ fi
 if test "$mode" = reader || test "$mode" = writer; then
     dd if="$disk" of="$out/geometry" bs=1 skip=32 count=16 2>/dev/null
 fi
-if test "$mode" = install-readback || test "$mode" = group-tools || test "$mode" = install-boot; then
+if test "$mode" = install-readback || test "$mode" = group-tools || test "$layered" = yes || test "$direct" = yes; then
     test "$(stat -c %d:%i "$disk")" = "$(cat "$trial/identity")"
     test "$(stat -c %b "$disk")" = "$(cat "$trial/sectors")"
     filecheck "$disk" "$expected"
+    if test "$layered" = yes; then layer_done; fi
     echo identical >"$out/checked"
 elif test "$mode" = reader; then
     filecheck "$disk" "$(cat active/disk)"
@@ -640,6 +650,6 @@ elif test "$mode" = writer; then
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac
