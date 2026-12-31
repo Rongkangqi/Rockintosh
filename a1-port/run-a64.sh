@@ -15,8 +15,8 @@ filecheck() {
 }
 if test "$1" != scripted; then
     case "$1" in
-        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
-        install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot)
+        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|apfs-help|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|release-check|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
+        install-readback|group-tools|layout-write|layout-read|seal-dry|seal-meta|layout-boot|install-boot)
             test "$#" = 4
             echo "$3" | grep -Eq '^\./test\.[a-zA-Z0-9]{6}$'
             echo "$4" | grep -Eq '^[a-f0-9]{64}$' ;;
@@ -53,7 +53,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|apfs-help|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|release-check|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|seal-dry|seal-meta|layout-boot|install-boot|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -122,18 +122,18 @@ esac
 direct=no
 case "$mode" in install-boot|layout-boot) direct=yes ;; esac
 layered=no
-case "$mode" in layout-write|layout-read|layout-boot) layered=yes ;; esac
+case "$mode" in layout-write|layout-read|seal-dry|seal-meta|layout-boot) layered=yes ;; esac
 media=no
 scratch=no
 restore=no
 case "$mode" in install-target|install-volume|install-shadow) restore=yes ;; esac
 case "$mode" in roles|role-small|role-store|role-pair|role-case) scratch=yes ;; esac
-case "$mode" in os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read) media=yes ;; esac
+case "$mode" in os-read|base-read|release-check|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|seal-dry|seal-meta) media=yes ;; esac
 tree=large.adt
 if test "$direct" = yes; then
     # Verified ASR disk, optionally with an immutable overlay. No RAM root.
     set -- -serial "file:$out/serial"
-    filecheck install-readback.sh 14ce4d7fee4d42f8b855645808cfef51fc5674ed7a9e6ffb715aac4da476deb4
+    filecheck install-readback.sh 939549b8b9ee6591a473f191eb12ce1e24eea784c47d368a1fa04e10f55e25a0
     . ./install-readback.sh
     for f in mapped.adt mapped.args mapped.payload system.tc; do
         filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
@@ -143,7 +143,7 @@ if test "$direct" = yes; then
     filecheck "$args" ac7c35cfe6c1263a69cd35d58c01c8542af65852cc374e0c84cdf510b92fd7eb
     limit=1800
     ulimit -f 16384
-elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes || test "$scratch" = yes || test "$media" = yes; then
+elif test "$mode" = terminal || test "$mode" = survey || test "$mode" = apfs-help || test "$registry" = yes || test "$scratch" = yes || test "$media" = yes; then
     # Original Apple RAM disk and single-user args. Some trials add separately guarded disks.
     image=restore.img
     args=tty.args
@@ -157,6 +157,7 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes 
         -trace enable=pl011_fifo_rx_put -trace enable=pl011_read_fifo -trace enable=pl011_fifo_rx_full \
         -device virtio-keyboard-pci,id=kbd,bus=pcie.0,addr=2,disable-legacy=on,packed=off
     limit=300
+    if test "$mode" = apfs-help; then limit=660; fi
     if test "$registry" = yes; then
         backend="stream,id=private,server=on,addr.type=unix,addr.path=$out/wire"
         if test "$mode" = registry-link; then backend=hubport,id=private,hubid=0; fi
@@ -195,7 +196,7 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes 
     fi
     if test "$media" = yes; then
         if test "$mode" = install-readback || test "$mode" = group-tools || test "$layered" = yes; then
-            filecheck install-readback.sh 14ce4d7fee4d42f8b855645808cfef51fc5674ed7a9e6ffb715aac4da476deb4
+            filecheck install-readback.sh 939549b8b9ee6591a473f191eb12ce1e24eea784c47d368a1fa04e10f55e25a0
             . ./install-readback.sh
         else
             test -S os.sock
@@ -208,6 +209,10 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes 
             limit=430
             # Base System triggers a long container consistency check over USB.
             if test "$mode" != os-read; then limit=600; fi
+        fi
+        if test "$mode" = release-check || test "$mode" = seal-dry || test "$mode" = seal-meta; then
+            filecheck release-test.sh d02103f631dbf21b8f349d63a6612e4d1bd2a78471c6c25cd96f38028406c7a4
+            . ./release-test.sh
         fi
         if test "$restore" = yes; then
             # One new sparse file. Never expose a physical disk to ASR.
@@ -303,6 +308,9 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes 
                 fi
             fi
             send_line 'echo A1END-$((31*29))'
+        elif test "$mode" = release-check || test "$mode" = seal-dry || test "$mode" = seal-meta; then
+            release_guest || :
+            send_line 'echo A1END-$((7*127))'
         elif test "$layered" = yes; then
             layout_guest || :
             send_line 'echo A1END-$((7*127))'
@@ -485,6 +493,20 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes 
                 fi
             fi
             send_line 'echo A1END-$((83*7))'
+        elif test "$mode" = apfs-help; then
+            send_line 'test -b /dev/md0 && test ! -e /dev/disk0 && cd /System/Library/Filesystems/apfs.fs/Contents/Resources;echo A1TOOLS-$?-$((89*2))'
+            await_reply '^A1TOOLS-[0-9]+-178'
+            if grep -q '^A1TOOLS-0-178' "$out/serial"; then
+                send_line './apfs_checkdigest -h;echo A1DIGEST-$?-$((89*3))'
+                await_reply '^A1DIGEST-[0-9]+-267'
+                send_line './apfs_sealvolume -h;echo A1MAKE-$?-$((89*4))'
+                await_reply '^A1MAKE-[0-9]+-356'
+                send_line './apfs_checkseal -h;echo A1SEAL-$?-$((89*5))'
+                await_reply '^A1SEAL-[0-9]+-445'
+                send_line './apfs_boot_util -h;echo A1BOOT-$?-$((89*6))'
+                await_reply '^A1BOOT-[0-9]+-534'
+            fi
+            send_line 'echo A1END-$((89*7))'
         elif test "$mode" = survey; then
             send_line 'uname -srm;echo A1ENV-$((14*29))'
             await_reply A1ENV-406
@@ -606,6 +628,7 @@ filter=$!
            { test "$scratch" = yes && grep -q '^A1END-899' "$out/serial"; } ||
            { test "$media" = yes && grep -q '^A1END-889' "$out/serial"; } ||
            { test "$registry" = yes && grep -q '^A1END-581' "$out/serial"; } ||
+           { test "$mode" = apfs-help && grep -q '^A1END-623' "$out/serial"; } ||
            { test "$mode" = survey && grep -q 'A1END-731' "$out/serial"; }; then
             echo '{"execute":"quit"}' >&3
             break
@@ -630,7 +653,7 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="registry" || mode=="registry-audio" || mode=="registry-link" || mode=="registry-repeat" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools" || mode=="layout-write" || mode=="layout-read")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="apfs-help" || mode=="registry" || mode=="registry-audio" || mode=="registry-link" || mode=="registry-repeat" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="release-check" || mode=="seal-dry" || mode=="seal-meta" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools" || mode=="layout-write" || mode=="layout-read")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 if test "$direct" = yes; then
     set -- -device loader,file=system.tc,addr=0x62fac000,force-raw=on \
@@ -653,7 +676,7 @@ LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
     -plugin ./paired.so \
     -device nec-usb-xhci,id=xhci,bus=pcie.0,addr="$xhci_slot",conditional-intr-mapping=on,msi=off,msix=off \
     "$@" -qmp stdio -d int <"$out/in" >"$out/replies" 2>"$out/io" || rc=$?
-if test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes || test "$scratch" = yes || test "$media" = yes; then
+if test "$mode" = terminal || test "$mode" = survey || test "$mode" = apfs-help || test "$registry" = yes || test "$scratch" = yes || test "$media" = yes; then
     kill "$sender" "$stream" 2>/dev/null || :
     wait "$sender" 2>/dev/null || :
     wait "$stream" 2>/dev/null || :
@@ -697,8 +720,12 @@ elif test "$mode" = writer; then
     sync
     sha256sum "$disk" | cut -c1-64 >"$out/disk-sha"
 fi
+if test "$mode" = release-check || test "$mode" = seal-dry || test "$mode" = seal-meta; then
+    filecheck "$release_disk" "$release_hash"
+    echo identical >"$out/release-check"
+fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|apfs-help|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|release-check|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|seal-dry|seal-meta|layout-boot|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac

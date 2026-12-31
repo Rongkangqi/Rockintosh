@@ -30,6 +30,7 @@ import check_install_boot
 import check_groups
 import check_layout
 import check_registry
+import check_release
 import check_local
 import check_wire
 import check_loop
@@ -229,3 +230,4 @@ if __name__=="__main__":
     check_groups.verify()
     check_layout.verify()
     check_registry.verify()
+    check_release.verify()

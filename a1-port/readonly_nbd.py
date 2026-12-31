@@ -156,7 +156,12 @@ if __name__ == '__main__':
     p.add_argument('--transport', type=int, required=True)
     p.add_argument('--stage', required=True)
     p.add_argument('--disk', type=Path, required=True)
+    p.add_argument('--base-seal', action='store_true',
+                   help='allow long idle intervals for the 21G115 Base System seal check')
     a = p.parse_args()
     check(a.disk.is_file() and not a.disk.is_symlink(), 'expected a plain local file')
     with a.disk.open('rb') as fp:
-        expose(a, fp, inspect_disk(fp))
+        size = inspect_disk(fp)
+        if a.base_seal:
+            check(size == 1891665408, 'expected the pinned Base System disk')
+        expose(a, fp, size, idle_timeout=28860 if a.base_seal else 240)

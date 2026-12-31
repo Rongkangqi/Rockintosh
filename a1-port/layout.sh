@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Sourced for the local System disk only after install-readback checks the immutable base.
 case "$mode:$media:$restore" in
-    layout-write:yes:no|layout-read:yes:no|layout-boot:no:no) ;;
+    layout-write:yes:no|layout-read:yes:no|layout-boot:no:no|seal-dry:yes:no|seal-meta:yes:no) ;;
     *) exit 2 ;;
 esac
 test "$(stat -f -c %T "$out")" = tmpfs
@@ -19,7 +19,7 @@ case "$mode" in
         test "$(stat -c %s "$layer")" = 196992
         layer_ro=off
         echo "$out" >layout-stage ;;
-    layout-read|layout-boot)
+    layout-read|layout-boot|seal-dry|seal-meta)
         test -f layout-stage && test ! -L layout-stage || exit 2
         writer_dir=$(cat layout-stage)
         test "$(printf '%s' "$writer_dir"|wc -c)" = 13
@@ -44,6 +44,17 @@ esac
 test "$(stat -c %d "$layer")" = "$(stat -c %d .)"
 test "$(stat -c %u:%h:%a "$layer")" = 0:1:600
 test "$(stat -c %s "$layer")" -lt 268435456
+if test "$mode" = seal-dry || test "$mode" = seal-meta; then
+    original_layer=$layer
+    layer="$out/layout.qcow2"
+    test ! -e "$layer" && test ! -L "$layer" || exit 2
+    cp "$original_layer" "$layer"
+    chmod 600 "$layer"
+    test "$(stat -c %u:%h:%a "$layer")" = 0:1:600
+    filecheck "$layer" "$layer_hash"
+    echo "$layer_hash" >"$out/source-sha"
+    layer_ro=off
+fi
 layer_id=$(stat -c %d:%i "$layer")
 echo "$expected" >"$out/base-sha"
 set -- "$@" -S \
@@ -100,6 +111,7 @@ layer_done() {
     test "$(stat -c %d:%i "$layer")" = "$layer_id"
     test "$(stat -c %s "$layer")" -lt 268435456
     test "$(cat "$out/access")" = "base=ro delta_ro=$layer_ro"
+    if test "$mode" = seal-dry || test "$mode" = seal-meta; then filecheck "$original_layer" "$layer_hash"; fi
     if test "$layer_ro" = on; then filecheck "$layer" "$layer_hash"; fi
     sha256sum "$layer" | cut -c1-64 >"$out/layer-sha"
 }
