@@ -15,7 +15,7 @@ filecheck() {
 }
 if test "$1" != scripted; then
     case "$1" in
-        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
+        old-probe|new-probe|old-ctx|new-ctx|terminal|survey|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|prep-writer|prep-reader) test "$#" = 2 ;;
         install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot)
             test "$#" = 4
             echo "$3" | grep -Eq '^\./test\.[a-zA-Z0-9]{6}$'
@@ -53,7 +53,7 @@ case "$mode" in
     old-probe|old-ctx|stock|prep-writer|prep-reader)
         exe=./m12-io-qemu
         filecheck "$exe" c4cdeb1ae53ceda7a9291fba97448dd508766fb2e67aeed51abe8651acfa4df5 ;;
-    new-probe|new-ctx|terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|a64|reader|writer)
+    new-probe|new-ctx|terminal|survey|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|a64|reader|writer)
         exe=./m12-a64-qemu
         filecheck "$exe" 4585318821691c698e9dc011be5b230e4f33beca205a9d631c56d6453363966b ;;
     *) exit 2 ;;
@@ -112,6 +112,13 @@ filecheck monterey.sha d0615e4366528c7aa10f68dfc787a001d50ef88342750bff4835b7a1e
 for f in ctx.bin large.adt large.args KernelCache.raw recovery.tc paired.so; do
     filecheck "$f" "$(awk -v f="$f" '$2==f {print $1}' monterey.sha)"
 done
+registry=no
+xhci_slot=1
+nic_slot=4
+case "$mode" in
+    registry) registry=yes ;;
+    registry-audio|registry-link|registry-repeat) registry=yes; xhci_slot=4; nic_slot=5 ;;
+esac
 direct=no
 case "$mode" in install-boot|layout-boot) direct=yes ;; esac
 layered=no
@@ -136,7 +143,7 @@ if test "$direct" = yes; then
     filecheck "$args" ac7c35cfe6c1263a69cd35d58c01c8542af65852cc374e0c84cdf510b92fd7eb
     limit=1800
     ulimit -f 16384
-elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
+elif test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes || test "$scratch" = yes || test "$media" = yes; then
     # Original Apple RAM disk and single-user args. Some trials add separately guarded disks.
     image=restore.img
     args=tty.args
@@ -150,6 +157,18 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
         -trace enable=pl011_fifo_rx_put -trace enable=pl011_read_fifo -trace enable=pl011_fifo_rx_full \
         -device virtio-keyboard-pci,id=kbd,bus=pcie.0,addr=2,disable-legacy=on,packed=off
     limit=300
+    if test "$registry" = yes; then
+        backend="stream,id=private,server=on,addr.type=unix,addr.path=$out/wire"
+        if test "$mode" = registry-link; then backend=hubport,id=private,hubid=0; fi
+        set -- "$@" -device virtio-mouse-pci,id=ptr,bus=pcie.0,addr=3,disable-legacy=on,packed=off \
+            -netdev "$backend" \
+            -device virtio-net-pci-non-transitional,id=nic,bus=pcie.0,addr="$nic_slot",netdev=private,romfile=,packed=off,mac=02:35:76:00:00:01
+        if test "$mode" != registry; then
+            set -- "$@" -audiodev none,id=silent \
+                -device virtio-sound-pci,id=snd,audiodev=silent,bus=pcie.0,addr=1,disable-legacy=on,packed=off
+        fi
+        limit=720
+    fi
     if test "$scratch" = yes; then
         test "$(df -k . | awk 'END {print $4}')" -gt 1572864
         capacity=1073741824
@@ -438,6 +457,34 @@ elif test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes |
                 fi
             fi
             send_line 'echo A1END-$((7*127))'
+        elif test "$registry" = yes; then
+            send_line 'test -b /dev/md0 && test ! -e /dev/disk0 && test -x /usr/sbin/ioreg;echo A1GUARD-$?-$((83*2))'
+            await_reply '^A1GUARD-[0-9]+-166'
+            if grep -q '^A1GUARD-0-166' "$out/serial"; then
+                send_line '/usr/sbin/ioreg -p IOService -w 0;echo A1TREE-$?-$((83*3))'
+                await_reply '^A1TREE-[0-9]+-249'
+                send_line '/usr/sbin/ioreg -r -c IONetworkInterface -w 0;echo A1NET-$?-$((83*4))'
+                await_reply '^A1NET-[0-9]+-332'
+                send_line '/usr/sbin/ioreg -r -c IOHIDDevice -w 0;echo A1HID-$?-$((83*5))'
+                await_reply '^A1HID-[0-9]+-415'
+                send_line '/usr/sbin/ioreg -r -c IOAudioEngine -w 0;echo A1SND-$?-$((83*6))'
+                await_reply '^A1SND-[0-9]+-498'
+                if test "$mode" != registry; then
+                    send_line '/usr/sbin/ioreg -r -c IONetworkInterface -l -w 0 -d 1;echo A1ATTR-$?-$((83*8))'
+                    await_reply '^A1ATTR-[0-9]+-664'
+                    send_line '/usr/sbin/ioreg -r -c AppleVirtIONetwork -l -w 0 -d 1;echo A1LINK-$?-$((83*9))'
+                    await_reply '^A1LINK-[0-9]+-747'
+                fi
+                if test "$mode" = registry-repeat; then
+                    send_line '/usr/sbin/ioreg -p IOService -w 0;echo A1LATE-$?-$((83*10))'
+                    await_reply '^A1LATE-[0-9]+-830'
+                    send_line '/usr/sbin/ioreg -r -c IOAudioEngine -w 0;echo A1ENGINE-$?-$((83*11))'
+                    await_reply '^A1ENGINE-[0-9]+-913'
+                    send_line '/usr/sbin/ioreg -r -c AppleVirtIOSound -w 0 -d 1;echo A1CARD-$?-$((83*12))'
+                    await_reply '^A1CARD-[0-9]+-996'
+                fi
+            fi
+            send_line 'echo A1END-$((83*7))'
         elif test "$mode" = survey; then
             send_line 'uname -srm;echo A1ENV-$((14*29))'
             await_reply A1ENV-406
@@ -558,6 +605,7 @@ filter=$!
              grep -q 'A1SUM-419' "$out/serial" && grep -q 'A1OK-55' "$out/serial"; } ||
            { test "$scratch" = yes && grep -q '^A1END-899' "$out/serial"; } ||
            { test "$media" = yes && grep -q '^A1END-889' "$out/serial"; } ||
+           { test "$registry" = yes && grep -q '^A1END-581' "$out/serial"; } ||
            { test "$mode" = survey && grep -q 'A1END-731' "$out/serial"; }; then
             echo '{"execute":"quit"}' >&3
             break
@@ -582,7 +630,7 @@ awk -v mode="$mode" '/^A1PAIR /{print;fflush()}
 /^pl011_fifo_rx_put /{push++}
 /^pl011_read_fifo /{take++}
 /^pl011_fifo_rx_full /{full++}
-END {if(mode=="terminal" || mode=="survey" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools" || mode=="layout-write" || mode=="layout-read")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
+END {if(mode=="terminal" || mode=="survey" || mode=="registry" || mode=="registry-audio" || mode=="registry-link" || mode=="registry-repeat" || mode=="os-read" || mode=="role-small" || mode=="role-store" || mode=="roles" || mode=="role-pair" || mode=="role-case" || mode=="base-read" || mode=="os-tools" || mode=="install-info" || mode=="install-target" || mode=="install-volume" || mode=="install-shadow" || mode=="install-readback" || mode=="group-tools" || mode=="layout-write" || mode=="layout-read")print "fifo",push+0,take+0,full+0;print "boot",boot+0,"kernel",kernel+0,"user",user+0,"back",back+0,"svc",svc+0,"clock",clock+0;printf "rd %d bytes %.0f wr %d\n",rd+0,bytes+0,wr+0}' <"$out/io" >"$out/counts" &
 reader=$!
 if test "$direct" = yes; then
     set -- -device loader,file=system.tc,addr=0x62fac000,force-raw=on \
@@ -603,9 +651,9 @@ LD_LIBRARY_PATH=../usb-run timeout -k 3 "$limit" "$exe" \
     -rtc "base=$utc,clock=vm" \
     -trace enable=pl031_read -trace enable=scsi_disk_dma_command_READ -trace enable=scsi_disk_dma_command_WRITE \
     -plugin ./paired.so \
-    -device nec-usb-xhci,id=xhci,bus=pcie.0,addr=1,conditional-intr-mapping=on,msi=off,msix=off \
+    -device nec-usb-xhci,id=xhci,bus=pcie.0,addr="$xhci_slot",conditional-intr-mapping=on,msi=off,msix=off \
     "$@" -qmp stdio -d int <"$out/in" >"$out/replies" 2>"$out/io" || rc=$?
-if test "$mode" = terminal || test "$mode" = survey || test "$scratch" = yes || test "$media" = yes; then
+if test "$mode" = terminal || test "$mode" = survey || test "$registry" = yes || test "$scratch" = yes || test "$media" = yes; then
     kill "$sender" "$stream" 2>/dev/null || :
     wait "$sender" 2>/dev/null || :
     wait "$stream" 2>/dev/null || :
@@ -619,6 +667,7 @@ wait "$filter"
 rm "$out/in" "$out/replies"
 wait "$reader"
 rm "$out/io"
+if test "$registry" = yes && test -S "$out/wire"; then rm "$out/wire"; fi
 echo "$rc" >"$out/rc"
 if test "$mode" = role-case || test "$mode" = role-pair; then
     test -f "$disk" && test ! -L "$disk" || exit 2
@@ -650,6 +699,6 @@ elif test "$mode" = writer; then
 fi
 echo status="$rc"
 case "$mode" in
-    terminal|survey|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
+    terminal|survey|registry|registry-audio|registry-link|registry-repeat|roles|role-small|role-store|role-pair|role-case|os-read|base-read|os-tools|install-info|install-target|install-volume|install-shadow|install-readback|group-tools|layout-write|layout-read|layout-boot|install-boot|reader) test "$rc" = 0 || test "$rc" = 124 ;;
     *) test "$rc" = 124 ;;
 esac

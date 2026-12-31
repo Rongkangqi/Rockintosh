@@ -1,5 +1,7 @@
 # Rockintosh
 
+**[Monterey 客体内的键鼠、网卡和声音](a1-port/REGISTRY.md)**　四次启动均在 IOKit 中找到键鼠、USB 和网卡的活动分支。网卡没有数据链路层注册标志。三次带声卡的启动中有两次取样时匹配成功，均未观察到 IOAudioEngine。当前从恢复 RAM 盘进入单用户终端，完整系统仍未通过根卷认证。
+
 **[保留原盘的六卷读写与启动对照](a1-port/LAYOUT.md)**　在已恢复的 21G115 原盘上叠加私有覆盖层，追加 Data、Preboot、Recovery、VM。六卷与容器通过检查，第二次客体启动从只读 Data 读回标记。System 与 Data 仍未配对，直接启动仍因根卷认证失败停止。
 
 **[System、Data 角色和卷组实测](a1-port/GROUPS.md)**　21G115 的 newfs_apfs 用小写 s、d 可创建 System 和 Data，两个卷仍未配对。对已恢复的 eMMC 系统盘做只读检查，Apple 的 apfs_checkseal 确认没有封印。恢复客体运行系统盘 diskutil 时被 AMFI 拒绝。
