@@ -37,7 +37,7 @@ def opened(row,serial):
                version='<string>21G115</string>' in serial and '<string>12.6</string>' in serial)
 
 
-def collect(folder,mode):
+def terminal(folder,mode):
     serial = (folder/'serial').read_bytes().decode('utf8','replace').replace('\r','')
     row = summarize(folder,'large')
     row.update(mode=mode,sip='System Integrity Protection is engaged.' in serial,
@@ -48,6 +48,11 @@ def collect(folder,mode):
     row['fifo'] = list(map(int,fifo))
     check((folder/'sent').read_bytes()==b'sent\n','sender did not finish')
     row['steps'] = re.findall(r'^(A1[A-Z]+-(?:\d+-)?\d+)$',serial,re.M)
+    return row,serial
+
+
+def collect(folder,mode):
+    row,serial = terminal(folder,mode)
     if mode=='apfs-help':
         row.update(dry_option='perform a dry run' in serial,
                    expected_image=serial.count('expected root hash wrapped in')==2,

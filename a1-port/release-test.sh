@@ -5,7 +5,7 @@ test "$media" = yes && test "$restore" = no || exit 2
 release_hash=7d404aca2c937e1d013475c78fa66ae27cfa6ed1a9aaaa75ba3c7f9a4cc771cd
 release_disk=release.hfs
 release_bytes=33554432
-if test "$mode" = seal-meta; then
+if test "$mode" = seal-meta || test "$mode" = seal-apply || test "$mode" = seal-tree; then
     release_disk=metadata.hfs
     release_bytes=134217728
     release_hash=3088bd5d5d28888009c3c7acc9f3bf742f42826c6ba40ec7c76a03a3a11af136
@@ -15,7 +15,8 @@ test "$(stat -c %u:%h:%s "$release_disk")" = "0:1:$release_bytes"
 set -- "$@" -drive if=none,id=delivery,file="$release_disk",format=raw,readonly=on \
     -device usb-storage,bus=xhci.0,port=2,drive=delivery,serial=A1RELEASE
 limit=28800
-if test "$mode" = seal-dry || test "$mode" = seal-meta; then limit=129600; fi
+if test "$mode" = seal-dry || test "$mode" = seal-meta || test "$mode" = seal-apply; then limit=129600; fi
+if test "$mode" = seal-apply || test "$mode" = seal-tree; then limit=345600; fi
 
 release_step() {
     send_line "$1"
@@ -47,6 +48,25 @@ release_base() {
     release_step './apfs_checkseal /dev/rdisk${s}s1;echo A1LOCAL-$?-$((97*12))' A1LOCAL 1164 || :
 }
 
+# Only Apple's mtree may produce the dictionary. Both input mounts remain read-only.
+release_tree() {
+    release_step '/usr/bin/stat -f "A1TABLE %z" /mnt8/mtree.txt;echo A1META-$?-$((97*17))' A1META 1649 || return 1
+    grep -q '^A1TABLE 88467854' "$out/serial" || return 1
+    release_step 'umask 077;/sbin/mount_tmpfs -s 128m /mnt7;echo A1TMP-$?-$((97*20))' A1TMP 1940 || return 1
+    release_step '/sbin/mount | /usr/bin/grep /mnt7;test ! -e /mnt7/map.plist && test ! -e /mnt7/log;echo A1NEW-$?-$((97*21))' A1NEW 2037 || return 1
+    grep -Eq ' on /mnt7 \(tmpfs[,)]' "$out/serial" || return 1
+    release_step '(set -C;/usr/sbin/mtree -m /mnt7/map.plist -f /mnt8/mtree.txt -p /mnt9 >/mnt7/log 2>&1);echo A1BUILD-$?-$((97*22))' A1BUILD 2134 || {
+        release_step '/usr/bin/head -c 600 /mnt7/log;echo;echo A1DIAG-$?-$((97*23))' A1DIAG 2231 || :
+        return 1
+    }
+    release_step 'test -s /mnt7/map.plist && /usr/bin/stat -f "A1MAP %z" /mnt7/map.plist && /usr/bin/plutil -lint /mnt7/map.plist;echo A1LINT-$?-$((97*24))' A1LINT 2328 || return 1
+    grep -Eq '^A1MAP [1-9][0-9]*' "$out/serial" || return 1
+    grep -q '^/mnt7/map.plist: OK' "$out/serial" || return 1
+    release_step '/sbin/umount /mnt9;echo A1UM-$?-$((97*10))' A1UM 970 || return 1
+    release_step './apfs_sealvolume -y -S -p -T -R /mnt7/map.plist -I /mnt8/System.img4 /dev/rdisk${s}s2;echo A1SEAL-$?-$((97*25))' A1SEAL 2425 || return 1
+    release_step './apfs_checkseal -I /mnt8/System.img4 /dev/rdisk${s}s2;echo A1VERIFY-$?-$((97*19))' A1VERIFY 1843 || return 1
+}
+
 release_system() {
     # The only APFS store is a fresh delta over the SHA-checked restored disk.
     release_step 's=x;for n in 0 1 2;do if test -b /dev/disk${n}s6;then s=$n;fi;done;test "$s" != x && test "$s" != "$h" && test ! -e /dev/disk${s}s7;echo A1LAY-$?-$((97*14))' A1LAY 1358 || return 1
@@ -54,10 +74,26 @@ release_system() {
     release_step '/sbin/mount;cat /mnt9/System/Library/CoreServices/SystemVersion.plist;echo A1VERS-$?-$((97*7))' A1VERS 679 || return 1
     grep -Eq '^/dev/disk[12]s2 on /mnt9 \(apfs, local, read-only, journaled\)' "$out/serial" || return 1
     grep -Fq '<string>21G115</string>' "$out/serial" || return 1
+    if test "$mode" = seal-tree; then
+        release_tree || :
+        if ! grep -q '^A1UM-' "$out/serial"; then
+            release_step '/sbin/umount /mnt9;echo A1UM-$?-$((97*10))' A1UM 970 || return 1
+        fi
+        if grep -q '^A1TMP-0-1940' "$out/serial"; then
+            release_step '/sbin/umount /mnt7;echo A1FREE-$?-$((97*26))' A1FREE 2522 || return 1
+        fi
+        return 0
+    fi
     release_step '/sbin/umount /mnt9;echo A1UM-$?-$((97*10))' A1UM 970 || return 1
-    if test "$mode" = seal-meta; then
+    if test "$mode" = seal-meta || test "$mode" = seal-apply; then
         release_step '/usr/bin/stat -f "A1TABLE %z" /mnt8/mtree.txt;echo A1META-$?-$((97*17))' A1META 1649 || return 1
         grep -q '^A1TABLE 88467854' "$out/serial" || return 1
+        if test "$mode" = seal-apply; then
+            # Only the unmodified mtree and expected Apple Image4 accompany this check.
+            release_step './apfs_sealvolume -y -S -p -T -R /mnt8/mtree.txt -I /mnt8/System.img4 /dev/rdisk${s}s2;echo A1APPLY-$?-$((97*18))' A1APPLY 1746 || return 1
+            release_step './apfs_checkseal -I /mnt8/System.img4 /dev/rdisk${s}s2;echo A1VERIFY-$?-$((97*19))' A1VERIFY 1843 || return 1
+            return 0
+        fi
         release_step './apfs_sealvolume -n -p -T -R /mnt8/mtree.txt -I /mnt8/System.img4 /dev/rdisk${s}s2;echo A1DRY-$?-$((97*15))' A1DRY 1455 || :
     else
         release_step './apfs_sealvolume -n -p -T -I /mnt8/System.img4 /dev/rdisk${s}s2;echo A1DRY-$?-$((97*15))' A1DRY 1455 || :
@@ -69,7 +105,7 @@ release_guest() {
     release_open || return 1
     case "$mode" in
         release-check) release_base || : ;;
-        seal-dry|seal-meta) release_system || : ;;
+        seal-dry|seal-meta|seal-apply|seal-tree) release_system || : ;;
         *) return 1 ;;
     esac
     release_step 'cd /;/sbin/umount /mnt8;echo A1CLOSE-$?-$((97*13))' A1CLOSE 1261 || return 1

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Sourced for the local System disk only after install-readback checks the immutable base.
 case "$mode:$media:$restore" in
-    layout-write:yes:no|layout-read:yes:no|layout-boot:no:no|seal-dry:yes:no|seal-meta:yes:no) ;;
+    layout-write:yes:no|layout-read:yes:no|layout-boot:no:no|seal-dry:yes:no|seal-meta:yes:no|seal-apply:yes:no|seal-tree:yes:no) ;;
     *) exit 2 ;;
 esac
 test "$(stat -f -c %T "$out")" = tmpfs
@@ -19,7 +19,7 @@ case "$mode" in
         test "$(stat -c %s "$layer")" = 196992
         layer_ro=off
         echo "$out" >layout-stage ;;
-    layout-read|layout-boot|seal-dry|seal-meta)
+    layout-read|layout-boot|seal-dry|seal-meta|seal-apply|seal-tree)
         test -f layout-stage && test ! -L layout-stage || exit 2
         writer_dir=$(cat layout-stage)
         test "$(printf '%s' "$writer_dir"|wc -c)" = 13
@@ -44,9 +44,20 @@ esac
 test "$(stat -c %d "$layer")" = "$(stat -c %d .)"
 test "$(stat -c %u:%h:%a "$layer")" = 0:1:600
 test "$(stat -c %s "$layer")" -lt 268435456
-if test "$mode" = seal-dry || test "$mode" = seal-meta; then
+if test "$mode" = seal-dry || test "$mode" = seal-meta || test "$mode" = seal-apply || test "$mode" = seal-tree; then
     original_layer=$layer
-    layer="$out/layout.qcow2"
+    if test "$mode" = seal-apply || test "$mode" = seal-tree; then
+        # Source files already checked. Only the new regular file may be opened writable.
+        test "$(df -k /userdata | awk 'END{print $4}')" -gt 16777216
+        copydir=$(mktemp -d /userdata/.a1-seal.XXXXXX)
+        test "$(readlink -f "$copydir")" = "$copydir"
+        test "$(stat -c %u:%a:%F "$copydir")" = 0:700:directory
+        test "$(stat -c %d "$copydir")" = "$(stat -c %d /userdata)"
+        echo "$copydir" >"$out/copydir"
+        layer="$copydir/layout.qcow2"
+    else
+        layer="$out/layout.qcow2"
+    fi
     test ! -e "$layer" && test ! -L "$layer" || exit 2
     cp "$original_layer" "$layer"
     chmod 600 "$layer"
@@ -109,9 +120,16 @@ layer_start() {
 layer_done() {
     test -f "$layer" && test ! -L "$layer" || exit 2
     test "$(stat -c %d:%i "$layer")" = "$layer_id"
-    test "$(stat -c %s "$layer")" -lt 268435456
+    test "$(stat -c %u:%h:%a "$layer")" = 0:1:600
+    if test "$mode" = seal-apply || test "$mode" = seal-tree; then
+        sync
+        test "$(stat -c %s "$layer")" -lt 6442450944
+        stat -c %d:%i "$layer" >"$out/copy-id"
+    else
+        test "$(stat -c %s "$layer")" -lt 268435456
+    fi
     test "$(cat "$out/access")" = "base=ro delta_ro=$layer_ro"
-    if test "$mode" = seal-dry || test "$mode" = seal-meta; then filecheck "$original_layer" "$layer_hash"; fi
+    if test "$mode" = seal-dry || test "$mode" = seal-meta || test "$mode" = seal-apply || test "$mode" = seal-tree; then filecheck "$original_layer" "$layer_hash"; fi
     if test "$layer_ro" = on; then filecheck "$layer" "$layer_hash"; fi
     sha256sum "$layer" | cut -c1-64 >"$out/layer-sha"
 }

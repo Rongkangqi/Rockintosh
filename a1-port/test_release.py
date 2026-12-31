@@ -47,6 +47,10 @@ class Inputs(TestCase):
             './apfs_checkdigest -q /mnt9/usr/libexec/configd',
             './apfs_checkseal -I /mnt8/Base.img4 /dev/rdisk${s}s1',
             './apfs_checkseal /dev/rdisk${s}s1',
+            './apfs_sealvolume -y -S -p -T -R /mnt7/map.plist -I /mnt8/System.img4 /dev/rdisk${s}s2',
+            './apfs_checkseal -I /mnt8/System.img4 /dev/rdisk${s}s2',
+            './apfs_sealvolume -y -S -p -T -R /mnt8/mtree.txt -I /mnt8/System.img4 /dev/rdisk${s}s2',
+            './apfs_checkseal -I /mnt8/System.img4 /dev/rdisk${s}s2',
             './apfs_sealvolume -n -p -T -R /mnt8/mtree.txt -I /mnt8/System.img4 /dev/rdisk${s}s2',
             './apfs_sealvolume -n -p -T -I /mnt8/System.img4 /dev/rdisk${s}s2',
             './apfs_checkseal /dev/rdisk${s}s2'])

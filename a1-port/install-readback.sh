@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Sourced by run-a64.sh. The ASR run directory and digest are both required.
 case "$mode:$media:$restore" in
-    install-readback:yes:no|group-tools:yes:no|layout-write:yes:no|layout-read:yes:no|layout-boot:no:no|seal-dry:yes:no|seal-meta:yes:no|install-boot:no:no) ;;
+    install-readback:yes:no|group-tools:yes:no|layout-write:yes:no|layout-read:yes:no|layout-boot:no:no|seal-dry:yes:no|seal-meta:yes:no|seal-apply:yes:no|seal-tree:yes:no|install-boot:no:no) ;;
     *) exit 2 ;;
 esac
 test ! -e os.sock && test ! -L os.sock && test ! -e export && test ! -L export || exit 2
@@ -46,8 +46,8 @@ test "$(stat -c %b "$disk")" = "$(cat "$trial/sectors")"
 expected=$(cat active/disk)
 test "$expected" = "$(cat "$trial/disk-sha")"
 filecheck "$disk" "$expected"
-if test "$mode" = layout-write || test "$mode" = layout-read || test "$mode" = layout-boot || test "$mode" = seal-dry || test "$mode" = seal-meta; then
-    filecheck layout.sh 23376016643d7073146d1ea0996c86e05be9192c8d6e9628914b17c7927ada2c
+if test "$mode" = layout-write || test "$mode" = layout-read || test "$mode" = layout-boot || test "$mode" = seal-dry || test "$mode" = seal-meta || test "$mode" = seal-apply || test "$mode" = seal-tree; then
+    filecheck layout.sh cd116d93858ce6a99635cbc81f37d7f83302d3bb83fa9c4eeece26e287a2e04f
     . ./layout.sh
 else
     set -- "$@" -drive "if=none,id=verified,file=$disk,format=raw,cache=none,readonly=on" \
